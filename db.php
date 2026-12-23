@@ -24,11 +24,20 @@ function db_config() {
         'pass' => '',
         'socket' => '/opt/lampp/var/mysql/mysql.sock'
     );
-    $file = __DIR__ . '/db.config.php';
-    if (is_file($file)) {
-        $custom = include $file;
-        if (is_array($custom)) {
-            $config = array_merge($config, $custom);
+    $candidates = array();
+    $envFile = getenv('CRM_DB_CONFIG');
+    if (is_string($envFile) && $envFile !== '') {
+        $candidates[] = $envFile;
+    }
+    $candidates[] = dirname(__DIR__, 2) . '/apps/crm/db.config.php';
+    $candidates[] = __DIR__ . '/db.config.php';
+    foreach ($candidates as $file) {
+        if (is_file($file) && is_readable($file)) {
+            $custom = include $file;
+            if (is_array($custom)) {
+                $config = array_merge($config, $custom);
+                break;
+            }
         }
     }
     return $config;
@@ -44,20 +53,32 @@ function db() {
         throw new RuntimeException('Invalid database name.');
     }
     $socket = isset($config['socket']) ? (string) $config['socket'] : '';
-    $mysqli = new mysqli(
-        (string) $config['host'],
-        (string) $config['user'],
-        (string) $config['pass'],
-        '',
-        (int) $config['port'],
-        $socket !== '' ? $socket : null
-    );
-    $mysqli->set_charset('utf8mb4');
-    $name = $config['name'];
-    $mysqli->query(
-        "CREATE DATABASE IF NOT EXISTS `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-    $mysqli->select_db($name);
+    $name = (string) $config['name'];
+    try {
+        $mysqli = new mysqli(
+            (string) $config['host'],
+            (string) $config['user'],
+            (string) $config['pass'],
+            $name,
+            (int) $config['port'],
+            $socket !== '' ? $socket : null
+        );
+        $mysqli->set_charset('utf8mb4');
+    } catch (Throwable $err) {
+        $mysqli = new mysqli(
+            (string) $config['host'],
+            (string) $config['user'],
+            (string) $config['pass'],
+            '',
+            (int) $config['port'],
+            $socket !== '' ? $socket : null
+        );
+        $mysqli->set_charset('utf8mb4');
+        $mysqli->query(
+            "CREATE DATABASE IF NOT EXISTS `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        );
+        $mysqli->select_db($name);
+    }
     studio_publish_track_async();
     return $mysqli;
 }
@@ -96,7 +117,7 @@ function db_migrate() {
     $conn = db();
     foreach ($parts as $statement) {
         $statement = trim((string) $statement);
-        if ($statement === '') {
+        if ($statement === '' || preg_match('/^(?:CREATE\s+DATABASE|USE)\b/i', $statement)) {
             continue;
         }
         $conn->query($statement);
@@ -1192,6 +1213,10 @@ function db_record_open($token) {
 }
 
 function studio_opens_file() {
+    $privateDir = dirname(__DIR__, 2) . '/apps/crm';
+    if (is_dir($privateDir) && is_writable($privateDir)) {
+        return $privateDir . '/opens.json';
+    }
     return __DIR__ . '/opens.json';
 }
 
@@ -1472,6 +1497,10 @@ function studio_remember_track_url($url) {
 function studio_publish_track_async() {
     static $started = false;
     if ($started || !function_exists('exec')) {
+        return;
+    }
+    if (!empty($_SERVER['HTTP_HOST']) && !studio_is_local_host($_SERVER['HTTP_HOST'])) {
+        $started = true;
         return;
     }
     $started = true;

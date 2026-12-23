@@ -21,6 +21,10 @@ use PHPMailer\PHPMailer\Exception as MailException;
 use PHPMailer\PHPMailer\PHPMailer;
 
 function brevo_secrets_file() {
+    $privateDir = dirname(__DIR__, 2) . '/apps/crm';
+    if (is_dir($privateDir) && is_writable($privateDir)) {
+        return $privateDir . '/brevo.secrets.json';
+    }
     return __DIR__ . '/brevo.secrets.json';
 }
 

@@ -17,6 +17,7 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FIL
 return array(
     'clientId' => '832131039363-g9k75roi3g86qi1v33p0f0fr90qubgkm.apps.googleusercontent.com',
     'origins' => array(
+        'https://crm.techhubafrica.org',
         'http://localhost:81',
         'http://127.0.0.1:81'
     )
