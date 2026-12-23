@@ -1534,39 +1534,592 @@ body:not(.landing) .btn-primary:hover:not(:disabled) {
 .sp-ask-back { border: 0; background: none; color: #4f46e5; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
 /* ==========================================================================
-   10. MODERN PASTEL-BENTO POLISH FOR PLATFORM ADMIN & USER DASHBOARDS
+   10. LUMINOUS MODERN SAAS DASHBOARD SHELL (MATCHING THE 5 REFERENCE DESIGNS)
+   Overrides legacy beige/orb/dark-green dashboard-glow.css & studio-theme.css
+   for BOTH Institution Workspaces and the Platform Admin Console
    ========================================================================== */
 
+body.has-studio-sidebar,
 body.is-glass-dash {
-    background: #f6f7fc !important;
+    background: #f7f8fc !important;
+    color: #0f172a !important;
 }
-body.is-glass-dash .dash-panel,
-body.is-glass-dash .glass-card {
+
+/* Remove all legacy beige backgrounds, floating orange/green orbs, and dark-glass sheen */
+body.has-studio-sidebar .studio-stage {
+    background: #f7f8fc !important;
+}
+body.has-studio-sidebar .studio-stage::before,
+body.has-studio-sidebar .studio-stage::after,
+body.has-studio-sidebar .dash-sky,
+body.has-studio-sidebar .dash-lights,
+body.has-studio-sidebar .studio-main > .dash-hero::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Crisp White Left Sidebar (Succession / Modern SaaS style) */
+body.has-studio-sidebar .app-header {
     background: #ffffff !important;
-    border: 1px solid rgba(99, 102, 241, 0.11) !important;
+    border-right: 1px solid #eceef6 !important;
+    box-shadow: 2px 0 18px rgba(15, 23, 42, 0.03) !important;
+    color: #334155 !important;
+}
+body.has-studio-sidebar .app-header .header-brand h1,
+body.has-studio-sidebar .app-header .header-brand strong {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+}
+body.has-studio-sidebar .app-header .sidebar-detail {
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+body.has-studio-sidebar .app-header .nav-group-label {
+    color: #94a3b8 !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.07em !important;
+}
+body.has-studio-sidebar .app-header .nav-link,
+body.has-studio-sidebar .app-header .nav-logout {
+    color: #475569 !important;
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+body.has-studio-sidebar .app-header .nav-link:hover,
+body.has-studio-sidebar .app-header .nav-logout:hover {
+    background: #f5f3ff !important;
+    color: #5b21b6 !important;
+}
+body.has-studio-sidebar .app-header .nav-link.active,
+body.has-studio-sidebar .app-header .nav-link[aria-current="page"] {
+    background: linear-gradient(135deg, #f3f0ff, #ede9fe) !important;
+    color: #5b21b6 !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.14) !important;
+}
+body.has-studio-sidebar .app-header .nav-link.active svg,
+body.has-studio-sidebar .app-header .nav-link[aria-current="page"] svg {
+    color: #6d28d9 !important;
+}
+body.has-studio-sidebar .app-header .sidebar-collapse {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+}
+body.has-studio-sidebar .app-header .sidebar-collapse:hover {
+    background: #f3f0ff !important;
+    color: #5b21b6 !important;
+}
+
+/* Crisp White Top Utility Bar with Pill Search (Ctrl+K), Notification Bell & User Avatar */
+body.has-studio-sidebar .studio-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #eceef6 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0.72rem clamp(1rem, 2.4vw, 1.85rem) !important;
+    min-height: 64px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+}
+.studio-topbar-search-wrap {
+    flex: 1 1 420px;
+    max-width: 520px;
+    min-width: 0;
+}
+.studio-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #f8f9fc;
+    border: 1px solid #e5e7f0;
+    border-radius: 12px;
+    padding: 0 0.75rem;
+    height: 40px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.studio-search-box:focus-within {
+    background: #ffffff;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+.studio-search-ico {
+    color: #94a3b8;
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+}
+.studio-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 0.88rem !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    outline: none !important;
+}
+.studio-search-input::placeholder {
+    color: #94a3b8;
+}
+.studio-search-kbd {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+.studio-search-results {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    background: #ffffff;
+    border: 1px solid #e5e7f0;
+    border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+    padding: 0.4rem;
+    z-index: 120;
+    max-height: 360px;
+    overflow-y: auto;
+}
+.studio-search-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background 0.14s ease;
+}
+.studio-search-item:hover {
+    background: #f5f3ff;
+}
+.studio-search-item strong {
+    font-size: 0.86rem;
+    color: #0f172a;
+}
+.studio-search-item span {
+    font-size: 0.76rem;
+    color: #64748b;
+}
+.studio-search-empty {
+    padding: 0.8rem;
+    font-size: 0.84rem;
+    color: #64748b;
+    text-align: center;
+}
+
+.studio-topbar-user {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+    flex-shrink: 0;
+}
+.studio-notify-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid #eceef6;
+    background: #ffffff;
+    color: #334155;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.studio-notify-btn:hover {
+    background: #f5f3ff;
+    border-color: rgba(109, 40, 217, 0.22);
+    color: #5b21b6;
+}
+.studio-notify-dot {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-size: 0.68rem !important;
+    font-weight: 800 !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    border: 2px solid #ffffff !important;
+}
+.studio-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+.studio-user-chip:hover {
+    background: #f8f9fc;
+    border-color: #eceef6;
+}
+.studio-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6d28d9, #4f46e5);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(109, 40, 217, 0.24);
+}
+.studio-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.studio-topbar-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+.studio-topbar-id strong {
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+}
+.studio-topbar-id span {
+    font-size: 0.74rem !important;
+    color: #64748b !important;
+}
+.studio-user-chev {
+    color: #64748b;
+}
+
+/* Horizontal Pillar Tab Bar right beneath Topbar (Know · Reach · Listen · Get Paid · Grow / Admin Tabs) */
+.sp-pillar-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 clamp(1rem, 2.4vw, 1.85rem);
+    background: #ffffff;
+    border-bottom: 1px solid #eceef6;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.sp-pillar-tabs::-webkit-scrollbar { display: none; }
+.sp-pillar-tabs a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46rem;
+    padding: 0.82rem 1.05rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+}
+.sp-pillar-tabs a svg {
+    color: #64748b;
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+.sp-pillar-tabs a:hover {
+    color: #5b21b6;
+}
+.sp-pillar-tabs a:hover svg {
+    color: #6d28d9;
+    transform: translateY(-1px);
+}
+.sp-pillar-tabs a.is-active {
+    color: #5b21b6;
+    font-weight: 700;
+}
+.sp-pillar-tabs a.is-active svg {
+    color: #6d28d9;
+}
+.sp-pillar-tabs a.is-active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(90deg, #6d28d9, #7c3aed);
+}
+
+/* Crisp Light Page Header Row (replaces heavy dark-green dash-hero block!) */
+body.has-studio-sidebar .studio-main > .dash-hero {
+    min-height: 0 !important;
+    padding: 1.25rem 1.5rem !important;
     border-radius: 20px !important;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045) !important;
+    background: #ffffff !important;
+    border: 1px solid #eceef6 !important;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035) !important;
+    color: #0f172a !important;
+    align-items: center !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
-body.is-glass-dash .dash-bento > * {
+body.has-studio-sidebar .studio-main > .dash-hero .dash-now,
+body.has-studio-sidebar .studio-main > .dash-hero .page-kicker {
+    color: #6d28d9 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .dash-title,
+body.has-studio-sidebar .studio-main > .dash-hero h2 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    text-shadow: none !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .page-lead {
+    color: #64748b !important;
+    font-weight: 500 !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .dash-badge {
+    background: #f5f3ff !important;
+    color: #5b21b6 !important;
+    border: 1px solid rgba(109, 40, 217, 0.16) !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .dash-badge.is-ok {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: rgba(16, 185, 129, 0.25) !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .dash-badge.is-warn {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border-color: rgba(245, 158, 11, 0.28) !important;
+}
+body.has-studio-sidebar .studio-main > .dash-hero .dash-badge.is-danger {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border-color: rgba(239, 68, 68, 0.28) !important;
+}
+
+/* Vibrant Violet-Indigo Primary Buttons across Dashboards (exact match to screenshots) */
+body.has-studio-sidebar .btn-primary {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6) !important;
+    border: 0 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28) !important;
+    transition: transform 0.16s ease, box-shadow 0.18s ease !important;
+}
+body.has-studio-sidebar .btn-primary:hover {
+    background: linear-gradient(135deg, #5b21b6, #4c1d95) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(109, 40, 217, 0.36) !important;
+}
+body.has-studio-sidebar .btn-secondary {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+}
+body.has-studio-sidebar .btn-secondary:hover {
+    background: #f5f3ff !important;
+    border-color: rgba(109, 40, 217, 0.25) !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+
+/* Crisp White Bento Panels */
+body.has-studio-sidebar .dash-panel,
+body.has-studio-sidebar .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #eceef6 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.has-studio-sidebar .dash-panel-head h2,
+body.has-studio-sidebar .glass-card h2 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+}
+
+/* Pastel Sparkline KPI Cards on Main Dashboard & Admin Console */
+body.has-studio-sidebar .dash-bento {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+    gap: 1rem !important;
+}
+body.has-studio-sidebar .dash-bento > .dash-stat {
+    position: relative !important;
+    padding: 1.1rem 1.2rem !important;
     border-radius: 18px !important;
-    border: 1px solid rgba(15, 23, 42, 0.06) !important;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045) !important;
-    transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+    border: 1px solid rgba(15, 23, 42, 0.055) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+    color: #0f172a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
-body.is-glass-dash .dash-bento > *:hover {
+body.has-studio-sidebar .dash-bento > .dash-stat:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 34px rgba(79, 70, 229, 0.1) !important;
+    box-shadow: 0 14px 30px rgba(91, 33, 182, 0.1) !important;
 }
-body.is-glass-dash .dash-bento > *:nth-child(5n+1) { background: linear-gradient(135deg, #f5f2ff 0%, #ede9fe 100%) !important; }
-body.is-glass-dash .dash-bento > *:nth-child(5n+2) { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%) !important; }
-body.is-glass-dash .dash-bento > *:nth-child(5n+3) { background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%) !important; }
-body.is-glass-dash .dash-bento > *:nth-child(5n+4) { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important; }
-body.is-glass-dash .dash-bento > *:nth-child(5n+5) { background: linear-gradient(135deg, #ecfeff 0%, #d1fae5 100%) !important; }
-body.is-glass-dash .dash-hero {
-    border-radius: 22px !important;
-    background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 65%, #ecfdf5 100%) !important;
-    border: 1px solid rgba(99, 102, 241, 0.14) !important;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
+body.has-studio-sidebar .dash-bento > .dash-stat:nth-child(5n+1),
+body.has-studio-sidebar .dash-bento > .dash-stat.dash-stat--featured { background: linear-gradient(135deg, #f5f2ff 0%, #ede9fe 100%) !important; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important; border: 1px solid rgba(109, 40, 217, 0.1) !important; }
+body.has-studio-sidebar .dash-bento > .dash-stat:nth-child(5n+2),
+body.has-studio-sidebar .dash-bento > .dash-stat.dash-stat--accent { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%) !important; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important; border: 1px solid rgba(14, 165, 233, 0.12) !important; }
+body.has-studio-sidebar .dash-bento > .dash-stat:nth-child(5n+3) { background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%) !important; }
+body.has-studio-sidebar .dash-bento > .dash-stat:nth-child(5n+4) { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important; }
+body.has-studio-sidebar .dash-bento > .dash-stat:nth-child(5n+5) { background: linear-gradient(135deg, #ecfeff 0%, #d1fae5 100%) !important; }
+body.has-studio-sidebar .dash-stat--featured .dash-stat-label,
+body.has-studio-sidebar .dash-stat--featured .dash-stat-hint { color: #475569 !important; }
+body.has-studio-sidebar .dash-stat--featured .dash-stat-value { color: #0f172a !important; }
+body.has-studio-sidebar .dash-count {
+    background: #ffffff !important;
+    border: 1px solid #eceef6 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.has-studio-sidebar .dash-count::before {
+    background: linear-gradient(90deg, #6d28d9, #a78bfa) !important;
+}
+body.has-studio-sidebar .dash-count:nth-child(2)::before { background: linear-gradient(90deg, #0284c7, #38bdf8) !important; }
+body.has-studio-sidebar .dash-count:nth-child(3)::before { background: linear-gradient(90deg, #16a34a, #4ade80) !important; }
+body.has-studio-sidebar .dash-count:nth-child(4)::before { background: linear-gradient(90deg, #ea580c, #fb923c) !important; }
+body.has-studio-sidebar .dash-count:nth-child(5)::before { background: linear-gradient(90deg, #059669, #34d399) !important; }
+body.has-studio-sidebar .dash-count:nth-child(6)::before { background: linear-gradient(90deg, #7c3aed, #c084fc) !important; }
+body.has-studio-sidebar .dash-count:hover {
+    border-color: rgba(109, 40, 217, 0.25) !important;
+    box-shadow: 0 12px 24px rgba(109, 40, 217, 0.09) !important;
+}
+
+.sp-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.sp-kpi-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #5b21b6;
+    display: inline-grid;
+    place-items: center;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.dash-stat:nth-child(5n+2) .sp-kpi-ico { color: #0284c7; }
+.dash-stat:nth-child(5n+3) .sp-kpi-ico { color: #16a34a; }
+.dash-stat:nth-child(5n+4) .sp-kpi-ico { color: #ea580c; }
+.dash-stat:nth-child(5n+5) .sp-kpi-ico { color: #059669; }
+.sp-kpi-trend {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #16a34a;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.sp-kpi-mid {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+body.has-studio-sidebar .dash-stat .dash-stat-value {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    color: #0f172a !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+}
+body.has-studio-sidebar .dash-stat .dash-stat-label {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    margin: 0.22rem 0 0 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+body.has-studio-sidebar .dash-stat .dash-stat-hint {
+    font-size: 0.74rem !important;
+    color: #64748b !important;
+    margin: 0.45rem 0 0 !important;
+}
+.sp-kpi-wave {
+    width: 82px;
+    height: 32px;
+    flex-shrink: 0;
+}
+.sp-kpi-wave svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.sp-kpi-wave path {
+    fill: none;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 220;
+    animation: spWaveDraw 1.1s ease-out both;
+}
+@keyframes spWaveDraw {
+    from { stroke-dashoffset: 220; }
+    to { stroke-dashoffset: 0; }
+}
+
+/* Crisp Nkabom Pillars Strip on Dashboard Home */
+body.has-studio-sidebar #nkabomHome .nk-pillars {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.85rem !important;
+    margin-top: 0.9rem;
+}
+body.has-studio-sidebar #nkabomHome .nk-pillar {
+    background: #f8f9fd !important;
+    border: 1px solid #eceef6 !important;
+    border-radius: 16px !important;
+    padding: 1rem 1.05rem !important;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease !important;
+}
+body.has-studio-sidebar #nkabomHome .nk-pillar:hover {
+    background: #ffffff !important;
+    border-color: rgba(109, 40, 217, 0.28) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(109, 40, 217, 0.1) !important;
+}
+body.has-studio-sidebar #nkabomHome .nk-pillar strong {
+    color: #5b21b6 !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+}
+@media (max-width: 980px) {
+    body.has-studio-sidebar #nkabomHome .nk-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .studio-search-kbd,
+    .studio-topbar-id {
+        display: none !important;
+    }
 }
 
 /* ==========================================================================

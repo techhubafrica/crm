@@ -11,17 +11,53 @@ function motionOk() {
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+const DASH_SPARK_PATHS = [
+    ['#6366f1', 'M2 28 Q 20 24, 36 17 T 64 13 T 88 6'],
+    ['#0ea5e9', 'M2 26 Q 22 22, 42 15 T 68 11 T 88 8'],
+    ['#16a34a', 'M2 29 Q 24 20, 44 17 T 70 10 T 88 6'],
+    ['#f59e0b', 'M2 27 Q 22 23, 46 15 T 72 12 T 88 8'],
+    ['#10b981', 'M2 26 Q 20 21, 40 16 T 66 9 T 88 5']
+];
+const DASH_STAT_ICONS = [
+    '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
+    '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+    '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
+    '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>',
+    '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+    '<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/>',
+    '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>'
+];
+let dashStatIdx = 0;
+
 function statCard(label, value, hint, variant, count) {
-    const card = el('article', 'dash-stat' + (variant ? ` dash-stat--${variant}` : ''));
-    const mark = el('span', 'dash-stat-mark', '');
-    mark.setAttribute('aria-hidden', 'true');
+    const idx = dashStatIdx++;
+    const [sparkColor, sparkPath] = DASH_SPARK_PATHS[idx % DASH_SPARK_PATHS.length];
+    const ico = DASH_STAT_ICONS[idx % DASH_STAT_ICONS.length];
+    const card = el('article', 'dash-stat sp-kpi-spark' + (variant ? ` dash-stat--${variant}` : ''));
+    const top = el('div', 'sp-kpi-top');
+    const iconBox = el('span', 'sp-kpi-ico', '');
+    iconBox.setAttribute('aria-hidden', 'true');
+    iconBox.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>`;
+    const badge = el('span', 'sp-kpi-trend', '↑ Live');
+    top.append(iconBox, badge);
+
+    const mid = el('div', 'sp-kpi-mid');
+    const left = el('div', 'sp-kpi-copy');
     const figure = el('p', 'dash-stat-value', value);
     if (count != null && Number.isFinite(Number(count))) {
         figure.dataset.count = String(Math.round(Number(count)));
         figure.dataset.suffix = String(value).endsWith('%') ? '%' : '';
         if (motionOk()) figure.textContent = figure.dataset.suffix ? '0%' : '0';
     }
-    card.append(mark, el('p', 'dash-stat-label', label), figure);
+    left.append(figure, el('p', 'dash-stat-label', label));
+    const spark = el('div', 'sp-kpi-wave');
+    spark.setAttribute('aria-hidden', 'true');
+    spark.innerHTML = `<svg viewBox="0 0 90 34"><path d="${sparkPath}" stroke="${sparkColor}"/></svg>`;
+    mid.append(left, spark);
+
+    card.append(top, mid);
     if (hint) card.appendChild(el('p', 'dash-stat-hint', hint));
     return card;
 }
@@ -514,6 +550,7 @@ function paintDashboard(board, replies) {
 
     const metrics = document.getElementById('dashMetrics');
     metrics.innerHTML = '';
+    dashStatIdx = 0;
     const sent = org.sentThisMonth || 0;
     const quota = org.monthlyQuota || 0;
     const directory = board.directory || {};

@@ -182,11 +182,48 @@ function adminButton(label, className, onClick) {
     return button;
 }
 
+const ADMIN_SPARK_PATHS = [
+    ['#6366f1', 'M2 28 Q 20 24, 36 17 T 64 13 T 88 6'],
+    ['#0ea5e9', 'M2 26 Q 22 22, 42 15 T 68 11 T 88 8'],
+    ['#16a34a', 'M2 29 Q 24 20, 44 17 T 70 10 T 88 6'],
+    ['#f59e0b', 'M2 27 Q 22 23, 46 15 T 72 12 T 88 8'],
+    ['#10b981', 'M2 26 Q 20 21, 40 16 T 66 9 T 88 5']
+];
+const ADMIN_STAT_ICONS = [
+    '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/>',
+    '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
+    '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+    '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
+    '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    '<path d="M3 17l6-6 4 4 8-8"/>',
+    '<path d="M12 3l7 3v6c0 4.5-2.8 7.4-7 9-4.2-1.6-7-4.5-7-9V6l7-3z"/>'
+];
+let adminStatIdx = 0;
+
 function adminMetric(label, value, hint, variant) {
-    const card = adminEl('article', 'dash-stat' + (variant ? ` dash-stat--${variant}` : ''));
-    const mark = adminEl('span', 'dash-stat-mark', '');
-    mark.setAttribute('aria-hidden', 'true');
-    card.append(mark, adminEl('p', 'dash-stat-label', label), adminEl('p', 'dash-stat-value', String(value)));
+    const idx = adminStatIdx++;
+    const [sparkColor, sparkPath] = ADMIN_SPARK_PATHS[idx % ADMIN_SPARK_PATHS.length];
+    const ico = ADMIN_STAT_ICONS[idx % ADMIN_STAT_ICONS.length];
+    const card = adminEl('article', 'dash-stat sp-kpi-spark' + (variant ? ` dash-stat--${variant}` : ''));
+    const top = adminEl('div', 'sp-kpi-top');
+    const iconBox = adminEl('span', 'sp-kpi-ico', '');
+    iconBox.setAttribute('aria-hidden', 'true');
+    iconBox.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>`;
+    const badge = adminEl('span', 'sp-kpi-trend', '↑ Live');
+    top.append(iconBox, badge);
+
+    const mid = adminEl('div', 'sp-kpi-mid');
+    const left = adminEl('div', 'sp-kpi-copy');
+    left.append(adminEl('p', 'dash-stat-value', String(value)), adminEl('p', 'dash-stat-label', label));
+    const spark = adminEl('div', 'sp-kpi-wave');
+    spark.setAttribute('aria-hidden', 'true');
+    spark.innerHTML = `<svg viewBox="0 0 90 34"><path d="${sparkPath}" stroke="${sparkColor}"/></svg>`;
+    mid.append(left, spark);
+
+    card.append(top, mid);
     if (hint) card.appendChild(adminEl('p', 'dash-stat-hint', hint));
     return card;
 }
@@ -290,6 +327,7 @@ function paintMetrics(board) {
     );
     const metrics = document.getElementById('adminMetrics');
     metrics.innerHTML = '';
+    adminStatIdx = 0;
     const sent = Number(summary.sentThisMonth || 0);
     const quota = Number(summary.quotaThisMonth || 0);
     metrics.append(

@@ -477,11 +477,19 @@ function ensureStudioStage() {
     const top = document.createElement('header');
     top.className = 'studio-topbar';
     top.innerHTML = [
-        '<div class="studio-topbar-title"><p id="studioPageTitle">Dashboard</p></div>',
+        '<div class="studio-topbar-search-wrap">',
+        '<div class="studio-search-box" role="search">',
+        '<svg class="studio-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        '<input type="search" id="studioGlobalSearch" class="studio-search-input" placeholder="Search contacts, campaigns, or anything..." autocomplete="off" aria-label="Search workspace">',
+        '<kbd class="studio-search-kbd">Ctrl + K</kbd>',
+        '<div class="studio-search-results" id="studioSearchResults" hidden></div>',
+        '</div>',
+        '<div class="studio-topbar-title" hidden><p id="studioPageTitle">Dashboard</p></div>',
+        '</div>',
         '<div class="studio-topbar-user">',
         '<div class="studio-notify" id="studioNotify" hidden>',
         '<button type="button" class="studio-notify-btn" id="studioNotifyBtn" aria-expanded="false" aria-controls="studioNotifyPanel" aria-label="Notifications" data-i18n-aria="notify.title">',
-        '<svg class="studio-notify-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
+        '<svg class="studio-notify-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
         '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>',
         '<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>',
         '</svg>',
@@ -493,24 +501,146 @@ function ensureStudioStage() {
         '<div class="studio-notify-list" id="studioNotifyList"></div>',
         '<a class="studio-notify-foot" href="notifications">See all</a>',
         '</div></div>',
+        '<a class="studio-user-chip" href="settings" id="studioUserChip">',
+        '<span class="studio-user-avatar" id="studioUserAvatar" aria-hidden="true">U</span>',
         '<div class="studio-topbar-id"><strong id="studioUserName"></strong><span id="studioUserMeta"></span></div>',
+        '<svg class="studio-user-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+        '</a>',
         '</div>'
     ].join('');
+
+    const pillarBar = document.createElement('nav');
+    pillarBar.id = 'studioPillarTabs';
+    pillarBar.className = 'sp-pillar-tabs';
+    pillarBar.setAttribute('aria-label', 'Workspace sections');
+
     const body = document.createElement('div');
     body.className = 'studio-stage-body';
     [...main.children].forEach((child) => {
         if (child.classList.contains('app-header') || child.id === 'sidebarToggle' || child.id === 'sidebarBackdrop') return;
         body.appendChild(child);
     });
-    stage.append(top, body);
-    if (!document.querySelector('.dash-sky')) {
-        const sky = document.createElement('div');
-        sky.className = 'dash-sky';
-        sky.setAttribute('aria-hidden', 'true');
-        sky.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
-        stage.prepend(sky);
-    }
+    stage.append(top, pillarBar, body);
     main.appendChild(stage);
+    mountStudioPillarTabs();
+    bindStudioGlobalSearch();
+}
+
+function mountStudioPillarTabs() {
+    const bar = document.getElementById('studioPillarTabs');
+    if (!bar) return;
+    const here = pageFileName(window.location.href);
+    const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    const onAdmin = here === 'admin.html';
+    const tabs = onAdmin
+        ? [
+            { id: 'overview', href: 'admin#overview', label: 'Overview', svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
+            { id: 'institutions', href: 'admin#institutions', label: 'Institutions', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>' },
+            { id: 'users', href: 'admin#users', label: 'Users', svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+            { id: 'billing', href: 'admin#billing', label: 'Plans & Billing', svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' },
+            { id: 'support', href: 'admin#support', label: 'Support', svg: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>' },
+            { id: 'settings', href: 'admin#settings/general', label: 'Settings', svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>' }
+        ]
+        : [
+            { id: 'know', href: 'know', file: 'know.html', label: 'Know', svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+            { id: 'reach', href: 'reach', file: 'reach.html', label: 'Reach', svg: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>' },
+            { id: 'listen', href: 'listen', file: 'listen.html', label: 'Listen', svg: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>' },
+            { id: 'revenue', href: 'revenue', file: 'revenue.html', label: 'Get Paid', svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' },
+            { id: 'grow', href: 'grow', file: 'grow.html', label: 'Grow', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' }
+        ];
+    bar.innerHTML = '';
+    tabs.forEach((tab) => {
+        const a = document.createElement('a');
+        a.href = tab.href;
+        a.dataset.pillarTab = tab.id;
+        let isActive = false;
+        if (onAdmin) {
+            const view = hash.split('/')[0] || 'overview';
+            isActive = view === tab.id;
+        } else {
+            isActive = here === tab.file;
+        }
+        if (isActive) a.classList.add('is-active');
+        a.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.svg}</svg><span>${tab.label}</span>`;
+        bar.appendChild(a);
+    });
+    const chip = document.getElementById('studioUserChip');
+    if (chip && onAdmin) chip.href = 'admin#settings/general';
+}
+
+function bindStudioGlobalSearch() {
+    const input = document.getElementById('studioGlobalSearch');
+    const results = document.getElementById('studioSearchResults');
+    if (!input || !results || input.dataset.bound === '1') return;
+    input.dataset.bound = '1';
+    const here = pageFileName(window.location.href);
+    const onAdmin = here === 'admin.html';
+    const items = onAdmin
+        ? [
+            ['Overview', 'Platform metrics, attention items, and growth', 'admin#overview'],
+            ['Institutions', 'Provision, edit, suspend, or open institutions', 'admin#institutions'],
+            ['Users & Testing Accounts', 'Create standard or timed testing accounts', 'admin#users'],
+            ['Plans & Subscriptions', 'Edit plans, pricing, and billing records', 'admin#billing'],
+            ['Announcements & Push', 'Publish banners and push notifications', 'admin#announcements'],
+            ['Email & SMTP Settings', 'Platform sending email, SMTP, and contact routing', 'admin#settings/email'],
+            ['Payment Methods', 'Paystack, Stripe, Mobile Money, and Bank Transfer', 'admin#settings/payments'],
+            ['Support & Public Inquiries', 'Contact Us messages and support chat', 'admin#support'],
+            ['Security & Login Activity', 'Google sign-in, 2FA policy, and login history', 'admin#signin'],
+            ['Audit Log', 'Platform-wide audit history', 'admin#audit']
+        ]
+        : [
+            ['Dashboard', 'Overview, recent campaigns, and workspace health', 'dashboard'],
+            ['Know', 'Contacts, profiles, timelines, health scores, and segments', 'know'],
+            ['Reach', 'WhatsApp, SMS, voice, email inbox, and journeys', 'reach'],
+            ['Listen', 'Surveys, satisfaction rate, feedback, and tasks', 'listen'],
+            ['Get Paid', 'Revenue, Mobile Money, cards, and payment links', 'revenue'],
+            ['Grow', 'Recommended actions, segments, and growth insights', 'grow'],
+            ['Compose Campaign', 'Write and send email campaigns or letters', 'compose'],
+            ['Directory & Contacts', 'Import and manage contacts and segments', 'people'],
+            ['Templates', 'Manage reusable email templates', 'templates'],
+            ['Reports & Insights', 'Delivery, open, click, and reply metrics', 'insights'],
+            ['Team & Access', 'Invite teammates and assign roles', 'team'],
+            ['Billing & Plans', 'View plan allowance and upgrade subscription', 'billing'],
+            ['Settings & SMTP', 'Configure sender email, SMTP, security, and profile', 'settings']
+        ];
+
+    const render = (q) => {
+        const needle = String(q || '').trim().toLowerCase();
+        const matches = needle
+            ? items.filter(([t, d]) => t.toLowerCase().includes(needle) || d.toLowerCase().includes(needle))
+            : items.slice(0, 7);
+        results.innerHTML = '';
+        if (!matches.length) {
+            results.innerHTML = '<div class="studio-search-empty">No matching destinations.</div>';
+        } else {
+            matches.slice(0, 8).forEach(([title, desc, href]) => {
+                const a = document.createElement('a');
+                a.href = href;
+                a.className = 'studio-search-item';
+                a.innerHTML = `<strong>${title}</strong><span>${desc}</span>`;
+                a.addEventListener('click', () => { results.hidden = true; input.value = ''; });
+                results.appendChild(a);
+            });
+        }
+        results.hidden = false;
+    };
+
+    input.addEventListener('focus', () => render(input.value));
+    input.addEventListener('input', () => render(input.value));
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.studio-search-box')) results.hidden = true;
+    });
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            input.focus();
+            input.select();
+            render(input.value);
+        } else if (e.key === 'Escape' && !results.hidden) {
+            results.hidden = true;
+            input.blur();
+        }
+    });
 }
 
 function ensureSidebarCollapse() {
@@ -617,14 +747,16 @@ function navLinkOn(id, href, activeAttr) {
 
 function syncNavActive() {
     const nav = document.querySelector('[data-app-nav]');
-    if (!nav) return;
-    const activeAttr = nav.getAttribute('data-app-nav') || '';
-    nav.querySelectorAll('a.nav-link[data-nav-id]').forEach((link) => {
-        const on = navLinkOn(link.dataset.navId, link.getAttribute('href') || '', activeAttr);
-        link.classList.toggle('active', on);
-        if (on) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-    });
+    if (nav) {
+        const activeAttr = nav.getAttribute('data-app-nav') || '';
+        nav.querySelectorAll('a.nav-link[data-nav-id]').forEach((link) => {
+            const on = navLinkOn(link.dataset.navId, link.getAttribute('href') || '', activeAttr);
+            link.classList.toggle('active', on);
+            if (on) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+    }
+    mountStudioPillarTabs();
 }
 
 function appendNavLink(parent, item, activeAttr) {
@@ -1117,6 +1249,21 @@ function paintWorkspaceChip() {
     const email = workspace && workspace.email ? workspace.email : '';
     const user = workspace && workspace.user ? workspace.user : {};
     if (userName) userName.textContent = user.name || email || name;
+    const avatarEl = document.getElementById('studioUserAvatar');
+    if (avatarEl) {
+        const displayName = user.name || email || name || 'U';
+        const parts = String(displayName).trim().split(/\s+/).filter(Boolean);
+        const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : String(displayName).slice(0, 2).toUpperCase();
+        if (user.avatarUrl) {
+            avatarEl.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = user.avatarUrl;
+            img.alt = '';
+            avatarEl.appendChild(img);
+        } else {
+            avatarEl.textContent = initials;
+        }
+    }
     const member = typeof isStudioMember === 'function' && isStudioMember();
     if (userMeta) {
         const roleKey = {

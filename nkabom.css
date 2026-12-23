@@ -40,6 +40,10 @@ body:has(#nkRoot) {
 body:has(#nkRoot) .page-hero {
     display: none;
 }
+/* Hide duplicate in-page pillar bar when the unified topbar pillar tabs are mounted */
+body.has-studio-sidebar .nk-subnav {
+    display: none !important;
+}
 
 /* Top Nkabom 5-Pillar Tab Bar */
 .nk-subnav {
