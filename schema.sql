@@ -562,9 +562,14 @@ CREATE TABLE IF NOT EXISTS `users` (
   `must_reset` tinyint(1) NOT NULL DEFAULT 0,
   `totp_enabled_at` bigint(20) DEFAULT NULL,
   `totp_device` varchar(120) NOT NULL DEFAULT '',
+  `portal_code` varchar(120) NOT NULL DEFAULT '',
+  `is_test_account` tinyint(1) NOT NULL DEFAULT 0,
+  `expires_at` bigint(20) DEFAULT NULL,
+  `test_notes` varchar(300) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`),
-  KEY `idx_users_org` (`organization_id`)
+  KEY `idx_users_org` (`organization_id`),
+  KEY `idx_users_portal_code` (`portal_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

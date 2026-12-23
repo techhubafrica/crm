@@ -44,7 +44,7 @@ CREATE TABLE `app_settings` (
 
 LOCK TABLES `app_settings` WRITE;
 /*!40000 ALTER TABLE `app_settings` DISABLE KEYS */;
-INSERT INTO `app_settings` VALUES ('config','{\"repliesEnabled\":true,\"sendMode\":\"immediate\",\"batchSize\":1,\"batchIntervalMinutes\":1,\"updatedAt\":1796151161490,\"openTrackUrl\":\"https://induced-fellowship-thy-merry.trycloudflare.com/track.php\"}',1796151161490);
+INSERT INTO `app_settings` VALUES ('config','{\"repliesEnabled\":true,\"sendMode\":\"immediate\",\"batchSize\":1,\"batchIntervalMinutes\":1,\"updatedAt\":1796151161490,\"openTrackUrl\":\"https://induced-fellowship-thy-merry.trycloudflare.com/track.php\"}',1796151161490),('smtp','{\"host\":\"smtp-relay.brevo.com\",\"port\":587,\"encryption\":\"tls\",\"username\":\"bf876d001@smtp-brevo.com\",\"password\":\"\",\"updatedAt\":1792703799483}',1792703799483);
 /*!40000 ALTER TABLE `app_settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -162,6 +162,41 @@ CREATE TABLE `click_events` (
 LOCK TABLES `click_events` WRITE;
 /*!40000 ALTER TABLE `click_events` DISABLE KEYS */;
 /*!40000 ALTER TABLE `click_events` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `contact_messages`
+--
+
+DROP TABLE IF EXISTS `contact_messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `contact_messages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL DEFAULT '',
+  `email` varchar(190) NOT NULL DEFAULT '',
+  `organization` varchar(160) NOT NULL DEFAULT '',
+  `subject` varchar(200) NOT NULL DEFAULT '',
+  `message` text NOT NULL,
+  `source_page` varchar(60) NOT NULL DEFAULT 'home',
+  `status` varchar(20) NOT NULL DEFAULT 'new',
+  `delivered_to` varchar(190) NOT NULL DEFAULT '',
+  `email_sent` tinyint(1) NOT NULL DEFAULT 0,
+  `email_error` varchar(300) NOT NULL DEFAULT '',
+  `ip_address` varchar(64) NOT NULL DEFAULT '',
+  `created_at` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_contact_msg_status` (`status`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `contact_messages`
+--
+
+LOCK TABLES `contact_messages` WRITE;
+/*!40000 ALTER TABLE `contact_messages` DISABLE KEYS */;
+/*!40000 ALTER TABLE `contact_messages` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1085,31 +1120,6 @@ LOCK TABLES `sending_domains` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `studio_2fa_pending`
---
-
-DROP TABLE IF EXISTS `studio_2fa_pending`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `studio_2fa_pending` (
-  `token` varchar(80) NOT NULL,
-  `user_id` int(10) unsigned NOT NULL,
-  `created_at` bigint(20) NOT NULL,
-  `expires_at` bigint(20) NOT NULL,
-  PRIMARY KEY (`token`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `studio_2fa_pending`
---
-
-LOCK TABLES `studio_2fa_pending` WRITE;
-/*!40000 ALTER TABLE `studio_2fa_pending` DISABLE KEYS */;
-/*!40000 ALTER TABLE `studio_2fa_pending` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `studio_audit`
 --
 
@@ -1205,34 +1215,6 @@ INSERT INTO `studio_live` VALUES (120,'admin',1,1796151004123),(121,'workspace',
 UNLOCK TABLES;
 
 --
--- Table structure for table `studio_login_attempts`
---
-
-DROP TABLE IF EXISTS `studio_login_attempts`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `studio_login_attempts` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `email` varchar(190) NOT NULL,
-  `ip` varchar(64) NOT NULL,
-  `created_at` bigint(20) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_login_attempt` (`email`,`created_at`),
-  KEY `idx_login_ip` (`ip`,`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `studio_login_attempts`
---
-
-LOCK TABLES `studio_login_attempts` WRITE;
-/*!40000 ALTER TABLE `studio_login_attempts` DISABLE KEYS */;
-INSERT INTO `studio_login_attempts` VALUES (9,'samfine@gmail.com','::1',1796140694540),(10,'samfine@gmail.com','::1',1796140703759),(11,'samfine278@gmail.com','::1',1796141315259);
-/*!40000 ALTER TABLE `studio_login_attempts` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `studio_meta`
 --
 
@@ -1252,7 +1234,7 @@ CREATE TABLE `studio_meta` (
 
 LOCK TABLES `studio_meta` WRITE;
 /*!40000 ALTER TABLE `studio_meta` DISABLE KEYS */;
-INSERT INTO `studio_meta` VALUES ('google_client_id',''),('google_last_fault',''),('google_last_ok','1796150375861'),('gsu_9f1d4629a520c026671a80b78bd6d1c0','{\"exp\":1796150527,\"sub\":\"116129486359130501878\",\"email\":\"okyeresamuel278@gmail.com\",\"name\":\"Okyere Samuel\",\"picture\":\"https:\\/\\/lh3.googleusercontent.com\\/a\\/ACg8ocKewQjSJZvf8uAg1wKS3lWxYxziD-grrVzAB49k5u6HPMwK0RZ8=s96-c\"}'),('history_deleted','{}'),('legacy_library_import','1'),('legacy_opens_import','1'),('platform_login_v2','1'),('schema_revision','7280489a55e46215a4863dae92e18667'),('tenant_profiles_v1','1');
+INSERT INTO `studio_meta` VALUES ('google_client_id',''),('google_last_fault',''),('google_last_ok','1796150375861'),('gsu_9f1d4629a520c026671a80b78bd6d1c0','{\"exp\":1796150527,\"sub\":\"116129486359130501878\",\"email\":\"okyeresamuel278@gmail.com\",\"name\":\"Okyere Samuel\",\"picture\":\"https:\\/\\/lh3.googleusercontent.com\\/a\\/ACg8ocKewQjSJZvf8uAg1wKS3lWxYxziD-grrVzAB49k5u6HPMwK0RZ8=s96-c\"}'),('history_deleted','{}'),('legacy_library_import','1'),('legacy_opens_import','1'),('platform_login_v2','1'),('schema_revision','4b778adaee0d63a92b95fd5b6cdae852'),('tenant_profiles_v1','1');
 /*!40000 ALTER TABLE `studio_meta` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1317,37 +1299,6 @@ LOCK TABLES `studio_plans` WRITE;
 /*!40000 ALTER TABLE `studio_plans` DISABLE KEYS */;
 INSERT INTO `studio_plans` VALUES ('campus','Nkabom Enterprise',20000,24000,40,20000,'Multi-branch workflows, advanced security, API access, and onboarding for institutions.',3,1),('free','Free',500,0,3,500,'A 14-day workspace to organize contacts and see the relationship timeline.',0,1),('global','Government',100000,96000,100,100000,'Enterprise workspace for government, universities, and large networks.',4,1),('institution','Nkabom Growth',8000,12000,15,8000,'Automation, events, payments, the assistant, and live dashboards. The plan most teams should use.',2,1),('starter','Nkabom Starter',2000,4900,5,2000,'Contacts, pipelines, WhatsApp and SMS logging, surveys, and basic reporting.',1,1);
 /*!40000 ALTER TABLE `studio_plans` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `studio_sessions`
---
-
-DROP TABLE IF EXISTS `studio_sessions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `studio_sessions` (
-  `token` varchar(80) NOT NULL,
-  `user_id` int(10) unsigned NOT NULL,
-  `organization_id` int(10) unsigned NOT NULL,
-  `created_at` bigint(20) NOT NULL,
-  `expires_at` bigint(20) NOT NULL,
-  `ip` varchar(64) NOT NULL DEFAULT '',
-  `user_agent` varchar(240) NOT NULL DEFAULT '',
-  `last_seen` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`token`),
-  KEY `idx_session_user` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `studio_sessions`
---
-
-LOCK TABLES `studio_sessions` WRITE;
-/*!40000 ALTER TABLE `studio_sessions` DISABLE KEYS */;
-INSERT INTO `studio_sessions` VALUES ('2c457c950b03e89aaffaf9743f1d20a71870ffed00209d9f',1,1,1796151004090,1797360604090,'::1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',1796151250179),('2e7afc263629a6249adca12bb2a16f06e936e5646196db75',9,6,1796141344772,1797350944772,'::1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',1796147074013),('985061ea07f0a159f4dcf54087602f6291760fc76191c879',1,1,1796140897722,1797350497722,'127.0.0.1','curl/8.5.0',1796140897722),('d0da9f9d462e4ffdce180eb275a3e6f19e32bae2e55c8b13',1,1,1796140924757,1797350524757,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.31.15 Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36',1796150972214),('efcd73e24288144663ed7626c42c4ebaa3aa53ea5bc39c53',1,1,1796140726587,1797350326587,'::1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',1796147080924);
-/*!40000 ALTER TABLE `studio_sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -2211,9 +2162,14 @@ CREATE TABLE `users` (
   `must_reset` tinyint(1) NOT NULL DEFAULT 0,
   `totp_enabled_at` bigint(20) DEFAULT NULL,
   `totp_device` varchar(120) NOT NULL DEFAULT '',
+  `portal_code` varchar(120) NOT NULL DEFAULT '',
+  `is_test_account` tinyint(1) NOT NULL DEFAULT 0,
+  `expires_at` bigint(20) DEFAULT NULL,
+  `test_notes` varchar(300) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`),
-  KEY `idx_users_org` (`organization_id`)
+  KEY `idx_users_org` (`organization_id`),
+  KEY `idx_users_portal_code` (`portal_code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -2223,7 +2179,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'events@techhubafrica.org','$2y$10$DwqhVAIqV0OTAkYhj0/WCu6Ob5M64qNqBxWv./0Mq1fsE7d7FolYy',1792017802301,1793201539573,1,'','platform','en','password','','',1796151004090,'active',NULL,'','','',0,0,NULL,''),(9,'samfine278@gmail.com','$2y$10$wSfUgIuy3qV8DyUcyBRKR.WFQuFp7AsbBbepoM2YcSlxJK5bro9Ti',1796141285690,1796150375873,6,'Samuel Okyere','owner','en','google','110820596824058886480','https://lh3.googleusercontent.com/a/ACg8ocIX2jpOztrZgQ4hwPOJ6YLbnXCpkouYNwrU426fK39_2KMb8mM=s96-c',1796150375880,'active',NULL,'','','',0,0,NULL,'');
+INSERT INTO `users` VALUES (1,'events@techhubafrica.org','$2y$10$DwqhVAIqV0OTAkYhj0/WCu6Ob5M64qNqBxWv./0Mq1fsE7d7FolYy',1792017802301,1793201539573,1,'','platform','en','password','','',1796151004090,'active',NULL,'','','',0,0,NULL,'','platform-events-af65bb',0,NULL,''),(9,'samfine278@gmail.com','$2y$10$wSfUgIuy3qV8DyUcyBRKR.WFQuFp7AsbBbepoM2YcSlxJK5bro9Ti',1796141285690,1796150375873,6,'Samuel Okyere','owner','en','google','110820596824058886480','https://lh3.googleusercontent.com/a/ACg8ocIX2jpOztrZgQ4hwPOJ6YLbnXCpkouYNwrU426fK39_2KMb8mM=s96-c',1796150375880,'active',NULL,'','','',0,0,NULL,'','university-of-energy-samuel-okyere-6504ec',0,NULL,'');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -2236,4 +2192,86 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23 14:21:42
+-- Dump completed on 2026-12-23 17:01:35
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Linux (x86_64)
+--
+-- Host: localhost    Database: tha_campaign_studio
+-- ------------------------------------------------------
+-- Server version	10.4.32-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `studio_sessions`
+--
+
+DROP TABLE IF EXISTS `studio_sessions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `studio_sessions` (
+  `token` varchar(80) NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `organization_id` int(10) unsigned NOT NULL,
+  `created_at` bigint(20) NOT NULL,
+  `expires_at` bigint(20) NOT NULL,
+  `ip` varchar(64) NOT NULL DEFAULT '',
+  `user_agent` varchar(240) NOT NULL DEFAULT '',
+  `last_seen` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`token`),
+  KEY `idx_session_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `studio_2fa_pending`
+--
+
+DROP TABLE IF EXISTS `studio_2fa_pending`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `studio_2fa_pending` (
+  `token` varchar(80) NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `created_at` bigint(20) NOT NULL,
+  `expires_at` bigint(20) NOT NULL,
+  PRIMARY KEY (`token`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `studio_login_attempts`
+--
+
+DROP TABLE IF EXISTS `studio_login_attempts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `studio_login_attempts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `email` varchar(190) NOT NULL,
+  `ip` varchar(64) NOT NULL,
+  `created_at` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_login_attempt` (`email`,`created_at`),
+  KEY `idx_login_ip` (`ip`,`created_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-23 17:01:35
