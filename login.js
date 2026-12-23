@@ -304,6 +304,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     paintLoginNotice();
 
+    const activePortal = typeof window !== 'undefined' ? window.__STUDIO_PORTAL : null;
+    if (activePortal && activePortal.code) {
+        const notice = document.getElementById('loginNotice');
+        if (notice) {
+            notice.textContent = activePortal.isOrgPortal
+                ? `${activePortal.orgName} private portal — only members of ${activePortal.orgName} can sign in through this unique link.`
+                : `Private sign-in portal for ${activePortal.displayName} (${activePortal.orgName}) — only this account may sign in through this unique link.`;
+            notice.classList.remove('hidden');
+        }
+        const asideKicker = document.getElementById('asideKicker');
+        const asideTitle = document.getElementById('asideTitle');
+        if (asideKicker) asideKicker.textContent = activePortal.isOrgPortal ? 'Institution portal' : 'Personal unique portal';
+        if (asideTitle) asideTitle.textContent = activePortal.isOrgPortal ? activePortal.orgName : `${activePortal.displayName} · ${activePortal.orgName}`;
+        // Lock to Sign In pane on private portal links
+        document.querySelectorAll('[data-auth-tab="create"], [data-go-pane="create"]').forEach((btn) => { btn.hidden = true; });
+    }
+
     const form = document.getElementById('loginForm');
     const emailInput = document.getElementById('loginEmail');
     const passwordInput = document.getElementById('loginPassword');

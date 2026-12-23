@@ -25,6 +25,9 @@ RedirectMatch 404 ^/bulk-email-sender/(mysql|vendor)(/.*)?$
   RewriteCond %{THE_REQUEST} \s/+([A-Za-z0-9_-]+)\.html(?:[\s?]|$) [NC]
   RewriteRule ^([A-Za-z0-9_-]+)\.html$ /$1 [R=301,L]
 
+  # Unique personal, organization, and platform admin portal links
+  RewriteRule ^portal/([A-Za-z0-9_-]+)/?$ portal-auth.php?code=$1 [L,QSA]
+
   # Internal clean-URL resolution
   RewriteRule ^compose/?$ index.html [L]
   RewriteCond %{REQUEST_FILENAME} !-d

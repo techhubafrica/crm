@@ -860,6 +860,19 @@ function library_handle_with_database_body($method) {
         if ($scope === 'workspace' && $isPlatform) {
             library_deny(403, 'Platform administrator accounts sign in on the admin sign-in page.');
         }
+        $portalCode = isset($body['portalCode']) ? trim((string) $body['portalCode']) : '';
+        if ($portalCode !== '' && function_exists('studio_validate_portal_binding')) {
+            $binding = studio_validate_portal_binding($portalCode, $user);
+            if (empty($binding['ok'])) {
+                if (function_exists('studio_audit')) {
+                    studio_audit('login.portal_denied', $email . ' attempted portal ' . $portalCode);
+                }
+                library_deny(403, isset($binding['error']) ? (string) $binding['error'] : 'You cannot sign in through this unique portal link.');
+            }
+        }
+        if (function_exists('studio_ensure_user_portal_code')) {
+            $user['portal_code'] = studio_ensure_user_portal_code($user);
+        }
         if ($action !== 'google' && function_exists('studio_user_needs_2fa') && studio_user_needs_2fa($user)
             && !empty($user['totp_enabled']) && function_exists('studio_2fa_issue')) {
             library_flush_output();

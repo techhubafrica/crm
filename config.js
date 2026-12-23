@@ -301,17 +301,29 @@ function setStudioPhpBackend(base) {
     }
 }
 
+function studioActivePortalCode() {
+    if (typeof window !== 'undefined' && window.__STUDIO_PORTAL && window.__STUDIO_PORTAL.code) {
+        return String(window.__STUDIO_PORTAL.code).trim();
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.pathname) {
+        const match = window.location.pathname.match(/^\/portal\/([A-Za-z0-9_-]+)\/?$/i);
+        if (match) return match[1];
+    }
+    return '';
+}
+
 function studioScriptUrl(file) {
     const backend = studioPhpBackend();
-    const origin = backend || (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)
-        ? window.location.href
-        : '');
-    if (!origin) return '';
-    try {
-        return new URL(file, origin).href;
-    } catch {
-        return '';
+    if (backend) {
+        try { return new URL(file, backend).href; } catch { /* ignore */ }
     }
+    if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+        const base = /^\/portal\//i.test(window.location.pathname)
+            ? `${window.location.origin}/`
+            : window.location.href;
+        try { return new URL(file, base).href; } catch { /* ignore */ }
+    }
+    return '';
 }
 
 function phpBackendCandidates() {
@@ -574,7 +586,8 @@ async function requestStudioLogin(email, password, scope = 'workspace') {
                 action: 'login',
                 scope,
                 email,
-                password: String(password || '')
+                password: String(password || ''),
+                portalCode: studioActivePortalCode()
             })
         });
         if (response.status === 404 || response.status === 405 || response.status >= 500) return null;
@@ -731,7 +744,12 @@ async function loginStudioWithGoogle(credential) {
     const response = await fetch(workspaceLibraryUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Studio-Key': LIBRARY_WRITE_KEY },
-        body: JSON.stringify({ kind: 'auth', action: 'google', credential: String(credential || '') })
+        body: JSON.stringify({
+            kind: 'auth',
+            action: 'google',
+            credential: String(credential || ''),
+            portalCode: studioActivePortalCode()
+        })
     });
     const payload = await response.json().catch(() => null);
     if (payload && payload.ok && payload.needsSignup) {

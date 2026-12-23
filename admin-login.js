@@ -68,6 +68,13 @@ function aaPaintWorkspaceHint(workspace) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const portal = typeof window !== 'undefined' ? window.__STUDIO_PORTAL : null;
+    if (portal && portal.code) {
+        const titleEl = document.getElementById('aaTitle');
+        const subEl = document.querySelector('.aa-sub');
+        if (titleEl) titleEl.textContent = `Welcome back, ${portal.displayName || 'Administrator'}`;
+        if (subEl) subEl.textContent = `Private Platform Admin portal (${portal.code}). Only the owner of this unique link may sign in here.`;
+    }
     const form = document.getElementById('aaForm');
     if (form) form.classList.remove('is-dimmed');
 

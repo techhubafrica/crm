@@ -484,8 +484,11 @@ function studio_ensure_platform_schema() {
     studio_add_column('users', 'last_login_at', 'BIGINT NULL');
     studio_add_column('users', 'status', "VARCHAR(16) NOT NULL DEFAULT 'active'");
     studio_add_column('users', 'invited_by', 'INT UNSIGNED NULL');
+    studio_add_column('users', 'portal_code', "VARCHAR(120) NOT NULL DEFAULT ''");
     studio_add_index('studio_audit', 'idx_audit_org', 'organization_id, created_at');
     studio_add_index('users', 'idx_users_org', 'organization_id');
+    studio_add_index('users', 'idx_users_portal_code', 'portal_code');
+    studio_backfill_portal_codes();
 
     foreach (array('templates', 'events', 'campaigns') as $table) {
         studio_add_column($table, 'organization_id', 'INT UNSIGNED NOT NULL DEFAULT 1');
@@ -1222,6 +1225,7 @@ function studio_public_org($id) {
         'description' => isset($row['description']) ? (string) $row['description'] : '',
         'phone' => isset($row['phone']) ? (string) $row['phone'] : '',
         'website' => isset($row['website']) ? (string) $row['website'] : '',
+        'portalUrl' => !empty($row['slug']) && (int) $row['id'] > 1 ? ('/portal/' . (string) $row['slug']) : '',
         'expired' => function_exists('studio_org_is_expired') ? studio_org_is_expired(array(
             'id' => (int) $row['id'],
             'status' => (string) $row['status'],
@@ -1250,6 +1254,8 @@ function studio_workspace_public() {
             'name' => (string) $me['display_name'],
             'email' => (string) $me['email'],
             'avatarUrl' => isset($me['avatar_url']) ? (string) $me['avatar_url'] : '',
+            'portalCode' => studio_ensure_user_portal_code($me),
+            'portalUrl' => '/portal/' . studio_ensure_user_portal_code($me),
             'totpEnabled' => !empty($me['totp_enabled']),
             'totpEnabledAt' => !empty($me['totp_enabled_at']) ? (int) $me['totp_enabled_at'] : 0,
             'totpDevice' => !empty($me['totp_device']) ? (string) $me['totp_device'] : (!empty($me['totp_enabled']) ? 'Authenticator app' : ''),
@@ -5289,6 +5295,188 @@ function studio_save_org_sender($item, $orgId = 0) {
     studio_save_org_json_for($orgId, 'profile_json', $raw);
     studio_audit('institution.sender', 'Updated sender identity');
     return array('ok' => true, 'sender' => studio_public_sender(studio_org_profile($orgId, true)));
+}
+
+function studio_slugify_portal_part($value, $maxLen = 22) {
+    $s = strtolower(trim((string) $value));
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s);
+    $s = trim((string) $s, '-');
+    if (strlen($s) > $maxLen) {
+        $s = rtrim(substr($s, 0, $maxLen), '-');
+    }
+    return $s;
+}
+
+function studio_portal_code_for($email, $displayName = '', $orgName = '', $isPlatform = false) {
+    $norm = strtolower(trim((string) $email));
+    $tag = substr(hash('sha256', 'tha-crm:' . $norm), 0, 6);
+    $personSlug = studio_slugify_portal_part($displayName, 20);
+    $localPart = studio_slugify_portal_part(strstr($norm, '@', true) ?: $norm, 16);
+    if ($isPlatform) {
+        $base = $personSlug !== '' ? $personSlug : ($localPart !== '' ? $localPart : 'admin');
+        return 'platform-' . $base . '-' . $tag;
+    }
+    $orgSlug = studio_slugify_portal_part($orgName, 20);
+    if ($orgSlug !== '' && $personSlug !== '') {
+        if (strpos($personSlug, $orgSlug) !== false) {
+            return $personSlug . '-' . $tag;
+        }
+        return $orgSlug . '-' . $personSlug . '-' . $tag;
+    }
+    if ($orgSlug !== '') {
+        return $orgSlug . '-' . ($localPart !== '' ? $localPart : 'member') . '-' . $tag;
+    }
+    $fallback = $personSlug !== '' ? $personSlug : ($localPart !== '' ? $localPart : 'user');
+    return $fallback . '-' . $tag;
+}
+
+function studio_ensure_user_portal_code($user) {
+    if (!is_array($user) || empty($user['id'])) {
+        return '';
+    }
+    $existing = isset($user['portal_code']) ? trim((string) $user['portal_code']) : '';
+    if ($existing !== '') {
+        return $existing;
+    }
+    $uid = (int) $user['id'];
+    $email = isset($user['email']) ? (string) $user['email'] : '';
+    $name = isset($user['display_name']) ? (string) $user['display_name'] : '';
+    $isPlatform = isset($user['role']) && (string) $user['role'] === 'platform';
+    $orgName = '';
+    if (!$isPlatform && !empty($user['organization_id'])) {
+        $org = studio_public_org((int) $user['organization_id']);
+        $orgName = $org ? (string) $org['name'] : '';
+    }
+    $code = studio_portal_code_for($email, $name, $orgName, $isPlatform);
+    $candidate = $code;
+    $n = 2;
+    while (true) {
+        $chk = db()->prepare('SELECT id FROM users WHERE portal_code = ? AND id <> ? LIMIT 1');
+        $chk->bind_param('si', $candidate, $uid);
+        $chk->execute();
+        if (!$chk->get_result()->fetch_assoc()) {
+            break;
+        }
+        $candidate = $code . '-' . $n;
+        $n += 1;
+    }
+    $upd = db()->prepare('UPDATE users SET portal_code = ? WHERE id = ?');
+    $upd->bind_param('si', $candidate, $uid);
+    $upd->execute();
+    return $candidate;
+}
+
+function studio_backfill_portal_codes() {
+    try {
+        $res = db()->query("SELECT id, email, display_name, role, organization_id, portal_code FROM users WHERE portal_code = '' OR portal_code IS NULL");
+        while ($res && ($row = $res->fetch_assoc())) {
+            studio_ensure_user_portal_code($row);
+        }
+    } catch (Throwable $e) {
+        /* Ignore on first boot before users table exists. */
+    }
+}
+
+function studio_find_portal_profile($rawCode) {
+    $code = strtolower(trim(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $rawCode)));
+    if ($code === '') {
+        return null;
+    }
+    studio_backfill_portal_codes();
+    $stmt = db()->prepare(
+        'SELECT u.id, u.email, u.display_name, u.role, u.organization_id, u.status, u.portal_code, u.avatar_url,
+                o.name AS org_name, o.slug AS org_slug, o.status AS org_status
+         FROM users u
+         LEFT JOIN organizations o ON o.id = u.organization_id
+         WHERE LOWER(u.portal_code) = ?
+         LIMIT 1'
+    );
+    $stmt->bind_param('s', $code);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    if ($row) {
+        $isPlatform = (string) $row['role'] === 'platform';
+        $roleNames = array('platform' => 'Platform Administrator', 'owner' => 'Institution Owner', 'admin' => 'Institution Admin', 'member' => 'Team Member');
+        return array(
+            'code' => (string) $row['portal_code'],
+            'isPlatform' => $isPlatform,
+            'isOrgPortal' => false,
+            'boundUserId' => (int) $row['id'],
+            'boundOrgId' => (int) $row['organization_id'],
+            'displayName' => trim((string) $row['display_name']) !== '' ? (string) $row['display_name'] : (string) $row['email'],
+            'emailHint' => (string) $row['email'],
+            'roleLabel' => isset($roleNames[(string) $row['role']]) ? $roleNames[(string) $row['role']] : 'Member',
+            'orgName' => $isPlatform ? 'Campaign Studio Platform' : (string) $row['org_name'],
+            'blocked' => (string) $row['status'] === 'disabled' || (!$isPlatform && (string) $row['org_status'] === 'suspended')
+        );
+    }
+
+    $orgStmt = db()->prepare('SELECT id, name, slug, status FROM organizations WHERE LOWER(slug) = ? AND id > 1 LIMIT 1');
+    $orgStmt->bind_param('s', $code);
+    $orgStmt->execute();
+    $org = $orgStmt->get_result()->fetch_assoc();
+    if ($org) {
+        return array(
+            'code' => (string) $org['slug'],
+            'isPlatform' => false,
+            'isOrgPortal' => true,
+            'boundUserId' => 0,
+            'boundOrgId' => (int) $org['id'],
+            'displayName' => (string) $org['name'],
+            'emailHint' => '',
+            'roleLabel' => 'Institution Portal',
+            'orgName' => (string) $org['name'],
+            'blocked' => (string) $org['status'] === 'suspended'
+        );
+    }
+    return null;
+}
+
+/**
+ * Enforces strict unique portal link isolation (matching Succession policy):
+ * - A personal unique link (/portal/<user-code>) can ONLY sign in that exact user account.
+ * - An organisation unique link (/portal/<org-slug>) can ONLY sign in members of that exact organisation.
+ * - Platform administrators must sign in via the Platform Admin portal or their own platform portal link.
+ */
+function studio_validate_portal_binding($rawPortalCode, $user) {
+    $code = strtolower(trim(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $rawPortalCode)));
+    if ($code === '') {
+        return array('ok' => true);
+    }
+    $profile = studio_find_portal_profile($code);
+    if (!$profile) {
+        return array(
+            'ok' => false,
+            'error' => 'This portal sign-in link is invalid or no longer active. Please use your own unique link or the main login page.'
+        );
+    }
+    $uid = isset($user['id']) ? (int) $user['id'] : 0;
+    $userOrg = isset($user['organization_id']) ? (int) $user['organization_id'] : 0;
+    $isPlatformUser = isset($user['role']) && (string) $user['role'] === 'platform';
+
+    if (!$profile['isOrgPortal']) {
+        if ($profile['boundUserId'] !== $uid) {
+            return array(
+                'ok' => false,
+                'error' => "This unique sign-in link belongs to another account. You cannot access your dashboard through someone else's link — please sign in using your own unique portal link or the main login page."
+            );
+        }
+        return array('ok' => true);
+    }
+
+    if ($isPlatformUser) {
+        return array(
+            'ok' => false,
+            'error' => 'This portal link belongs exclusively to ' . $profile['orgName'] . '. Platform administrators must sign in via the Platform Admin portal.'
+        );
+    }
+    if ($userOrg !== (int) $profile['boundOrgId']) {
+        return array(
+            'ok' => false,
+            'error' => 'This sign-in link belongs exclusively to ' . $profile['orgName'] . '. Your account is not linked to this institution — please use your own unique portal link.'
+        );
+    }
+    return array('ok' => true);
 }
 
 function studio_save_relay_sender($item) {
