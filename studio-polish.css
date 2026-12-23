@@ -66,32 +66,38 @@ body.landing .hx-ticker {
     letter-spacing: 0.015em;
 }
 
-/* Redesigned Frosted Light Glass Navbar — Crisp Contrast Everywhere */
+/* Redesigned Floating Pure-White Tab Navbar (matching reference image) */
 body.landing .land-nav-wrap,
 body.landing.is-stuck .land-nav-wrap,
 body.landing .land-nav-wrap.is-scrolled {
     position: sticky;
     top: 0;
     z-index: 60;
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(18px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.05) !important;
-}
-body.landing.is-stuck .land-nav-wrap {
-    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.09) !important;
+    padding: 12px 20px !important;
+    background: rgba(4, 19, 28, 0.9) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
 }
 body.landing .land-nav {
-    width: min(1380px, 100%) !important;
+    width: min(1480px, 100%) !important;
+    margin-inline: auto !important;
     min-height: 70px !important;
-    padding: 0 1.6rem !important;
-    gap: 1.5rem;
+    padding: 0 28px !important;
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 12px 34px rgba(2, 6, 23, 0.2) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 1.5rem !important;
 }
 body.landing .land-nav .public-brand {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.65rem !important;
+    gap: 0.75rem !important;
+    flex-shrink: 0;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
     font-weight: 800 !important;
@@ -99,66 +105,122 @@ body.landing .land-nav .public-brand {
 }
 body.landing .land-nav .public-brand img {
     display: inline-block !important;
-    width: 34px !important;
-    height: 34px !important;
+    height: 46px !important;
+    width: auto !important;
+    max-width: 160px !important;
     border-radius: 10px;
     object-fit: contain;
-    background: #ecfdf5;
-    border: 1px solid rgba(5, 150, 105, 0.22);
-    padding: 4px;
+    background: transparent;
+    border: 0;
+    padding: 0;
 }
 body.landing .land-nav .public-brand span {
-    font-size: 1.12rem !important;
+    font-size: 1.15rem !important;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
 }
 
-/* Navbar center links & tools — clean dark ink on frosted white */
+/* Clean Flat Icon + Label Nav Tabs with Bottom-Edge Underline Indicator */
 body.landing .hx-nav-main {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.28rem;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.035);
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center;
+    gap: 0.45rem !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-inline: auto;
 }
 body.landing .hx-nav-tools {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+    flex-shrink: 0;
 }
-body.landing .public-links a,
-body.landing .hx-drop > button,
+body.landing .hx-nav-main .sp-nav-item,
+body.landing .hx-nav-main > a,
+body.landing .hx-nav-main .hx-drop > button {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    height: 70px !important;
+    padding: 0 1rem !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    font-size: 0.96rem !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    transition: color 0.18s ease !important;
+}
+body.landing .hx-nav-main .sp-nav-item::after,
+body.landing .hx-nav-main > a::after,
+body.landing .hx-nav-main .hx-drop > button::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 0 !important;
+    height: 3px !important;
+    width: auto !important;
+    margin: 0 !important;
+    border: 0 !important;
+    transform: scaleX(0) !important;
+    transform-origin: center !important;
+    border-radius: 3px 3px 0 0 !important;
+    background: #2563eb !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.landing .hx-nav-main .sp-nav-item.is-active,
+body.landing .hx-nav-main .sp-nav-item:hover,
+body.landing .hx-nav-main > a:hover,
+body.landing .hx-nav-main .hx-drop:hover > button,
+body.landing .hx-nav-main .hx-drop:focus-within > button {
+    background: transparent !important;
+    color: #2563eb !important;
+    -webkit-text-fill-color: #2563eb !important;
+    opacity: 1 !important;
+}
+body.landing .hx-nav-main .sp-nav-item.is-active::after,
+body.landing .hx-nav-main .sp-nav-item:hover::after,
+body.landing .hx-nav-main > a:hover::after,
+body.landing .hx-nav-main .hx-drop:hover > button::after,
+body.landing .hx-nav-main .hx-drop:focus-within > button::after {
+    transform: scaleX(1) !important;
+}
+body.landing .sp-nav-ico {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke: currentColor;
+}
 body.landing .hx-agent,
 body.landing .hx-lang > button {
     color: #1e293b !important;
     -webkit-text-fill-color: #1e293b !important;
-    font-size: 0.92rem !important;
-    font-weight: 600 !important;
-    padding: 0.48rem 0.9rem !important;
-    border-radius: 999px !important;
-    transition: background 0.18s ease, color 0.18s ease !important;
-}
-body.landing .public-links a:hover,
-body.landing .hx-drop > button:hover,
-body.landing .hx-agent:hover,
-body.landing .hx-lang > button:hover {
-    background: rgba(5, 150, 105, 0.1) !important;
-    color: #047857 !important;
-    -webkit-text-fill-color: #047857 !important;
-    opacity: 1 !important;
-}
-body.landing .hx-agent {
-    background: rgba(15, 23, 42, 0.04) !important;
-    border: 1px solid rgba(15, 23, 42, 0.08) !important;
-}
-body.landing .hx-lang > button {
-    background: rgba(15, 23, 42, 0.04) !important;
+    background: #f8fafc !important;
     border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    border-radius: 10px !important;
+    padding: 0.46rem 0.8rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.35rem !important;
+    gap: 0.4rem !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+body.landing .hx-agent:hover,
+body.landing .hx-lang > button:hover {
+    background: #eff6ff !important;
+    border-color: rgba(37, 99, 235, 0.3) !important;
+    color: #2563eb !important;
+    -webkit-text-fill-color: #2563eb !important;
+    opacity: 1 !important;
 }
 
 /* Primary CTA in Navbar */
@@ -168,11 +230,12 @@ body.landing .hx-open {
     border: 0 !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    border-radius: 999px !important;
-    padding: 0.56rem 1.25rem !important;
+    border-radius: 10px !important;
+    padding: 0.56rem 1.15rem !important;
+    font-size: 0.9rem !important;
     font-weight: 700 !important;
-    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28) !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 body.landing a.hx-open:hover,
 body.landing .hx-open:hover {
@@ -180,19 +243,20 @@ body.landing .hx-open:hover {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(5, 150, 105, 0.38) !important;
+    box-shadow: 0 10px 22px rgba(5, 150, 105, 0.35) !important;
 }
 
 /* Standard Dropdown Menus — Crisp White Cards with Dark Ink */
 body.landing .hx-menu {
+    top: calc(100% + 6px) !important;
     background: #ffffff !important;
     border: 1px solid rgba(15, 23, 42, 0.1) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.15) !important;
-    padding: 0.55rem !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16) !important;
+    padding: 0.5rem !important;
 }
 body.landing .hx-menu a {
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     padding: 0.65rem 0.85rem !important;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
@@ -207,29 +271,30 @@ body.landing .hx-menu a span {
     -webkit-text-fill-color: #64748b !important;
 }
 body.landing .hx-menu a:hover {
-    background: #ecfdf5 !important;
+    background: #eff6ff !important;
 }
 body.landing .hx-menu a:hover strong {
-    color: #047857 !important;
-    -webkit-text-fill-color: #047857 !important;
+    color: #2563eb !important;
+    -webkit-text-fill-color: #2563eb !important;
 }
 
 /* ==========================================================================
-   2. INLINE LANGUAGE SWITCHER DROPDOWN (HORIZONTAL PILL BAR)
+   2. VERTICAL LANGUAGE SWITCHER DROPDOWN
    ========================================================================== */
 
 body.landing .hx-lang .hx-menu {
     display: none;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 0.35rem !important;
-    width: max-content !important;
-    min-width: 0 !important;
-    max-width: calc(100vw - 2rem) !important;
-    overflow-x: auto !important;
-    padding: 0.42rem !important;
-    border-radius: 999px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.25rem !important;
+    width: 196px !important;
+    min-width: 196px !important;
+    max-width: 240px !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0.45rem !important;
+    border-radius: 14px !important;
     right: 0 !important;
     left: auto !important;
     top: calc(100% + 10px) !important;
@@ -243,31 +308,42 @@ body.landing .hx-lang:focus-within .hx-menu {
     display: flex !important;
 }
 body.landing .hx-lang .hx-menu button {
-    display: inline-flex !important;
+    display: flex !important;
     align-items: center !important;
-    gap: 0.38rem !important;
-    width: auto !important;
+    justify-content: flex-start !important;
+    gap: 0.6rem !important;
+    width: 100% !important;
+    text-align: left !important;
     white-space: nowrap !important;
-    padding: 0.45rem 0.85rem !important;
-    border-radius: 999px !important;
+    padding: 0.58rem 0.8rem !important;
+    border-radius: 10px !important;
     border: 0 !important;
     background: transparent !important;
     color: #1e293b !important;
     -webkit-text-fill-color: #1e293b !important;
-    font-size: 0.84rem !important;
+    font-size: 0.9rem !important;
     font-weight: 600 !important;
     transition: background 0.16s ease, color 0.16s ease !important;
 }
 body.landing .hx-lang .hx-menu button:hover {
-    background: #ecfdf5 !important;
-    color: #047857 !important;
-    -webkit-text-fill-color: #047857 !important;
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    -webkit-text-fill-color: #2563eb !important;
 }
 body.landing .hx-lang .hx-menu button[aria-selected="true"] {
-    background: linear-gradient(135deg, #059669, #047857) !important;
+    background: #2563eb !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+@media (max-width: 1080px) {
+    body.landing .land-nav-wrap { padding: 8px 12px !important; }
+    body.landing .land-nav { padding: 0 16px !important; min-height: 62px !important; }
+    body.landing .hx-nav-main .sp-nav-item,
+    body.landing .hx-nav-main > a,
+    body.landing .hx-nav-main .hx-drop > button { height: auto !important; padding: 0.6rem 0.75rem !important; }
+    body.landing .hx-nav-main .sp-nav-item::after,
+    body.landing .hx-nav-main > a::after,
+    body.landing .hx-nav-main .hx-drop > button::after { bottom: 2px !important; }
 }
 
 /* ==========================================================================
@@ -451,11 +527,14 @@ body.landing .hx-section {
     padding-block: clamp(4.5rem, 7vw, 6.5rem);
 }
 
-/* "Five parts of one relationship." — 5 cards on ONE row, wider & taller */
+/* "Five parts of one relationship." — Full-width spacious 5 cards on ONE row */
+body.landing #nkabom .hx-wrap {
+    width: min(1680px, calc(100% - 2rem)) !important;
+}
 body.landing #nkabom .hx-offers {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 1.3rem !important;
+    gap: 1.45rem !important;
     margin-top: 2.8rem !important;
 }
 body.landing #nkabom .hx-offer {
@@ -463,8 +542,8 @@ body.landing #nkabom .hx-offer {
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    min-height: 275px !important;
-    padding: 2rem 1.55rem !important;
+    min-height: 290px !important;
+    padding: 2.2rem 1.85rem !important;
     border-radius: 24px !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     background: #ffffff !important;
@@ -472,6 +551,9 @@ body.landing #nkabom .hx-offer {
     overflow: hidden;
     text-decoration: none;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+body.landing #nkabom .hx-offer > div {
+    padding: 0 !important;
 }
 body.landing #nkabom .hx-offer::before {
     content: "";

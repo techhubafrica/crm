@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="land.css?v=20261124tha16">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223b">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223c">
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
 </head>
 <body class="public-page landing is-app-loading">
@@ -49,9 +49,15 @@
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
             <nav class="public-links">
                 <div class="hx-nav-main">
-                    <a href="#plans" data-i18n="land.nav.pricing">Pricing</a>
+                    <a class="sp-nav-item is-active" href="#nkabom">
+                        <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+                        <span>Home</span>
+                    </a>
                     <div class="hx-drop">
-                        <button type="button" data-i18n="land.nav.product">Product</button>
+                        <button class="sp-nav-item" type="button">
+                            <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                            <span data-i18n="land.nav.product">Product</span>
+                        </button>
                         <div class="hx-menu">
                             <a href="#audiences"><strong data-i18n="land.nav.audiences">Two audiences</strong><span data-i18n="land.nav.audiencesHint">Employees and external contacts</span></a>
                             <a href="#control"><strong data-i18n="land.nav.composer">Composer and templates</strong><span data-i18n="land.nav.composerHint">Write, save, and send again</span></a>
@@ -60,30 +66,37 @@
                         </div>
                     </div>
                     <div class="hx-drop">
-                        <button type="button" data-i18n="land.nav.solutions">Solutions</button>
+                        <button class="sp-nav-item" type="button">
+                            <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span data-i18n="land.nav.solutions">Solutions</span>
+                        </button>
                         <div class="hx-menu">
                             <a href="#audiences"><strong data-i18n="land.nav.employees">Employees</strong><span data-i18n="land.nav.employeesHint">Mail inside the institution</span></a>
                             <a href="#audiences"><strong data-i18n="land.nav.external">External contacts</strong><span data-i18n="land.nav.externalHint">Clients, partners, and leads</span></a>
                             <a href="login#create"><strong data-i18n="land.nav.trial">Free trial</strong><span data-i18n="land.nav.trialHint">14 days and 500 sends</span></a>
                         </div>
                     </div>
+                    <a class="sp-nav-item" href="#plans">
+                        <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                        <span data-i18n="land.nav.pricing">Pricing</span>
+                    </a>
                     <div class="hx-drop">
-                        <button type="button" data-i18n="land.nav.developers">Developers</button>
-                        <div class="hx-menu">
-                            <a href="docs"><strong data-i18n="land.nav.docs">API notes</strong><span data-i18n="land.nav.docsHint">How sends and the library work</span></a>
-                            <a href="status"><strong data-i18n="land.nav.status">Status</strong><span data-i18n="land.nav.statusHint">Whether the studio is up</span></a>
-                        </div>
-                    </div>
-                    <div class="hx-drop">
-                        <button type="button" data-i18n="land.nav.resources">Resources</button>
+                        <button class="sp-nav-item" type="button">
+                            <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            <span data-i18n="land.nav.resources">Resources</span>
+                        </button>
                         <div class="hx-menu">
                             <a href="#begin"><strong data-i18n="land.nav.begin">Get started</strong><span data-i18n="land.nav.beginHint">From account to first letter</span></a>
                             <a href="#questions"><strong data-i18n="land.nav.questions">Questions</strong><span data-i18n="land.nav.questionsHint">Trial, domain, and plans</span></a>
+                            <a href="docs"><strong data-i18n="land.nav.docs">API notes</strong><span data-i18n="land.nav.docsHint">How sends and the library work</span></a>
+                            <a href="status"><strong data-i18n="land.nav.status">Status</strong><span data-i18n="land.nav.statusHint">Whether the studio is up</span></a>
                             <a href="privacy"><strong data-i18n="land.nav.privacy">Privacy</strong><span data-i18n="land.nav.privacyHint">How tenant data is kept</span></a>
-                            <a href="#contact"><strong data-i18n="land.nav.contact">Contact</strong><span data-i18n="land.nav.contactHint">Write to the studio</span></a>
                         </div>
                     </div>
-                    <a href="#contact">Contact</a>
+                    <a class="sp-nav-item" href="#contact">
+                        <svg class="sp-nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                        <span>Contact</span>
+                    </a>
                 </div>
                 <div class="hx-nav-tools">
                     <a class="hx-agent" id="hxHelp" href="#assist">
