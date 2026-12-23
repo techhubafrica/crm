@@ -363,6 +363,16 @@ async function probePhpBackend(base) {
 }
 
 async function ensurePhpBackend() {
+    if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+        const direct = new URL('/', window.location.href).href;
+        if (!/^127\.0\.0\.1$|^localhost$/i.test(window.location.hostname)) {
+            setStudioPhpBackend(direct);
+            return direct;
+        }
+        const localDir = new URL('.', window.location.href).href;
+        setStudioPhpBackend(localDir);
+        return localDir;
+    }
     if (!phpBackendProbe) {
         phpBackendProbe = (async () => {
             const candidates = phpBackendCandidates();

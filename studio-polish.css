@@ -2487,6 +2487,52 @@ body.has-studio-sidebar #nkabomHome .nk-pillar strong {
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
+/* ==========================================================================
+   13. ZERO-DISTORTION INSTANT LAYOUT & SHIMMER SKELETONS
+   ========================================================================== */
+
+/* Prevent pre-JS flash of full-width horizontal header before .has-studio-sidebar mounts */
+body:not(.landing):not(.public-page):not(.login-page):not(.has-studio-sidebar) .app-container {
+    opacity: 0;
+}
+body.has-studio-sidebar .app-container {
+    opacity: 1;
+    transition: opacity 0.14s ease-out;
+}
+body.has-studio-sidebar .studio-topbar {
+    min-height: 64px !important;
+    contain: layout style;
+}
+body.has-studio-sidebar .sp-pillar-tabs {
+    min-height: 45px !important;
+    contain: layout style;
+}
+body.has-studio-sidebar .app-loader {
+    display: none !important;
+}
+
+@keyframes spShimmer {
+    0% { background-position: -240px 0; }
+    100% { background-position: 240px 0; }
+}
+.sp-skel-wrap { display: flex; flex-direction: column; gap: 1.15rem; }
+.sp-skel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sp-skel-bar, .sp-skel-card, .sp-skel-panel {
+    border-radius: 16px;
+    background: linear-gradient(90deg, #eef0f7 25%, #f7f8fc 50%, #eef0f7 75%);
+    background-size: 480px 100%;
+    animation: spShimmer 1.2s ease-in-out infinite;
+}
+.sp-skel-bar { display: inline-block; border-radius: 10px; }
+.sp-skel-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.sp-skel-card { height: 112px; }
+.sp-skel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.sp-skel-panel { height: 280px; }
+@media (max-width: 900px) {
+    .sp-skel-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-skel-grid { grid-template-columns: 1fr; }
+}
+
 /* Ensure mobile toggle menu still stacks nicely below 1024px */
 @media (max-width: 1024px) {
     body.landing .land-nav .public-links {

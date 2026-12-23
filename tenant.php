@@ -3650,7 +3650,19 @@ function studio_restore_row($table, $id) {
 }
 
 function studio_sweep_retention() {
+    static $swept = false;
+    if ($swept) {
+        return;
+    }
+    $swept = true;
     $now = db_now();
+    if (function_exists('db_meta_get') && function_exists('db_meta_set')) {
+        $last = (int) db_meta_get('retention_last_sweep');
+        if ($last > 0 && ($now - $last) < 900000) {
+            return;
+        }
+        db_meta_set('retention_last_sweep', (string) $now);
+    }
     foreach (array('templates', 'events', 'campaigns', 'segments', 'contacts') as $table) {
         db()->query(
             "UPDATE `{$table}`

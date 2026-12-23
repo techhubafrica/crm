@@ -16,6 +16,9 @@ function nkabom_migrate() {
         return;
     }
     $done = true;
+    if (function_exists('db_meta_get') && db_meta_get('nkabom_migrated_v1') === '1') {
+        return;
+    }
     $tables = array(
         "CREATE TABLE IF NOT EXISTS nk_timeline (
             id int unsigned NOT NULL AUTO_INCREMENT,
@@ -222,6 +225,9 @@ function nkabom_align_plans() {
         $ins = db()->prepare('INSERT INTO studio_plans (id, name, sends, amount_cents, seats, contacts_limit, blurb, sort_order, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)');
         $ins->bind_param('ssiiiisi', $freeId, $name, $sends, $amount, $seats, $contacts, $blurb, $sort);
         $ins->execute();
+    }
+    if (function_exists('db_meta_set')) {
+        db_meta_set('nkabom_migrated_v1', '1');
     }
 }
 

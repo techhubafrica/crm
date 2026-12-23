@@ -1317,9 +1317,25 @@ async function nkRenderGrow() {
 
 const NK_PAGES = { know: nkRenderKnow, reach: nkRenderReach, listen: nkRenderListen, revenue: nkRenderRevenue, grow: nkRenderGrow };
 
+function nkPaintSkeleton(root) {
+    if (!root || root.children.length) return;
+    root.innerHTML = `
+        <div class="sp-skel-wrap" aria-busy="true">
+            <div class="sp-skel-head"><span class="sp-skel-bar" style="width:180px;height:28px;"></span><span class="sp-skel-bar" style="width:130px;height:36px;"></span></div>
+            <div class="sp-skel-kpis">
+                <div class="sp-skel-card"></div><div class="sp-skel-card"></div><div class="sp-skel-card"></div><div class="sp-skel-card"></div>
+            </div>
+            <div class="sp-skel-grid">
+                <div class="sp-skel-panel"></div><div class="sp-skel-panel"></div>
+            </div>
+        </div>
+    `;
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-    await nkFlushQueue();
     const root = document.getElementById('nkRoot');
     const page = root && root.dataset.pillar;
+    if (root) nkPaintSkeleton(root);
+    nkFlushQueue().catch(() => {});
     if (page && NK_PAGES[page]) await NK_PAGES[page]();
 });

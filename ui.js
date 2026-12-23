@@ -1545,14 +1545,10 @@ function initAppLoader() {
     showAppLoader(pendingLabel || existing || fallback, { compact: isNavLoad });
 
     const startedAt = Date.now();
-    const minMs = pendingLabel ? 300 : 600;
+    const minMs = 0;
     const reveal = () => {
-        const wait = Math.max(0, minMs - (Date.now() - startedAt));
-        window.clearTimeout(loaderRevealTimer);
-        loaderRevealTimer = window.setTimeout(() => {
-            hideAppLoader();
-            markStudioSessionWarm();
-        }, wait);
+        dismissAppLoaderNow();
+        markStudioSessionWarm();
     };
     const revealAfterLibrary = () => {
         const libraryReady = typeof whenSharedLibraryReady === 'function'
@@ -2106,8 +2102,12 @@ function onStudioLive(event) {
 
 async function pumpStudioLive() {
     while (studioLiveOn) {
+        if (document.visibilityState !== 'visible') {
+            await new Promise((resolve) => window.setTimeout(resolve, 2500));
+            continue;
+        }
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 25000);
+        const timer = window.setTimeout(() => controller.abort(), 8000);
         try {
             const liveUrl = studioLiveBoot
                 ? 'live.php?boot=1'
@@ -2122,20 +2122,18 @@ async function pumpStudioLive() {
                 studioLiveOn = false;
                 return;
             }
-            if (!response.ok) {
-                await new Promise((resolve) => window.setTimeout(resolve, 1200));
-                continue;
-            }
-            const payload = await response.json();
-            if (studioLiveBoot) studioLiveBoot = false;
-            if (payload && Number.isFinite(Number(payload.cursor))) studioLiveCursor = Number(payload.cursor);
-            if (!studioLiveBoot && payload && Array.isArray(payload.events) && payload.events.length) {
-                document.dispatchEvent(new CustomEvent('tha-live', { detail: payload.events }));
+            if (response.ok) {
+                const payload = await response.json();
+                if (studioLiveBoot) studioLiveBoot = false;
+                if (payload && Number.isFinite(Number(payload.cursor))) studioLiveCursor = Number(payload.cursor);
+                if (!studioLiveBoot && payload && Array.isArray(payload.events) && payload.events.length) {
+                    document.dispatchEvent(new CustomEvent('tha-live', { detail: payload.events }));
+                }
             }
         } catch {
             window.clearTimeout(timer);
-            await new Promise((resolve) => window.setTimeout(resolve, 800));
         }
+        await new Promise((resolve) => window.setTimeout(resolve, 5000));
     }
 }
 
@@ -2146,7 +2144,7 @@ function startStudioLive() {
     if (typeof studioAuthHeaders !== 'function') return;
     studioLiveOn = true;
     document.addEventListener('tha-live', onStudioLive);
-    pumpStudioLive();
+    window.setTimeout(() => { if (studioLiveOn) pumpStudioLive(); }, 1800);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -2165,9 +2163,13 @@ document.addEventListener('DOMContentLoaded', () => {
     startStudioLive();
     if (typeof applyStudioLocale === 'function') applyStudioLocale(document);
     if (!document.body.classList.contains('login-page') && !document.body.classList.contains('public-page') && typeof postLibrary === 'function') {
-        const runReminders = () => postLibrary({ kind: 'reminders', action: 'run' }, { announce: false });
-        runReminders();
-        window.setInterval(runReminders, 30000);
+        const runReminders = () => {
+            if (document.visibilityState === 'visible') {
+                postLibrary({ kind: 'reminders', action: 'run' }, { announce: false });
+            }
+        };
+        window.setTimeout(runReminders, 5000);
+        window.setInterval(runReminders, 60000);
     }
 });
 

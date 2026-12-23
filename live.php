@@ -56,18 +56,7 @@ try {
     }
     $platform = studio_actor_role() === 'platform';
     $orgId = studio_org_id();
-    $deadline = microtime(true) + 18;
-    $events = array();
-    while (microtime(true) < $deadline) {
-        if (connection_aborted()) {
-            exit;
-        }
-        $events = studio_live_since($since, $platform, $orgId);
-        if ($events) {
-            break;
-        }
-        usleep(350000);
-    }
+    $events = studio_live_since($since, $platform, $orgId);
     $cursor = $since;
     if ($events) {
         $cursor = (int) $events[count($events) - 1]['id'];
