@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223a">
 </head>
 <body class="is-app-loading">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -172,6 +173,8 @@
                         <strong id="sendPathTitle">Gmail or your domain</strong>
                         <p id="sendPathBody">Enter the address recipients should see as Sent-from — for example you@gmail.com, or news@yourorganization.org if you have your own email domain.</p>
                     </aside>
+
+                    <div id="orgMailAssistant" class="mail-assist-host"></div>
 
                     <form id="senderForm" class="set-form" novalidate>
                         <div class="set-grid">
@@ -474,19 +477,19 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="team.html">
+                        <a class="set-link-card" href="team">
                             <strong>Members &amp; invitations</strong>
                             <span>Invite people, change roles, turn accounts off, and sign people out.</span>
                         </a>
-                        <a class="set-link-card" href="team.html#roles">
+                        <a class="set-link-card" href="team#roles">
                             <strong>Roles &amp; permissions</strong>
                             <span>Owner, Admin, and Member. Owners can also manage billing.</span>
                         </a>
-                        <a class="set-link-card" href="departments.html">
+                        <a class="set-link-card" href="departments">
                             <strong>Departments</strong>
                             <span>Structure the directory and who belongs where.</span>
                         </a>
-                        <a class="set-link-card" href="settings.html#security">
+                        <a class="set-link-card" href="settings#security">
                             <strong>Access control</strong>
                             <span>Sessions, 2FA, and sign-out of every device.</span>
                         </a>
@@ -520,8 +523,8 @@
                         <div class="set-actions"><button class="btn-primary" type="submit">Save directory settings</button><span class="set-saved" hidden>Saved</span></div>
                     </form>
                     <div class="set-links">
-                        <a class="set-link-card" href="people.html"><strong>Employee directory</strong><span>People, job titles, departments, and custom fields.</span></a>
-                        <a class="set-link-card" href="people.html#contacts"><strong>External contacts</strong><span>Import, export, and contact fields.</span></a>
+                        <a class="set-link-card" href="people"><strong>Employee directory</strong><span>People, job titles, departments, and custom fields.</span></a>
+                        <a class="set-link-card" href="people#contacts"><strong>External contacts</strong><span>Import, export, and contact fields.</span></a>
                     </div>
                 </section>
 
@@ -533,8 +536,8 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="events.html"><strong>Audiences and segments</strong><span>Default audiences, grouping, and tags.</span></a>
-                        <a class="set-link-card" href="people.html"><strong>Directory</strong><span>The people those audiences are built from.</span></a>
+                        <a class="set-link-card" href="events"><strong>Audiences and segments</strong><span>Default audiences, grouping, and tags.</span></a>
+                        <a class="set-link-card" href="people"><strong>Directory</strong><span>The people those audiences are built from.</span></a>
                     </div>
                 </section>
 
@@ -566,8 +569,8 @@
                         <div class="set-actions"><button class="btn-primary" type="submit">Save campaign settings</button><span class="set-saved" hidden>Saved</span></div>
                     </form>
                     <div class="set-links">
-                        <a class="set-link-card" href="index.html"><strong>Compose</strong><span>Default sender and audience come from Email &amp; sending.</span></a>
-                        <a class="set-link-card" href="templates.html"><strong>Templates</strong><span>Pick a default layout for new campaigns.</span></a>
+                        <a class="set-link-card" href="compose"><strong>Compose</strong><span>Default sender and audience come from Email &amp; sending.</span></a>
+                        <a class="set-link-card" href="templates"><strong>Templates</strong><span>Pick a default layout for new campaigns.</span></a>
                     </div>
                 </section>
 
@@ -614,8 +617,8 @@
                     </form>
                     <p class="field-hint">Primary colour and logo are saved on Organization. Templates live on the Templates page.</p>
                     <div class="set-links">
-                        <a class="set-link-card" href="settings.html#organization"><strong>Logo and primary colour</strong><span>Organization profile.</span></a>
-                        <a class="set-link-card" href="templates.html"><strong>Email templates</strong><span>Layouts this organization can send.</span></a>
+                        <a class="set-link-card" href="settings#organization"><strong>Logo and primary colour</strong><span>Organization profile.</span></a>
+                        <a class="set-link-card" href="templates"><strong>Email templates</strong><span>Layouts this organization can send.</span></a>
                     </div>
                 </section>
 
@@ -671,7 +674,7 @@
                         <div class="set-actions"><button class="btn-primary" type="submit">Save report settings</button><span class="set-saved" hidden>Saved</span></div>
                     </form>
                     <div class="set-links">
-                        <a class="set-link-card" href="insights.html"><strong>Reports</strong><span>Opens, clicks, and delivery for this institution.</span></a>
+                        <a class="set-link-card" href="insights"><strong>Reports</strong><span>Opens, clicks, and delivery for this institution.</span></a>
                     </div>
                 </section>
 
@@ -683,7 +686,7 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="billing.html"><strong>Plan, usage, and invoices</strong><span>Limits, plan changes, and billing history.</span></a>
+                        <a class="set-link-card" href="billing"><strong>Plan, usage, and invoices</strong><span>Limits, plan changes, and billing history.</span></a>
                     </div>
                 </section>
 
@@ -704,7 +707,7 @@
                         <div class="set-actions"><button class="btn-primary" type="submit">Save retention</button><span class="set-saved" hidden>Saved</span></div>
                     </form>
                     <div class="set-links">
-                        <a class="set-link-card" href="recovery.html"><strong>Data export</strong><span>Contacts, campaigns, and organization records.</span></a>
+                        <a class="set-link-card" href="recovery"><strong>Data export</strong><span>Contacts, campaigns, and organization records.</span></a>
                     </div>
                     <p class="field-hint">Account or organization deletion is handled with the platform admin. Exports never include passwords.</p>
                 </section>
@@ -717,8 +720,8 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="settings.html#sender"><strong>Mail servers</strong><span>Google Workspace, Microsoft 365, Brevo, Mailgun, or any SMTP service.</span></a>
-                        <a class="set-link-card" href="settings.html#security"><strong>Google sign-in</strong><span>If the platform has enabled it, people can sign in with Google.</span></a>
+                        <a class="set-link-card" href="settings#sender"><strong>Mail servers</strong><span>Google Workspace, Microsoft 365, Brevo, Mailgun, or any SMTP service.</span></a>
+                        <a class="set-link-card" href="settings#security"><strong>Google sign-in</strong><span>If the platform has enabled it, people can sign in with Google.</span></a>
                     </div>
                     <p class="field-hint">CRM, webhooks, and other apps can be connected here when they are offered on your plan.</p>
                 </section>
@@ -741,10 +744,10 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="help.html"><strong>Help &amp; support center</strong><span>Guides, status, what's new, audit log, and support access.</span></a>
-                        <a class="set-link-card" href="help.html#support"><strong>Contact support</strong><span>Open the chat thread with Campaign Studio.</span></a>
-                        <a class="set-link-card" href="help.html#access"><strong>Support access</strong><span>Approve, watch, or revoke a timed support session.</span></a>
-                        <a class="set-link-card" href="status.html"><strong>System status</strong><span>See whether sending, tracking, and inbox are operational.</span></a>
+                        <a class="set-link-card" href="help"><strong>Help &amp; support center</strong><span>Guides, status, what's new, audit log, and support access.</span></a>
+                        <a class="set-link-card" href="help#support"><strong>Contact support</strong><span>Open the chat thread with Campaign Studio.</span></a>
+                        <a class="set-link-card" href="help#access"><strong>Support access</strong><span>Approve, watch, or revoke a timed support session.</span></a>
+                        <a class="set-link-card" href="status"><strong>System status</strong><span>See whether sending, tracking, and inbox are operational.</span></a>
                     </div>
                 </section>
 
@@ -932,6 +935,105 @@
     <script src="ui.js?v=20261201sx11"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
-    <script src="settings.js?v=20261124tha5"></script>
+    <script src="mail-guides.js?v=20261223a"></script>
+    <script src="settings.js?v=20261223a"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const host = document.getElementById('orgMailAssistant');
+            if (!host || typeof mountMailSetupAssistant !== 'function') return;
+            const ws = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
+            const isPlatform = Boolean(ws && ws.role === 'platform');
+            const sender = (ws && ws.sender) || {};
+            const orgName = (ws && ws.organization && ws.organization.name) || 'Your Organization';
+            const api = mountMailSetupAssistant(host, {
+                idPrefix: 'orgQg',
+                initialMode: 'gmail',
+                defaultSenderName: sender.fromName || orgName,
+                onModeChange(mode) {
+                    if (mode === 'advanced' && !isPlatform) {
+                        const ownRadio = document.querySelector('input[name="deliveryMode"][value="own"]');
+                        if (ownRadio && !ownRadio.checked) {
+                            ownRadio.checked = true;
+                            ownRadio.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }
+                },
+                onApplyGuide(guide) {
+                    if (!isPlatform) {
+                        const ownRadio = document.querySelector('input[name="deliveryMode"][value="own"]');
+                        if (ownRadio) {
+                            ownRadio.checked = true;
+                            ownRadio.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }
+                    const hostEl = document.getElementById('smtpHost');
+                    const portEl = document.getElementById('smtpPort');
+                    const encEl = document.getElementById('smtpEnc');
+                    const provEl = document.getElementById('smtpProvider');
+                    const userEl = document.getElementById('smtpUser');
+                    if (provEl) provEl.value = guide.provider || 'webmail';
+                    if (hostEl) hostEl.value = guide.host || '';
+                    if (portEl) portEl.value = String(guide.port || 587);
+                    if (encEl) encEl.value = guide.encryption || 'tls';
+                    if (userEl) {
+                        userEl.focus();
+                        userEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast(`Applied ${guide.name} server settings. Enter your email and password, then click Check and connect.`, 'info');
+                    }
+                },
+                async onQuickGmail({ senderName, email, password }) {
+                    const display = senderName || (document.getElementById('sdName')?.value || '').trim() || orgName;
+                    const senderRes = await postLibrary({
+                        kind: 'org',
+                        action: 'sender',
+                        item: {
+                            fromName: display,
+                            fromEmail: email,
+                            replyTo: email,
+                            deliveryMode: isPlatform ? 'platform' : 'own'
+                        }
+                    });
+                    if (!senderRes || senderRes.ok === false) {
+                        throw new Error((senderRes && senderRes.error) || 'Could not save sender identity.');
+                    }
+                    const sendUrl = typeof studioScriptUrl === 'function' ? studioScriptUrl('send.php') : 'send.php';
+                    const headers = typeof studioAuthHeaders === 'function'
+                        ? Object.assign({ 'Content-Type': 'application/json' }, studioAuthHeaders())
+                        : { 'Content-Type': 'application/json', 'X-Studio-Key': typeof LIBRARY_WRITE_KEY === 'string' ? LIBRARY_WRITE_KEY : 'tha-campaign-library' };
+                    const resp = await fetch(sendUrl, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            action: 'save',
+                            provider: 'google',
+                            host: 'smtp.gmail.com',
+                            port: 587,
+                            encryption: 'tls',
+                            username: email,
+                            password
+                        })
+                    });
+                    const data = await resp.json().catch(() => null);
+                    if (!resp.ok || !data || data.ok === false) {
+                        throw new Error((data && data.error) || 'Could not verify Gmail SMTP login.');
+                    }
+                    const sdName = document.getElementById('sdName');
+                    const sdFrom = document.getElementById('sdFrom');
+                    const sdReply = document.getElementById('sdReply');
+                    if (sdName) sdName.value = display;
+                    if (sdFrom) sdFrom.value = email;
+                    if (sdReply) sdReply.value = email;
+                    if (typeof showToast === 'function') showToast('Gmail connected and verified!', 'success');
+                    window.setTimeout(() => window.location.reload(), 900);
+                    return `Connected ${email} via smtp.gmail.com (587 STARTTLS).`;
+                }
+            });
+            if (api && sender) {
+                api.prefillQuickGmail(sender.fromName || orgName, sender.fromEmail || '');
+            }
+        });
+    </script>
 </body>
 </html>

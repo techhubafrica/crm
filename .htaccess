@@ -6,15 +6,31 @@
 </IfModule>
 
 Options -Indexes
+DirectoryIndex home.html index.html
 
 # Database dumps, shell scripts, and dotfiles never leave the server.
 RedirectMatch 404 ^/bulk-email-sender/(mysql|vendor)(/.*)?$
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^\.well-known/ - [L]
   RewriteRule (^|/)(mysql|vendor)(/|$) - [R=404,L]
-  # Short addresses: /bulk-email-sender/admin, /admin-login, /login, /dashboard.
-  RewriteCond %{REQUEST_URI} ^(.*/)(admin|admin-login|login|dashboard)/?$
-  RewriteRule ^(admin|admin-login|login|dashboard)/?$ %1%2.html [R=302,L]
+
+  # Canonical clean URLs (no .html extension)
+  RewriteCond %{THE_REQUEST} \s/+home(?:\.html)?(?:[\s?]|$) [NC]
+  RewriteRule ^home(?:\.html)?/?$ / [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+index\.html(?:[\s?]|$) [NC]
+  RewriteRule ^index\.html$ /compose [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+([A-Za-z0-9_-]+)\.html(?:[\s?]|$) [NC]
+  RewriteRule ^([A-Za-z0-9_-]+)\.html$ /$1 [R=301,L]
+
+  # Internal clean-URL resolution
+  RewriteRule ^compose/?$ index.html [L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.html [L]
 </IfModule>
 <FilesMatch "(\.(sql|sh|bak|log|ini|md|lock)|^\..*|^track\.public\.url)$">
   <IfModule mod_authz_core.c>

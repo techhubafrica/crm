@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (starting) {
             showToast(`Your ${billState.trial.days}-day free trial has started.`, 'success');
             if (typeof showAppLoader === 'function') showAppLoader('Opening your dashboard…', { navigating: true });
-            window.setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+            window.setTimeout(() => { window.location.href = 'dashboard'; }, 700);
             return;
         }
         showToast('Request sent to the platform admin.', 'success');

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="land.css?v=20261124tha16">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223a">
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
 </head>
 <body class="public-page landing is-app-loading">
@@ -41,7 +42,7 @@
 
     <div class="land-nav-wrap">
         <header class="land-nav">
-            <a class="public-brand" href="home.html">
+            <a class="public-brand" href="./">
                 <img src="assets/tha-logo.png" alt="Tech Hub Africa">
                 <span>Campaign Studio</span>
             </a>
@@ -63,14 +64,14 @@
                         <div class="hx-menu">
                             <a href="#audiences"><strong data-i18n="land.nav.employees">Employees</strong><span data-i18n="land.nav.employeesHint">Mail inside the institution</span></a>
                             <a href="#audiences"><strong data-i18n="land.nav.external">External contacts</strong><span data-i18n="land.nav.externalHint">Clients, partners, and leads</span></a>
-                            <a href="login.html#create"><strong data-i18n="land.nav.trial">Free trial</strong><span data-i18n="land.nav.trialHint">14 days and 500 sends</span></a>
+                            <a href="login#create"><strong data-i18n="land.nav.trial">Free trial</strong><span data-i18n="land.nav.trialHint">14 days and 500 sends</span></a>
                         </div>
                     </div>
                     <div class="hx-drop">
                         <button type="button" data-i18n="land.nav.developers">Developers</button>
                         <div class="hx-menu">
-                            <a href="docs.html"><strong data-i18n="land.nav.docs">API notes</strong><span data-i18n="land.nav.docsHint">How sends and the library work</span></a>
-                            <a href="status.html"><strong data-i18n="land.nav.status">Status</strong><span data-i18n="land.nav.statusHint">Whether the studio is up</span></a>
+                            <a href="docs"><strong data-i18n="land.nav.docs">API notes</strong><span data-i18n="land.nav.docsHint">How sends and the library work</span></a>
+                            <a href="status"><strong data-i18n="land.nav.status">Status</strong><span data-i18n="land.nav.statusHint">Whether the studio is up</span></a>
                         </div>
                     </div>
                     <div class="hx-drop">
@@ -78,10 +79,11 @@
                         <div class="hx-menu">
                             <a href="#begin"><strong data-i18n="land.nav.begin">Get started</strong><span data-i18n="land.nav.beginHint">From account to first letter</span></a>
                             <a href="#questions"><strong data-i18n="land.nav.questions">Questions</strong><span data-i18n="land.nav.questionsHint">Trial, domain, and plans</span></a>
-                            <a href="privacy.html"><strong data-i18n="land.nav.privacy">Privacy</strong><span data-i18n="land.nav.privacyHint">How tenant data is kept</span></a>
-                            <a href="mailto:events@techhubafrica.org"><strong data-i18n="land.nav.contact">Contact</strong><span data-i18n="land.nav.contactHint">Write to the studio</span></a>
+                            <a href="privacy"><strong data-i18n="land.nav.privacy">Privacy</strong><span data-i18n="land.nav.privacyHint">How tenant data is kept</span></a>
+                            <a href="#contact"><strong data-i18n="land.nav.contact">Contact</strong><span data-i18n="land.nav.contactHint">Write to the studio</span></a>
                         </div>
                     </div>
+                    <a href="#contact">Contact</a>
                 </div>
                 <div class="hx-nav-tools">
                     <a class="hx-agent" id="hxHelp" href="#assist">
@@ -101,7 +103,7 @@
                             <button type="button" data-locale="ar" role="option"><span aria-hidden="true">🇸🇦</span> العربية</button>
                         </div>
                     </div>
-                    <a class="hx-open" id="hxAccount" href="login.html" data-i18n-aria="land.account" aria-label="Account">
+                    <a class="hx-open" id="hxAccount" href="login" data-i18n-aria="land.account" aria-label="Account">
                         <span data-i18n="land.openStudio">Open studio</span>
                     </a>
                 </div>
@@ -116,7 +118,16 @@
                 <p class="hx-eyebrow" data-i18n="land.heroEyebrow">For every institution</p>
                 <h1><span data-i18n="land.heroBefore">Mail for your</span> <em data-i18n="land.heroAccent">entire institution.</em></h1>
                 <p class="hx-lead" data-i18n="land.heroLead">Employees and external contacts, one workspace, kept apart from every other organization.</p>
-                <a class="hx-btn" href="login.html#create">Start free trial</a>
+                <div class="hx-hero-actions">
+                    <a class="hx-btn" href="login#create">Start free trial</a>
+                    <a class="hx-btn-outline" href="#contact">Talk to our team</a>
+                </div>
+                <ul class="hx-hero-trust">
+                    <li>14-day free trial · 500 sends</li>
+                    <li>No credit card required</li>
+                    <li>Isolated institution workspaces</li>
+                    <li>Gmail &amp; custom domain SMTP</li>
+                </ul>
             </div>
             <div class="hx-workspace">
                 <aside class="hx-rail">
@@ -175,11 +186,11 @@
                     <p class="hx-intro">Know the person, reach them where they already are, listen, get paid, and ask what to do next.</p>
                 </div>
                 <div class="hx-offers">
-                    <a class="hx-offer" href="login.html"><div><h3>Know</h3><p>One timeline for WhatsApp, calls, email, payments, surveys, and visits.</p></div></a>
-                    <a class="hx-offer" href="login.html"><div><h3>Reach</h3><p>Email, SMS, WhatsApp, and voice from one builder, with journeys for reminders and renewals.</p></div></a>
-                    <a class="hx-offer" href="login.html"><div><h3>Listen</h3><p>Surveys in English, Twi, Ga, Ewe, and French. A low score becomes a task.</p></div></a>
-                    <a class="hx-offer" href="login.html"><div><h3>Get paid</h3><p>Invoices and Mobile Money stay on the contact and the campaign.</p></div></a>
-                    <a class="hx-offer" href="login.html"><div><h3>Grow</h3><p>Ask who has not paid, who is leaving, and what to write next.</p></div></a>
+                    <a class="hx-offer" href="login"><div><span class="sp-cap-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span><h3>Know</h3><p>One timeline for WhatsApp, calls, email, payments, surveys, and visits.</p></div></a>
+                    <a class="hx-offer" href="login"><div><span class="sp-cap-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><h3>Reach</h3><p>Email, SMS, WhatsApp, and voice from one builder, with journeys for reminders and renewals.</p></div></a>
+                    <a class="hx-offer" href="login"><div><span class="sp-cap-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg></span><h3>Listen</h3><p>Surveys in English, Twi, Ga, Ewe, and French. A low score becomes a task.</p></div></a>
+                    <a class="hx-offer" href="login"><div><span class="sp-cap-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg></span><h3>Get paid</h3><p>Invoices, Paystack, Stripe, and Mobile Money stay on the contact and the campaign.</p></div></a>
+                    <a class="hx-offer" href="login"><div><span class="sp-cap-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h3>Grow</h3><p>Ask who has not paid, who is leaving, and what to write next.</p></div></a>
                 </div>
             </div>
         </section>
@@ -194,7 +205,7 @@
                 </div>
                 <div data-hx-panel="cards">
                     <div class="hx-plans">
-                        <a class="hx-plan" href="login.html#create">
+                        <a class="hx-plan" href="login#create">
                             <em>Starter</em>
                             <h3>Nkabom Starter</h3>
                             <strong>$49 <small>/ year</small></strong>
@@ -205,7 +216,7 @@
                             </ul>
                             <span class="hx-btn">Create an account</span>
                         </a>
-                        <a class="hx-plan is-hot" href="login.html#create">
+                        <a class="hx-plan is-hot" href="login#create">
                             <em>Most teams</em>
                             <h3>Nkabom Growth</h3>
                             <strong>$120 <small>/ year</small></strong>
@@ -216,7 +227,7 @@
                             </ul>
                             <span class="hx-btn">Create an account</span>
                         </a>
-                        <a class="hx-plan" href="login.html#create">
+                        <a class="hx-plan" href="login#create">
                             <em>Enterprise</em>
                             <h3>Nkabom Enterprise</h3>
                             <strong>$240 <small>/ year</small></strong>
@@ -227,7 +238,7 @@
                             </ul>
                             <span class="hx-btn">Create an account</span>
                         </a>
-                        <a class="hx-plan" href="login.html#create">
+                        <a class="hx-plan" href="login#create">
                             <em>Government</em>
                             <h3>Government</h3>
                             <strong>$960 <small>/ year</small></strong>
@@ -490,10 +501,10 @@
                     <p class="hx-intro">The same places you will use after the account exists.</p>
                 </div>
                 <div class="hx-more">
-                    <a href="plans.html"><i>01</i><strong>Plans</strong><span>Yearly prices and allowances</span></a>
-                    <a href="docs.html"><i>02</i><strong>API notes</strong><span>How sends and the library work</span></a>
-                    <a href="privacy.html"><i>03</i><strong>Privacy</strong><span>Tenant data stays apart</span></a>
-                    <a href="status.html"><i>04</i><strong>Status</strong><span>Current studio availability</span></a>
+                    <a href="plans"><i>01</i><strong>Plans</strong><span>Yearly prices and allowances</span></a>
+                    <a href="docs"><i>02</i><strong>API notes</strong><span>How sends and the library work</span></a>
+                    <a href="privacy"><i>03</i><strong>Privacy</strong><span>Tenant data stays apart</span></a>
+                    <a href="status"><i>04</i><strong>Status</strong><span>Current studio availability</span></a>
                 </div>
             </div>
         </section>
@@ -534,19 +545,80 @@
             </div>
         </section>
 
+        <section class="hx-section sp-contact-section" id="contact">
+            <div class="hx-wrap sp-contact-grid">
+                <div class="sp-contact-info">
+                    <p class="hx-kicker">Contact us</p>
+                    <h2>Talk directly with the <span data-public-brand>Campaign Studio</span> team.</h2>
+                    <p class="hx-intro">Need a walkthrough for your institution, custom email setup, enterprise onboarding, or billing assistance? Send us a note and it goes straight to our platform team.</p>
+                    <div class="sp-contact-cards">
+                        <div class="sp-contact-card">
+                            <span class="sp-contact-card-ico" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+                            </span>
+                            <div>
+                                <small>Email</small>
+                                <a href="mailto:events@techhubafrica.org" data-public-mailto data-public-contact-email>events@techhubafrica.org</a>
+                            </div>
+                        </div>
+                        <div class="sp-contact-card" id="spPhoneCard">
+                            <span class="sp-contact-card-ico" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                            <div>
+                                <small>Support hours &amp; location</small>
+                                <strong><span data-public-hours>09:00–17:00 GMT</span> · <span data-public-location>Accra, Ghana</span></strong>
+                                <span data-public-phone hidden style="display:block;font-size:0.84rem;color:#475569;margin-top:2px;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <form class="sp-contact-form-card" id="publicContactForm" novalidate>
+                    <h3>Send us a message</h3>
+                    <p>Replies come directly from our team to the email you enter below.</p>
+                    <div class="sp-form-grid">
+                        <label class="sp-field">
+                            <span>Full name *</span>
+                            <input type="text" id="cfName" required maxlength="120" placeholder="Ada Mensah">
+                        </label>
+                        <label class="sp-field">
+                            <span>Work email *</span>
+                            <input type="email" id="cfEmail" required maxlength="190" placeholder="ada@institution.org">
+                        </label>
+                        <label class="sp-field">
+                            <span>Organization / Institution</span>
+                            <input type="text" id="cfOrg" maxlength="160" placeholder="Harbor College">
+                        </label>
+                        <label class="sp-field">
+                            <span>Subject</span>
+                            <input type="text" id="cfSubject" maxlength="200" placeholder="Onboarding, pricing, or domain setup">
+                        </label>
+                        <label class="sp-field is-full">
+                            <span>How can we help? *</span>
+                            <textarea id="cfMessage" rows="4" required maxlength="4000" placeholder="Tell us about your team size, sending needs, or questions…"></textarea>
+                        </label>
+                    </div>
+                    <div class="sp-form-foot">
+                        <button type="submit" class="hx-btn" id="cfSubmitBtn">Send message</button>
+                        <p class="sp-contact-status" id="cfStatus" aria-live="polite"></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
         <section class="hx-close">
             <h2>Your institution’s mail, in one workspace.</h2>
             <p>Create the account, pick a plan, and sign in. The workspace opens after that.</p>
-            <a class="hx-btn hx-btn-light" href="login.html#create">Start free trial</a>
+            <a class="hx-btn hx-btn-light" href="login#create">Start free trial</a>
         </section>
     </main>
 
     <footer class="hx-foot">
         <div class="hx-wrap hx-foot-grid">
             <div>
-                <a class="public-brand" href="home.html"><img src="assets/tha-logo.png" alt="Tech Hub Africa"><span>Campaign Studio</span></a>
+                <a class="public-brand" href="./"><img src="assets/tha-logo.png" alt="Tech Hub Africa"><span>Campaign Studio</span></a>
                 <p>Mail for employees and external contacts, kept apart for each institution.</p>
-                <a class="hx-open" href="login.html"><span data-i18n="land.openStudio">Open studio</span></a>
+                <a class="hx-open" href="login"><span data-i18n="land.openStudio">Open studio</span></a>
             </div>
             <div>
                 <h3>Product</h3>
@@ -557,30 +629,31 @@
             </div>
             <div>
                 <h3>Studio</h3>
-                <a href="login.html">Log in</a>
-                <a href="login.html#create">Start free trial</a>
-                <a href="docs.html">API notes</a>
-                <a href="status.html">Status</a>
+                <a href="login">Log in</a>
+                <a href="login#create">Start free trial</a>
+                <a href="docs">API notes</a>
+                <a href="status">Status</a>
             </div>
             <div>
                 <h3>Trust</h3>
                 <a href="#security">Security</a>
-                <a href="privacy.html">Privacy</a>
-                <a href="mailto:events@techhubafrica.org">Contact</a>
+                <a href="privacy">Privacy</a>
+                <a href="#contact">Contact us</a>
+                <a href="mailto:events@techhubafrica.org" data-public-mailto data-public-contact-email>events@techhubafrica.org</a>
             </div>
             <div>
                 <h3>Account</h3>
-                <a href="login.html">Institution sign-in</a>
-                <a href="admin-login.html">Platform admin</a>
-                <a href="plans.html">All plans</a>
+                <a href="login">Institution sign-in</a>
+                <a href="admin-login">Platform admin</a>
+                <a href="plans">All plans</a>
             </div>
         </div>
         <div class="hx-wrap hx-legal">
             <p>Campaign Studio for institutions in every time zone.</p>
             <nav>
-                <a href="privacy.html">Privacy</a>
-                <a href="status.html">Status</a>
-                <a href="docs.html">API notes</a>
+                <a href="privacy">Privacy</a>
+                <a href="status">Status</a>
+                <a href="docs">API notes</a>
             </nav>
         </div>
     </footer>
@@ -591,7 +664,58 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261124tha8"></script>
+    <script src="mail-guides.js?v=20261223a"></script>
     <script>
+        if (typeof hydratePublicPlatformConfig === 'function') {
+            hydratePublicPlatformConfig();
+        }
+        const publicContactForm = document.getElementById('publicContactForm');
+        if (publicContactForm) {
+            publicContactForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const statusEl = document.getElementById('cfStatus');
+                const btn = document.getElementById('cfSubmitBtn');
+                const item = {
+                    name: (document.getElementById('cfName').value || '').trim(),
+                    email: (document.getElementById('cfEmail').value || '').trim(),
+                    organization: (document.getElementById('cfOrg').value || '').trim(),
+                    subject: (document.getElementById('cfSubject').value || '').trim(),
+                    message: (document.getElementById('cfMessage').value || '').trim(),
+                    source: 'home'
+                };
+                if (!item.name || !item.email || !item.message) {
+                    statusEl.textContent = 'Please fill in your name, email, and message.';
+                    statusEl.className = 'sp-contact-status is-err';
+                    return;
+                }
+                btn.disabled = true;
+                statusEl.textContent = 'Sending your message…';
+                statusEl.className = 'sp-contact-status';
+                try {
+                    const url = typeof studioScriptUrl === 'function' ? studioScriptUrl('library.php') : 'library.php';
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Studio-Key': typeof LIBRARY_WRITE_KEY === 'string' ? LIBRARY_WRITE_KEY : 'tha-campaign-library'
+                        },
+                        body: JSON.stringify({ kind: 'public_contact', action: 'submit', item })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data || data.ok === false) {
+                        throw new Error((data && data.error) || 'Could not send your message right now.');
+                    }
+                    publicContactForm.reset();
+                    statusEl.textContent = data.message || 'Thank you! Your message has been sent.';
+                    statusEl.className = 'sp-contact-status is-ok';
+                } catch (err) {
+                    statusEl.textContent = (err && err.message) || 'Could not send your message.';
+                    statusEl.className = 'sp-contact-status is-err';
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        }
         document.querySelectorAll('[data-hx-tab]').forEach((button) => {
             button.addEventListener('click', () => {
                 const id = button.getAttribute('data-hx-tab');
@@ -614,7 +738,7 @@
         });
         function goCreate(email) {
             const query = email ? '?email=' + encodeURIComponent(email) : '';
-            window.location.href = 'login.html' + query + '#create';
+            window.location.href = 'login' + query + '#create';
         }
         const LOCALES = typeof studioLocaleList === 'function' ? studioLocaleList() : [
             { code: 'en', name: 'English', flag: '🇬🇧' },
@@ -635,11 +759,11 @@
             { key: 'land.nav.replies', hint: 'land.nav.repliesHint', href: '#replies', words: 'reply replies inbox réponse respuesta resposta رد' },
             { key: 'land.help', hint: 'land.tick.chat', href: '#assist', words: 'help chat support aide ayuda ajuda مساعدة' },
             { key: 'land.nav.questions', hint: 'land.nav.questionsHint', href: '#questions', words: 'faq question questions trial' },
-            { key: 'land.nav.docs', hint: 'land.nav.docsHint', href: 'docs.html', words: 'api docs developer documentation' },
-            { key: 'land.nav.status', hint: 'land.nav.statusHint', href: 'status.html', words: 'status uptime état estado' },
-            { key: 'land.nav.privacy', hint: 'land.nav.privacyHint', href: 'privacy.html', words: 'privacy confidentialité privacidad privacidade خصوصية' },
-            { key: 'land.heroTrial', hint: 'land.nav.trialHint', href: 'login.html#create', words: 'trial signup sign up account créer cuenta conta تجربة' },
-            { key: 'land.account', hint: 'land.dashboard', href: 'login.html', words: 'login log in sign in compte cuenta conta حساب' }
+            { key: 'land.nav.docs', hint: 'land.nav.docsHint', href: 'docs', words: 'api docs developer documentation' },
+            { key: 'land.nav.status', hint: 'land.nav.statusHint', href: 'status', words: 'status uptime état estado' },
+            { key: 'land.nav.privacy', hint: 'land.nav.privacyHint', href: 'privacy', words: 'privacy confidentialité privacidad privacidade خصوصية' },
+            { key: 'land.heroTrial', hint: 'land.nav.trialHint', href: 'login#create', words: 'trial signup sign up account créer cuenta conta تجربة' },
+            { key: 'land.account', hint: 'land.dashboard', href: 'login', words: 'login log in sign in compte cuenta conta حساب' }
         ];
         const searchForm = document.getElementById('hxSearch');
         const searchInput = document.getElementById('hxQuery');
@@ -754,7 +878,7 @@
         const platform = !!(workspace && workspace.role === 'platform');
         document.querySelectorAll('a.hx-open').forEach((account) => {
             if (workspaceLoggedIn && !platform) {
-                account.href = typeof studioDestination === 'function' ? studioDestination('workspace') : 'dashboard.html';
+                account.href = typeof studioDestination === 'function' ? studioDestination('workspace') : 'dashboard';
                 account.setAttribute('data-i18n-aria', 'land.dashboard');
                 const accountLabel = account.querySelector('span');
                 if (accountLabel) accountLabel.setAttribute('data-i18n', 'land.dashboard');
@@ -763,7 +887,7 @@
                     if (accountLabel) accountLabel.textContent = t('land.dashboard');
                 }
             } else {
-                account.href = 'login.html';
+                account.href = 'login';
             }
         });
         askForm.addEventListener('submit', (event) => {
@@ -827,7 +951,7 @@
         requestAnimationFrame(paintPin);
         window.addEventListener('scroll', () => paintPin(performance.now()), { passive: true });
 
-        const stages = document.querySelectorAll('#plans, #explore, #assist, #audiences, #control, #replies, #security, #begin, #more, #questions, .hx-close, .hx-foot');
+        const stages = document.querySelectorAll('#nkabom, #plans, #explore, #assist, #audiences, #control, #replies, #security, #begin, #more, #questions, #contact, .hx-close, .hx-foot');
         const scrubTargets = document.querySelectorAll('#plans, .hx-close');
         const paintStages = () => {
             scrubTargets.forEach((el) => {

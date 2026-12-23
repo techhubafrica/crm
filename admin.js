@@ -264,7 +264,7 @@ async function openOrg(org) {
         }, 'platform');
     }
     if (typeof showAppLoader === 'function') showAppLoader(`Opening ${org.name}…`, { navigating: true });
-    window.location.href = 'dashboard.html';
+    window.location.href = 'dashboard';
 }
 
 function paintMetrics(board) {
@@ -708,7 +708,7 @@ function paintPayments(board) {
     );
     const keys = document.createElement('a');
     keys.className = 'btn-secondary btn-small';
-    keys.href = 'admin.html#settings/integrations';
+    keys.href = 'admin#settings/integrations';
     keys.textContent = 'Payment keys';
     status.append(lines, keys);
     list.innerHTML = '';
@@ -1772,7 +1772,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const title = document.getElementById('notifyTitle').value.trim();
             const body = document.getElementById('notifyBody').value.trim();
             const audience = document.getElementById('notifyAudience').value;
-            const href = document.getElementById('notifyHref').value.trim() || 'dashboard.html';
+            const href = document.getElementById('notifyHref').value.trim() || 'dashboard';
             if (!title || !body) {
                 showToast('Add a title and message.', 'error');
                 return;
@@ -1800,7 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             if (payload && payload.ok) {
                 notifyForm.reset();
-                document.getElementById('notifyHref').value = 'dashboard.html';
+                document.getElementById('notifyHref').value = 'dashboard';
                 syncNotifyAudience();
                 if (payload.notice && adminState.board) {
                     adminState.board.notice = payload.notice;

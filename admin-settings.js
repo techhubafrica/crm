@@ -5,6 +5,7 @@ const PLAT_SET_ICONS = {
     organizations: '<path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"></path>',
     plans: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 4v16"></path>',
     email: '<path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4Z"></path>',
+    payments: '<rect x="2" y="5" width="20" height="14" rx="2.5"></rect><path d="M2 10h20M6 15h4"></path>',
     domains: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"></path>',
     compliance: '<path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7Z"></path><path d="m9 12 2 2 4-4"></path>',
     notifications: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 21a2 2 0 0 0 4 0"></path>',
@@ -36,10 +37,13 @@ const PLAT_SET_PANELS = [
                 ]
             },
             {
-                title: 'Support contact',
+                title: 'Support & public contact',
                 fields: [
-                    { name: 'supportEmail', label: 'Support email', type: 'email' },
-                    { name: 'supportPhone', label: 'Support phone', type: 'text' }
+                    { name: 'contactEmail', label: 'Public Contact Us receiving email', type: 'email', hint: 'Messages from the public Contact Us form go directly to this inbox and this email is shown on public pages.' },
+                    { name: 'supportEmail', label: 'Support desk receiving email', type: 'email', hint: 'Receives support alerts when institutions open or reply to support tickets.' },
+                    { name: 'supportPhone', label: 'Public phone number', type: 'text', placeholder: '+233 ...' },
+                    { name: 'contactLocation', label: 'Office location', type: 'text', placeholder: 'Accra, Ghana' },
+                    { name: 'publicContactEnabled', label: 'Show live Contact Us form on public pages', type: 'toggle', hint: 'Turn off to hide the public website contact form.' }
                 ]
             },
             {
@@ -98,7 +102,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#signin', title: 'Login activity', body: 'Suspicious sign-ins, Google client ID, and recent logins.' }
+            { href: 'admin#signin', title: 'Login activity', body: 'Suspicious sign-ins, Google client ID, and recent logins.' }
         ]
     },
     {
@@ -115,7 +119,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#users', title: 'Manage platform users', body: 'Create accounts, change roles, and turn access off.' }
+            { href: 'admin#users', title: 'Manage platform users', body: 'Create accounts, change roles, and turn access off.' }
         ],
         note: 'Roles later: Platform Owner, Platform Admin, Support Admin, Billing Admin, Security Auditor. Today the live roles are Platform admin, Owner, Admin, and Member.'
     },
@@ -145,7 +149,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#institutions', title: 'Organizations board', body: 'Provision, suspend, and open an institution.' }
+            { href: 'admin#institutions', title: 'Organizations board', body: 'Provision, suspend, and open an institution.' }
         ]
     },
     {
@@ -173,17 +177,18 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#billing', title: 'Plan catalog', body: 'Create, edit, and deactivate plans, seats, sends, and contact limits.' }
+            { href: 'admin#billing', title: 'Plan catalog', body: 'Create, edit, and deactivate plans, seats, sends, and contact limits.' }
         ]
     },
     {
         id: 'email',
-        label: 'Email infrastructure',
-        title: 'Sending and tracking',
-        lead: 'Global limits, retries, and which events are tracked. SMTP credentials stay on the mail relay screen.',
+        label: 'Email & SMTP',
+        title: 'Platform email, SMTP & contact routing',
+        lead: 'Configure the Platform Admin sending email, SMTP server (Gmail or custom domain), and the receiving email for public Contact Us forms and support messages.',
+        platformMail: true,
         groups: [
             {
-                title: 'Sending',
+                title: 'Sending & queue policy',
                 fields: [
                     { name: 'sendingLimitPerMinute', label: 'Global sending limit per minute', type: 'number', min: 0, max: 10000, hint: '0 means no extra cap beyond the provider.' },
                     { name: 'queueEnabled', label: 'Use the send queue', type: 'toggle' },
@@ -205,8 +210,18 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#infrastructure', title: 'SMTP & mail infrastructure', body: 'Shared relay, host, queue, and sending domains.' },
-            { href: 'admin.html#monitoring', title: 'Email monitoring', body: 'Failures, bounces, and retries.' }
+            { href: 'admin#infrastructure', title: 'Domains & suppression list', body: 'Shared relay health, sending domains, and global suppressions.' },
+            { href: 'admin#monitoring', title: 'Email monitoring', body: 'Failures, bounces, and retries.' }
+        ]
+    },
+    {
+        id: 'payments',
+        label: 'Payment methods',
+        title: 'Payment methods & billing gateways',
+        lead: 'Configure Paystack, Stripe, Mobile Money (MTN MoMo / Telecel / AirtelTigo), and Bank Transfer for plan upgrades and public pricing.',
+        payments: true,
+        links: [
+            { href: 'admin#billing', title: 'Plan catalog & billing records', body: 'Manage yearly plans, prices, seats, and active subscriptions.' }
         ]
     },
     {
@@ -223,7 +238,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#infrastructure', title: 'Check SPF, DKIM, DMARC', body: 'Verify a domain and review every institution domain.' }
+            { href: 'admin#infrastructure', title: 'Check SPF, DKIM, DMARC', body: 'Verify a domain and review every institution domain.' }
         ]
     },
     {
@@ -243,7 +258,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#infrastructure', title: 'Global suppression list', body: 'Blocked addresses and domains.' }
+            { href: 'admin#infrastructure', title: 'Global suppression list', body: 'Blocked addresses and domains.' }
         ]
     },
     {
@@ -288,7 +303,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#support', title: 'Support inbox', body: 'Categories, priority, assignment, and replies.' }
+            { href: 'admin#support', title: 'Support inbox', body: 'Categories, priority, assignment, and replies.' }
         ]
     },
     {
@@ -297,7 +312,7 @@ const PLAT_SET_PANELS = [
         title: 'Announcement defaults',
         lead: 'Publish maintenance, feature, and security messages from the announcements board.',
         links: [
-            { href: 'admin.html#announcements', title: 'Write an announcement', body: 'Global, scheduled, or targeted to a plan or one institution.' }
+            { href: 'admin#announcements', title: 'Write an announcement', body: 'Global, scheduled, or targeted to a plan or one institution.' }
         ]
     },
     {
@@ -318,7 +333,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#analytics', title: 'Analytics board', body: 'Growth, plan mix, delivery, and conversion.' }
+            { href: 'admin#analytics', title: 'Analytics board', body: 'Growth, plan mix, delivery, and conversion.' }
         ]
     },
     {
@@ -348,12 +363,12 @@ const PLAT_SET_PANELS = [
         id: 'integrations',
         label: 'Integrations',
         title: 'Integrations',
-        lead: 'Connect sign-in, mail, and future payment or analytics tools.',
+        lead: 'Connect Google sign-in, mail servers, and payment gateways.',
         links: [
-            { href: 'admin.html#signin', title: 'Google authentication', body: 'OAuth web client ID for Google sign-in.' },
-            { href: 'admin.html#infrastructure', title: 'SMTP providers', body: 'Shared relay and institution mail servers.' }
-        ],
-        payments: true
+            { href: 'admin#signin', title: 'Google authentication', body: 'OAuth web client ID for Google sign-in.' },
+            { href: 'admin#settings/email', title: 'Platform Email & SMTP', body: 'Configure platform sending email, SMTP, and public Contact Us inbox.' },
+            { href: 'admin#settings/payments', title: 'Payment methods', body: 'Configure Paystack, Stripe, Mobile Money, and Bank Transfer.' }
+        ]
     },
     {
         id: 'api',
@@ -377,8 +392,8 @@ const PLAT_SET_PANELS = [
         title: 'Audit and activity',
         lead: 'Sign-ins, admin changes, and configuration history. Passwords are never written here.',
         links: [
-            { href: 'admin.html#audit', title: 'Platform audit log', body: 'Filter and export configuration, user, and organization events.' },
-            { href: 'admin.html#signin', title: 'Login activity', body: 'Sign-ins and suspicious failures.' }
+            { href: 'admin#audit', title: 'Platform audit log', body: 'Filter and export configuration, user, and organization events.' },
+            { href: 'admin#signin', title: 'Login activity', body: 'Sign-ins and suspicious failures.' }
         ]
     },
     {
@@ -398,7 +413,7 @@ const PLAT_SET_PANELS = [
             }
         ],
         links: [
-            { href: 'admin.html#infrastructure', title: 'System diagnostics', body: 'Database, relay, tracking, and service health.' }
+            { href: 'admin#infrastructure', title: 'System diagnostics', body: 'Database, relay, tracking, and service health.' }
         ]
     }
 ];
@@ -564,6 +579,8 @@ function buildPlatformSettings() {
             box.appendChild(grid);
             form.appendChild(box);
         });
+        if (panel.platformMail) section.appendChild(buildPlatformEmailStudio());
+        if (panel.payments) section.appendChild(buildPaymentSettingsForm());
         if (panel.groups && panel.groups.length) {
             const actions = platSetEl('div', 'set-actions');
             const save = platSetEl('button', 'btn-primary', 'Save');
@@ -597,7 +614,6 @@ function buildPlatformSettings() {
             });
             section.appendChild(links);
         }
-        if (panel.payments) section.appendChild(buildPaymentSettingsForm());
         if (panel.note) section.appendChild(platSetEl('p', 'field-hint', panel.note));
         panels.appendChild(section);
     });
@@ -618,27 +634,429 @@ function buildPlatformSettings() {
     if (typeof enhanceAllSelects === 'function') enhanceAllSelects(host);
 }
 
-function payField(label, id, type, hint) {
+function buildPlatformEmailStudio() {
+    const wrap = platSetEl('div', 'plat-mail-studio');
+    wrap.id = 'platMailStudio';
+
+    // Status Banner
+    const banner = platSetEl('div', 'plat-mail-banner');
+    banner.innerHTML = `
+        <div>
+            <strong>Platform mail &amp; public contact routing</strong>
+            <p>Sending email &amp; SMTP power system alerts, public Contact Us notifications, replies, and the shared institution relay.</p>
+        </div>
+        <div class="plat-mail-pills">
+            <span class="badge" id="pmStatusBadge">Checking…</span>
+            <span class="plat-mail-from-pill" id="pmActiveFrom"></span>
+        </div>
+    `;
+    wrap.appendChild(banner);
+
+    // 1. Sending & Public Receiving Identity Form
+    const idForm = document.createElement('form');
+    idForm.className = 'set-form';
+    idForm.id = 'pmIdentityForm';
+    idForm.innerHTML = `
+        <fieldset class="set-cluster">
+            <h3>Platform sending &amp; receiving emails</h3>
+            <p class="field-hint">Changes here immediately update the Contact Us form destination and public contact links across the website.</p>
+            <div class="set-grid">
+                <label class="set-field">
+                    <span>Platform sender name</span>
+                    <input class="modern-input" id="pmFromName" placeholder="Tech Hub Africa" maxlength="120">
+                    <small>Display name shown on outgoing platform emails.</small>
+                </label>
+                <label class="set-field">
+                    <span>Platform sending email (From)</span>
+                    <input class="modern-input" id="pmFromEmail" type="email" placeholder="events@techhubafrica.org">
+                    <small>The verified email address used to send outgoing platform mail.</small>
+                </label>
+                <label class="set-field">
+                    <span>Public Contact Us receiving email</span>
+                    <input class="modern-input" id="pmContactEmail" type="email" placeholder="events@techhubafrica.org">
+                    <small>Receives Contact Us form messages from public pages &amp; sets public mailto links.</small>
+                </label>
+                <label class="set-field">
+                    <span>Support desk receiving email</span>
+                    <input class="modern-input" id="pmSupportEmail" type="email" placeholder="support@techhubafrica.org">
+                    <small>Receives email alerts when institutions submit support messages.</small>
+                </label>
+                <label class="set-field">
+                    <span>Platform no-reply email</span>
+                    <input class="modern-input" id="pmNoreplyEmail" type="email" placeholder="noreply@techhubafrica.org">
+                </label>
+                <label class="set-field">
+                    <span>Public phone number</span>
+                    <input class="modern-input" id="pmSupportPhone" placeholder="+233 ...">
+                </label>
+                <label class="set-field">
+                    <span>Support hours</span>
+                    <input class="modern-input" id="pmSupportHours" placeholder="09:00–17:00 GMT">
+                </label>
+                <label class="set-field">
+                    <span>Office location</span>
+                    <input class="modern-input" id="pmContactLocation" placeholder="Accra, Ghana">
+                </label>
+                <label class="set-field set-span-2">
+                    <span>Public Contact Us auto-reply (optional)</span>
+                    <textarea class="modern-input" id="pmContactAutoReply" rows="2" placeholder="Thank you for reaching out to Tech Hub Africa. Our team will respond within one business day."></textarea>
+                    <small>If filled and Platform SMTP is connected, visitors automatically receive a confirmation email.</small>
+                </label>
+                <label class="switch-row set-span-2">
+                    <input type="checkbox" id="pmPublicContactEnabled" checked>
+                    <span class="switch-copy">
+                        <strong>Enable public Contact Us form on website</strong>
+                        <span>Allow visitors on the homepage to send inquiries directly to your receiving email and admin inbox.</span>
+                    </span>
+                </label>
+            </div>
+            <div class="set-actions">
+                <button type="submit" class="btn-primary">Save email &amp; contact routing</button>
+                <span class="set-saved" id="pmIdentitySaved" hidden>Saved</span>
+            </div>
+        </fieldset>
+    `;
+    idForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (typeof adminPost !== 'function') return;
+        const payload = await adminPost({
+            kind: 'platform',
+            action: 'mail_save',
+            item: {
+                fromName: document.getElementById('pmFromName').value.trim(),
+                fromEmail: document.getElementById('pmFromEmail').value.trim(),
+                noreplyEmail: document.getElementById('pmNoreplyEmail').value.trim(),
+                contactEmail: document.getElementById('pmContactEmail').value.trim(),
+                supportEmail: document.getElementById('pmSupportEmail').value.trim(),
+                supportPhone: document.getElementById('pmSupportPhone').value.trim(),
+                supportHours: document.getElementById('pmSupportHours').value.trim(),
+                contactLocation: document.getElementById('pmContactLocation').value.trim(),
+                contactAutoReply: document.getElementById('pmContactAutoReply').value.trim(),
+                publicContactEnabled: document.getElementById('pmPublicContactEnabled').checked
+            }
+        }, 'Platform email & contact routing saved.');
+        if (payload && payload.mail) fillPlatformEmailStudio(payload.mail);
+        const mark = document.getElementById('pmIdentitySaved');
+        if (mark) { mark.hidden = false; window.setTimeout(() => { mark.hidden = true; }, 2400); }
+    });
+    wrap.appendChild(idForm);
+
+    // 2. Succession-style Quick Gmail vs Own Domain Assistant + Setup Guides
+    const assistHost = platSetEl('div', 'mail-assist-host');
+    assistHost.id = 'pmAssistHost';
+    wrap.appendChild(assistHost);
+
+    // 3. Custom / Own Domain / Brevo SMTP Form
+    const smtpForm = document.createElement('form');
+    smtpForm.className = 'set-form';
+    smtpForm.id = 'pmSmtpForm';
+    smtpForm.autocomplete = 'off';
+    smtpForm.innerHTML = `
+        <fieldset class="set-sub">
+            <h3>Platform SMTP server (Own Domain / cPanel / Brevo / GoDaddy / Namecheap / Zoho)</h3>
+            <p class="field-hint">Credentials are verified live against your mail server and stored only on the server.</p>
+            <input type="hidden" id="pmProvider" value="brevo">
+            <div class="set-grid set-grid-4">
+                <label class="set-field set-span-2">
+                    <span>SMTP host</span>
+                    <input class="modern-input" id="pmHost" placeholder="smtp-relay.brevo.com or mail.yourdomain.com">
+                </label>
+                <label class="set-field">
+                    <span>Port</span>
+                    <input class="modern-input" id="pmPort" inputmode="numeric" value="587">
+                </label>
+                <label class="set-field">
+                    <span>Security</span>
+                    <select class="modern-input" id="pmEnc">
+                        <option value="tls">STARTTLS (587)</option>
+                        <option value="ssl">SSL/TLS (465)</option>
+                    </select>
+                </label>
+                <label class="set-field set-span-2">
+                    <span>SMTP username / login</span>
+                    <input class="modern-input" id="pmUser" autocomplete="off" placeholder="you@yourdomain.com or login@smtp-brevo.com">
+                </label>
+                <label class="set-field set-span-2">
+                    <span>SMTP password / app key</span>
+                    <input class="modern-input" id="pmPass" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved password">
+                </label>
+            </div>
+            <div class="set-actions">
+                <button type="submit" class="btn-primary" id="pmSmtpSaveBtn">Check &amp; save platform SMTP</button>
+                <span class="set-saved" id="pmSmtpSaved" hidden>Verified &amp; saved</span>
+            </div>
+        </fieldset>
+    `;
+    smtpForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (typeof adminPost !== 'function') return;
+        const btn = document.getElementById('pmSmtpSaveBtn');
+        btn.disabled = true;
+        try {
+            const payload = await adminPost({
+                kind: 'platform',
+                action: 'mail_save',
+                item: {
+                    saveSmtp: true,
+                    provider: document.getElementById('pmProvider').value || 'webmail',
+                    host: document.getElementById('pmHost').value.trim(),
+                    port: Number(document.getElementById('pmPort').value) || 587,
+                    encryption: document.getElementById('pmEnc').value || 'tls',
+                    username: document.getElementById('pmUser').value.trim(),
+                    password: document.getElementById('pmPass').value.trim()
+                }
+            }, 'Platform SMTP verified and saved.');
+            if (payload && payload.mail) {
+                document.getElementById('pmPass').value = '';
+                fillPlatformEmailStudio(payload.mail);
+                const mark = document.getElementById('pmSmtpSaved');
+                if (mark) { mark.hidden = false; window.setTimeout(() => { mark.hidden = true; }, 2600); }
+            }
+        } finally {
+            btn.disabled = false;
+        }
+    });
+    wrap.appendChild(smtpForm);
+
+    // 4. Send Test Email Strip
+    const testStrip = platSetEl('div', 'test-strip');
+    testStrip.innerHTML = `
+        <div>
+            <strong>Send a live platform test email</strong>
+            <p>Confirms your platform sending email and SMTP deliver cleanly.</p>
+        </div>
+        <input class="modern-input" id="pmTestTo" type="email" placeholder="you@example.com">
+        <button type="button" class="btn-secondary" id="pmTestBtn">Send test</button>
+    `;
+    testStrip.querySelector('#pmTestBtn').addEventListener('click', async () => {
+        if (typeof adminPost !== 'function') return;
+        const btn = document.getElementById('pmTestBtn');
+        const to = document.getElementById('pmTestTo').value.trim();
+        btn.disabled = true;
+        try {
+            const res = await adminPost({ kind: 'platform', action: 'mail_test', item: { to } }, 'Platform test email sent!');
+            if (res && res.ok && typeof showToast === 'function') {
+                showToast(`Test email sent to ${res.to || to} from ${res.from || ''}.`, 'success');
+            }
+        } finally {
+            btn.disabled = false;
+        }
+    });
+    wrap.appendChild(testStrip);
+
+    // Mount Succession-style assistant
+    if (typeof mountMailSetupAssistant === 'function') {
+        wrap._assistant = mountMailSetupAssistant(assistHost, {
+            idPrefix: 'platQg',
+            initialMode: 'gmail',
+            defaultSenderName: 'Tech Hub Africa',
+            onApplyGuide(guide) {
+                document.getElementById('pmProvider').value = guide.provider || 'webmail';
+                document.getElementById('pmHost').value = guide.host || '';
+                document.getElementById('pmPort').value = String(guide.port || 587);
+                document.getElementById('pmEnc').value = guide.encryption || 'tls';
+                const u = document.getElementById('pmUser');
+                if (u) { u.focus(); u.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                if (typeof showToast === 'function') {
+                    showToast(`Applied ${guide.name} settings to Platform SMTP.`, 'info');
+                }
+            },
+            async onQuickGmail({ senderName, email, password }) {
+                if (typeof adminPost !== 'function') throw new Error('Admin session not ready.');
+                const payload = await adminPost({
+                    kind: 'platform',
+                    action: 'mail_save',
+                    item: {
+                        saveSmtp: true,
+                        provider: 'google',
+                        host: 'smtp.gmail.com',
+                        port: 587,
+                        encryption: 'tls',
+                        username: email,
+                        password,
+                        fromName: senderName || document.getElementById('pmFromName').value.trim() || 'Tech Hub Africa',
+                        fromEmail: email,
+                        contactEmail: document.getElementById('pmContactEmail').value.trim() || email
+                    }
+                }, 'Platform Gmail SMTP verified and connected!');
+                if (!payload || !payload.mail) throw new Error('Could not verify Gmail SMTP.');
+                fillPlatformEmailStudio(payload.mail);
+                return `Connected ${email} via smtp.gmail.com (587 STARTTLS).`;
+            }
+        });
+    }
+
+    return wrap;
+}
+
+function fillPlatformEmailStudio(mail) {
+    if (!mail) return;
+    const badge = document.getElementById('pmStatusBadge');
+    const fromPill = document.getElementById('pmActiveFrom');
+    if (badge) {
+        badge.textContent = mail.ready ? 'Ready to send' : 'Needs SMTP setup';
+        badge.className = 'badge ' + (mail.ready ? 'is-ok' : 'is-warn');
+    }
+    if (fromPill) {
+        fromPill.textContent = mail.fromEmail ? `From: ${mail.fromEmail}` : '';
+        fromPill.hidden = !mail.fromEmail;
+    }
+    const setVal = (id, val) => { const n = document.getElementById(id); if (n && document.activeElement !== n) n.value = val == null ? '' : val; };
+    setVal('pmFromName', mail.fromName);
+    setVal('pmFromEmail', mail.fromEmail);
+    setVal('pmNoreplyEmail', mail.noreplyEmail);
+    setVal('pmContactEmail', mail.contactEmail);
+    setVal('pmSupportEmail', mail.supportEmail);
+    setVal('pmSupportPhone', mail.supportPhone);
+    setVal('pmSupportHours', mail.supportHours);
+    setVal('pmContactLocation', mail.contactLocation);
+    setVal('pmContactAutoReply', mail.contactAutoReply);
+    const pubToggle = document.getElementById('pmPublicContactEnabled');
+    if (pubToggle) pubToggle.checked = mail.publicContactEnabled !== false;
+    setVal('pmProvider', mail.provider || 'webmail');
+    setVal('pmHost', mail.host || '');
+    setVal('pmPort', String(mail.port || 587));
+    setVal('pmEnc', mail.encryption || 'tls');
+    setVal('pmUser', mail.username || '');
+    const pass = document.getElementById('pmPass');
+    if (pass) pass.placeholder = mail.passwordSet ? 'Saved on server — leave blank to keep' : 'SMTP password or app key';
+    setVal('pmTestTo', document.getElementById('pmTestTo')?.value || mail.contactEmail || mail.supportEmail || '');
+    const studio = document.getElementById('platMailStudio');
+    if (studio && studio._assistant) {
+        studio._assistant.prefillQuickGmail(mail.fromName, mail.fromEmail);
+    }
+}
+
+function loadPlatformEmailStudio() {
+    if (typeof studioFetchView !== 'function' || !document.getElementById('platMailStudio')) return;
+    studioFetchView('platform_mail').then((payload) => {
+        if (payload && payload.mail) fillPlatformEmailStudio(payload.mail);
+    }).catch(() => {});
+}
+
+function renderContactMessages(messages) {
+    const host = document.getElementById('adminContactList');
+    const countEl = document.getElementById('adminContactCount');
+    if (!host) return;
+    const list = Array.isArray(messages) ? messages : [];
+    const unread = list.filter((m) => m.status === 'new').length;
+    if (countEl) countEl.textContent = list.length ? `${list.length} total · ${unread} new` : 'No messages yet';
+    host.innerHTML = '';
+    if (!list.length) {
+        host.appendChild(platSetEl('p', 'field-hint', 'No public Contact Us messages yet. Submissions from your homepage contact form will appear here automatically.'));
+        return;
+    }
+    list.forEach((msg) => {
+        const card = platSetEl('article', 'contact-msg-card' + (msg.status === 'new' ? ' is-new' : ''));
+        const head = platSetEl('div', 'contact-msg-head');
+        const left = platSetEl('div', 'contact-msg-meta');
+        left.append(
+            platSetEl('strong', '', `${msg.name} · ${msg.subject || 'General inquiry'}`),
+            platSetEl('span', '', `${msg.email}${msg.organization ? ' · ' + msg.organization : ''}`)
+        );
+        const right = platSetEl('div', 'contact-msg-badges');
+        right.appendChild(platSetEl('span', 'badge ' + (msg.status === 'new' ? 'is-warn' : 'is-ok'), msg.status));
+        right.appendChild(platSetEl('span', 'contact-msg-delivery', msg.emailSent ? `Emailed → ${msg.deliveredTo}` : `Stored in inbox (${msg.emailError || 'SMTP not connected'})`));
+        head.append(left, right);
+
+        const body = platSetEl('p', 'contact-msg-body', msg.message);
+        const actions = platSetEl('div', 'contact-msg-actions');
+        const replyToggle = platSetEl('button', 'btn-secondary btn-small', 'Reply by email');
+        replyToggle.type = 'button';
+        const doneBtn = platSetEl('button', 'btn-ghost btn-small', msg.status === 'replied' ? 'Mark new' : 'Mark replied');
+        doneBtn.type = 'button';
+        const delBtn = platSetEl('button', 'btn-ghost btn-small', 'Delete');
+        delBtn.type = 'button';
+
+        const replyBox = platSetEl('form', 'contact-reply-form');
+        replyBox.hidden = true;
+        replyBox.innerHTML = `
+            <textarea class="modern-input" rows="3" required placeholder="Write your reply to ${msg.email}…"></textarea>
+            <div class="set-actions">
+                <button type="submit" class="btn-primary btn-small">Send reply via Platform SMTP</button>
+                <button type="button" class="btn-ghost btn-small" data-cancel-reply>Cancel</button>
+            </div>
+        `;
+        replyToggle.addEventListener('click', () => {
+            replyBox.hidden = !replyBox.hidden;
+            if (!replyBox.hidden) replyBox.querySelector('textarea').focus();
+        });
+        replyBox.querySelector('[data-cancel-reply]').addEventListener('click', () => { replyBox.hidden = true; });
+        replyBox.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const text = replyBox.querySelector('textarea').value.trim();
+            if (!text || typeof adminPost !== 'function') return;
+            const res = await adminPost({ kind: 'platform', action: 'contact_reply', id: msg.id, item: { message: text } }, `Reply sent to ${msg.email}.`);
+            if (res && res.messages) renderContactMessages(res.messages);
+        });
+        doneBtn.addEventListener('click', async () => {
+            if (typeof adminPost !== 'function') return;
+            const nextStatus = msg.status === 'replied' ? 'new' : 'replied';
+            const res = await adminPost({ kind: 'platform', action: 'contact_status', id: msg.id, item: { status: nextStatus } }, 'Status updated.');
+            if (res && res.messages) renderContactMessages(res.messages);
+        });
+        delBtn.addEventListener('click', async () => {
+            if (typeof adminPost !== 'function') return;
+            const res = await adminPost({ kind: 'platform', action: 'contact_delete', id: msg.id }, 'Message deleted.');
+            if (res && res.messages) renderContactMessages(res.messages);
+        });
+
+        actions.append(replyToggle, doneBtn, delBtn);
+        card.append(head, body, actions, replyBox);
+        host.appendChild(card);
+    });
+}
+
+function loadContactMessages() {
+    if (typeof studioFetchView !== 'function' || !document.getElementById('adminContactList')) return;
+    studioFetchView('contact_messages').then((payload) => {
+        if (payload && payload.messages) renderContactMessages(payload.messages);
+    }).catch(() => {});
+}
+
+function payField(label, id, type, hint, placeholder) {
     const wrap = platSetEl('label', 'set-field set-span-2');
     wrap.appendChild(platSetEl('span', '', label));
-    const input = document.createElement('input');
-    input.className = 'modern-input';
+    let input;
+    if (type === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = 2;
+        input.className = 'modern-input';
+    } else {
+        input = document.createElement('input');
+        input.className = 'modern-input';
+        input.type = type;
+        input.autocomplete = 'off';
+    }
     input.id = id;
-    input.type = type;
-    input.autocomplete = 'off';
+    if (placeholder) input.placeholder = placeholder;
     wrap.appendChild(input);
     if (hint) wrap.appendChild(platSetEl('small', '', hint));
     return wrap;
+}
+
+function payToggleRow(id, title, hint) {
+    const row = platSetEl('label', 'switch-row set-span-2');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = id;
+    const copy = platSetEl('span', 'switch-copy');
+    copy.appendChild(platSetEl('strong', '', title));
+    if (hint) copy.appendChild(platSetEl('span', '', hint));
+    row.append(input, copy);
+    return row;
 }
 
 function buildPaymentSettingsForm() {
     const form = document.createElement('form');
     form.className = 'set-form';
     form.id = 'platPayForm';
-    const box = platSetEl('fieldset', 'set-cluster');
-    box.appendChild(platSetEl('h3', '', 'Paystack and Stripe'));
-    box.appendChild(platSetEl('p', 'field-hint', 'Plan prices are charged in this currency through the account that owns these keys. Test keys start with pk_test_ and sk_test_. Secret keys stay on the server.'));
-    const grid = platSetEl('div', 'set-grid');
+
+    // Currency & Gateway overview
+    const topBox = platSetEl('fieldset', 'set-cluster');
+    topBox.appendChild(platSetEl('h3', '', 'Billing currency & online gateways'));
+    topBox.appendChild(platSetEl('p', 'field-hint', 'Plan prices are charged in this currency. Enable any combination of Paystack, Stripe, Mobile Money, and Bank Transfer.'));
+    const topGrid = platSetEl('div', 'set-grid');
     const currencyWrap = platSetEl('label', 'set-field');
     currencyWrap.appendChild(platSetEl('span', '', 'Charge currency'));
     const currency = document.createElement('select');
@@ -651,32 +1069,66 @@ function buildPaymentSettingsForm() {
         currency.appendChild(option);
     });
     currencyWrap.appendChild(currency);
-    grid.appendChild(currencyWrap);
-    grid.appendChild(payField('Paystack public key', 'platPaystackPublic', 'text', ''));
-    grid.appendChild(payField('Paystack secret key', 'platPaystackSecret', 'password', 'Leave blank to keep the saved key.'));
-    grid.appendChild(payField('Stripe publishable key', 'platStripePublic', 'text', ''));
-    grid.appendChild(payField('Stripe secret key', 'platStripeSecret', 'password', 'Leave blank to keep the saved key.'));
-    grid.appendChild(payField('Stripe webhook signing secret', 'platStripeWebhook', 'password', 'Starts with whsec_. Leave blank to keep the saved secret.'));
-    const paystackHook = payField('Paystack webhook URL', 'platPaystackHook', 'text', 'Paste this into the Paystack dashboard. The browser return still confirms a payment when this address is local.');
-    const stripeHook = payField('Stripe webhook URL', 'platStripeHook', 'text', 'Paste this into the Stripe dashboard for checkout.session.completed.');
+    topGrid.appendChild(currencyWrap);
+    topBox.appendChild(topGrid);
+    form.appendChild(topBox);
+
+    // Paystack
+    const psBox = platSetEl('fieldset', 'set-sub');
+    psBox.appendChild(platSetEl('h3', '', 'Paystack (Mobile Money, Cards & Bank)'));
+    const psGrid = platSetEl('div', 'set-grid');
+    psGrid.appendChild(payToggleRow('platPaystackEnabled', 'Enable Paystack checkout', 'Accept MTN MoMo, Telecel Cash, AirtelTigo, Visa, Mastercard, and local bank payments automatically.'));
+    psGrid.appendChild(payField('Paystack public key', 'platPaystackPublic', 'text', '', 'pk_live_... or pk_test_...'));
+    psGrid.appendChild(payField('Paystack secret key', 'platPaystackSecret', 'password', 'Leave blank to keep the saved key.', 'sk_live_... or sk_test_...'));
+    const paystackHook = payField('Paystack webhook URL', 'platPaystackHook', 'text', 'Paste this into your Paystack Dashboard → Settings → API Keys & Webhooks.');
     paystackHook.querySelector('input').readOnly = true;
+    psGrid.appendChild(paystackHook);
+    psGrid.appendChild(payToggleRow('platPaystackClear', 'Remove the saved Paystack secret'));
+    psBox.appendChild(psGrid);
+    form.appendChild(psBox);
+
+    // Stripe
+    const stBox = platSetEl('fieldset', 'set-sub');
+    stBox.appendChild(platSetEl('h3', '', 'Stripe (International Cards)'));
+    const stGrid = platSetEl('div', 'set-grid');
+    stGrid.appendChild(payToggleRow('platStripeEnabled', 'Enable Stripe checkout', 'Accept international Visa, Mastercard, and Apple/Google Pay via Stripe Checkout.'));
+    stGrid.appendChild(payField('Stripe publishable key', 'platStripePublic', 'text', '', 'pk_live_... or pk_test_...'));
+    stGrid.appendChild(payField('Stripe secret key', 'platStripeSecret', 'password', 'Leave blank to keep the saved key.', 'sk_live_... or sk_test_...'));
+    stGrid.appendChild(payField('Stripe webhook signing secret', 'platStripeWebhook', 'password', 'Starts with whsec_. Leave blank to keep the saved secret.'));
+    const stripeHook = payField('Stripe webhook URL', 'platStripeHook', 'text', 'Paste into Stripe Dashboard → Developers → Webhooks for checkout.session.completed.');
     stripeHook.querySelector('input').readOnly = true;
-    grid.append(paystackHook, stripeHook);
-    box.appendChild(grid);
-    const clears = platSetEl('div', 'set-grid');
-    ['platPaystackClear', 'platStripeClear', 'platStripeWebhookClear'].forEach((id, index) => {
-        const labels = ['Remove the saved Paystack secret', 'Remove the saved Stripe secret', 'Remove the saved Stripe webhook secret'];
-        const row = platSetEl('label', 'switch-row set-span-2');
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.id = id;
-        const copy = platSetEl('span', 'switch-copy');
-        copy.appendChild(platSetEl('strong', '', labels[index]));
-        row.append(input, copy);
-        clears.appendChild(row);
-    });
-    box.appendChild(clears);
-    form.appendChild(box);
+    stGrid.appendChild(stripeHook);
+    stGrid.appendChild(payToggleRow('platStripeClear', 'Remove the saved Stripe secret'));
+    stGrid.appendChild(payToggleRow('platStripeWebhookClear', 'Remove the saved Stripe webhook secret'));
+    stBox.appendChild(stGrid);
+    form.appendChild(stBox);
+
+    // Mobile Money (Direct / Manual)
+    const mmBox = platSetEl('fieldset', 'set-sub');
+    mmBox.appendChild(platSetEl('h3', '', 'Direct Mobile Money (MTN MoMo / Telecel / AirtelTigo)'));
+    const mmGrid = platSetEl('div', 'set-grid');
+    mmGrid.appendChild(payToggleRow('platMomoEnabled', 'Enable direct Mobile Money instructions on checkout', 'Displays your MoMo merchant/wallet number directly to institutions upgrading their plan.'));
+    mmGrid.appendChild(payField('Supported networks', 'platMomoProvider', 'text', '', 'MTN MoMo / Telecel Cash / AirtelTigo Money'));
+    mmGrid.appendChild(payField('Account / Merchant name', 'platMomoName', 'text', '', 'Tech Hub Africa Ltd'));
+    mmGrid.appendChild(payField('Mobile Money number / Merchant ID', 'platMomoNumber', 'text', '', '024 000 0000'));
+    mmGrid.appendChild(payField('Payment instructions', 'platMomoInstructions', 'textarea', 'Shown to institutions during checkout.'));
+    mmBox.appendChild(mmGrid);
+    form.appendChild(mmBox);
+
+    // Bank Transfer
+    const bkBox = platSetEl('fieldset', 'set-sub');
+    bkBox.appendChild(platSetEl('h3', '', 'Bank Transfer / Invoice'));
+    const bkGrid = platSetEl('div', 'set-grid');
+    bkGrid.appendChild(payToggleRow('platBankEnabled', 'Enable Bank Transfer details on checkout', 'Displays your institutional bank account for wire or local transfers.'));
+    bkGrid.appendChild(payField('Bank name', 'platBankName', 'text', '', 'GCB Bank / Ecobank / Stanbic'));
+    bkGrid.appendChild(payField('Account name', 'platBankAccName', 'text', '', 'Tech Hub Africa'));
+    bkGrid.appendChild(payField('Account number / IBAN', 'platBankAccNum', 'text', '', ''));
+    bkGrid.appendChild(payField('Branch / SWIFT code', 'platBankBranch', 'text', '', 'Accra Main · SWIFT ...'));
+    bkGrid.appendChild(payField('Transfer instructions', 'platBankInstructions', 'textarea', ''));
+    bkGrid.appendChild(payField('General billing / invoice note', 'platManualNote', 'textarea', 'Optional extra note displayed on the checkout screen.'));
+    bkBox.appendChild(bkGrid);
+    form.appendChild(bkBox);
+
     const actions = platSetEl('div', 'set-actions');
     const save = platSetEl('button', 'btn-primary', 'Save payment methods');
     save.type = 'submit';
@@ -685,13 +1137,28 @@ function buildPaymentSettingsForm() {
     done.id = 'plat-saved-payments';
     actions.append(save, done);
     form.appendChild(actions);
+
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (typeof adminPost !== 'function') return;
         const item = {
             currency: document.getElementById('platPayCurrency').value,
+            paystackEnabled: document.getElementById('platPaystackEnabled').checked,
             paystackPublicKey: document.getElementById('platPaystackPublic').value.trim(),
-            stripePublishableKey: document.getElementById('platStripePublic').value.trim()
+            stripeEnabled: document.getElementById('platStripeEnabled').checked,
+            stripePublishableKey: document.getElementById('platStripePublic').value.trim(),
+            momoEnabled: document.getElementById('platMomoEnabled').checked,
+            momoProvider: document.getElementById('platMomoProvider').value.trim(),
+            momoAccountName: document.getElementById('platMomoName').value.trim(),
+            momoNumber: document.getElementById('platMomoNumber').value.trim(),
+            momoInstructions: document.getElementById('platMomoInstructions').value.trim(),
+            bankEnabled: document.getElementById('platBankEnabled').checked,
+            bankName: document.getElementById('platBankName').value.trim(),
+            bankAccountName: document.getElementById('platBankAccName').value.trim(),
+            bankAccountNumber: document.getElementById('platBankAccNum').value.trim(),
+            bankBranch: document.getElementById('platBankBranch').value.trim(),
+            bankInstructions: document.getElementById('platBankInstructions').value.trim(),
+            manualNote: document.getElementById('platManualNote').value.trim()
         };
         const paystackSecret = document.getElementById('platPaystackSecret').value.trim();
         const stripeSecret = document.getElementById('platStripeSecret').value.trim();
@@ -715,25 +1182,35 @@ function buildPaymentSettingsForm() {
 
 function fillPaymentSettings(gateways) {
     if (!gateways) return;
-    const currency = document.getElementById('platPayCurrency');
-    const paystackPublic = document.getElementById('platPaystackPublic');
-    const stripePublic = document.getElementById('platStripePublic');
-    if (!currency || !paystackPublic || !stripePublic) return;
-    currency.value = gateways.currency || 'USD';
-    paystackPublic.value = gateways.paystackPublicKey || '';
-    stripePublic.value = gateways.stripePublishableKey || '';
-    document.getElementById('platPaystackSecret').value = '';
-    document.getElementById('platStripeSecret').value = '';
-    document.getElementById('platStripeWebhook').value = '';
-    document.getElementById('platPaystackSecret').placeholder = gateways.paystackSecretSet ? 'Saved. Leave blank to keep it.' : '';
-    document.getElementById('platStripeSecret').placeholder = gateways.stripeSecretSet ? 'Saved. Leave blank to keep it.' : '';
-    document.getElementById('platStripeWebhook').placeholder = gateways.stripeWebhookSet ? 'Saved. Leave blank to keep it.' : '';
-    document.getElementById('platPaystackHook').value = gateways.webhookPaystack || '';
-    document.getElementById('platStripeHook').value = gateways.webhookStripe || '';
-    ['platPaystackClear', 'platStripeClear', 'platStripeWebhookClear'].forEach((id) => {
-        const box = document.getElementById(id);
-        if (box) box.checked = false;
-    });
+    const setV = (id, v) => { const n = document.getElementById(id); if (n) n.value = v == null ? '' : v; };
+    const setC = (id, v) => { const n = document.getElementById(id); if (n) n.checked = Boolean(v); };
+    if (!document.getElementById('platPayCurrency')) return;
+    setV('platPayCurrency', gateways.currency || 'USD');
+    setC('platPaystackEnabled', gateways.paystackEnabled !== false);
+    setV('platPaystackPublic', gateways.paystackPublicKey || '');
+    setC('platStripeEnabled', gateways.stripeEnabled !== false);
+    setV('platStripePublic', gateways.stripePublishableKey || '');
+    setV('platPaystackSecret', '');
+    setV('platStripeSecret', '');
+    setV('platStripeWebhook', '');
+    document.getElementById('platPaystackSecret').placeholder = gateways.paystackSecretSet ? 'Saved. Leave blank to keep it.' : 'sk_live_... or sk_test_...';
+    document.getElementById('platStripeSecret').placeholder = gateways.stripeSecretSet ? 'Saved. Leave blank to keep it.' : 'sk_live_... or sk_test_...';
+    document.getElementById('platStripeWebhook').placeholder = gateways.stripeWebhookSet ? 'Saved. Leave blank to keep it.' : 'whsec_...';
+    setV('platPaystackHook', gateways.webhookPaystack || '');
+    setV('platStripeHook', gateways.webhookStripe || '');
+    setC('platMomoEnabled', gateways.momoEnabled);
+    setV('platMomoProvider', gateways.momoProvider || 'MTN MoMo / Telecel Cash / AirtelTigo Money');
+    setV('platMomoName', gateways.momoAccountName || '');
+    setV('platMomoNumber', gateways.momoNumber || '');
+    setV('platMomoInstructions', gateways.momoInstructions || '');
+    setC('platBankEnabled', gateways.bankEnabled);
+    setV('platBankName', gateways.bankName || '');
+    setV('platBankAccName', gateways.bankAccountName || '');
+    setV('platBankAccNum', gateways.bankAccountNumber || '');
+    setV('platBankBranch', gateways.bankBranch || '');
+    setV('platBankInstructions', gateways.bankInstructions || '');
+    setV('platManualNote', gateways.manualNote || '');
+    ['platPaystackClear', 'platStripeClear', 'platStripeWebhookClear'].forEach((id) => setC(id, false));
 }
 
 function loadPaymentSettings() {
@@ -744,8 +1221,16 @@ function loadPaymentSettings() {
 document.addEventListener('DOMContentLoaded', () => {
     buildPlatformSettings();
     loadPaymentSettings();
+    loadPlatformEmailStudio();
+    loadContactMessages();
     const hash = (window.location.hash || '').replace(/^#/, '');
     if (hash.indexOf('settings') === 0) {
         showPlatformSettingsPanel(hash.split('/')[1] || 'general');
     }
+    window.addEventListener('hashchange', () => {
+        const h = (window.location.hash || '').replace(/^#/, '');
+        if (h === 'support') loadContactMessages();
+        if (h.indexOf('settings/email') === 0) loadPlatformEmailStudio();
+        if (h.indexOf('settings/payments') === 0) loadPaymentSettings();
+    });
 });

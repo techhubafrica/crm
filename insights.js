@@ -130,7 +130,7 @@ function paintHealth(data) {
             : 'Bounce rate is calm. Keep SPF, DKIM and DMARC on the sending domain.');
     score.append(gauge, copy);
     const link = el('a', 'btn-secondary btn-small', 'Review domain records');
-    link.href = 'settings.html#domains';
+    link.href = 'settings#domains';
     host.append(score, link);
 }
 
@@ -145,7 +145,7 @@ function paintCampaigns(data) {
         const empty = el('div', 'rpt-empty');
         empty.append(
             el('p', '', t('rpt.empty')),
-            Object.assign(el('a', 'btn-primary', 'Write the first mail'), { href: 'index.html' })
+            Object.assign(el('a', 'btn-primary', 'Write the first mail'), { href: 'compose' })
         );
         host.appendChild(empty);
         return;

@@ -145,11 +145,47 @@ function paintCheckout() {
         document.getElementById('paySubmit').disabled = true;
         return;
     }
-    if (!free && !checkoutState.gateways.paystack && !checkoutState.gateways.stripe) {
+    const gw = checkoutState.gateways || {};
+    let manualBox = document.getElementById('payManualMethods');
+    if (!manualBox && document.getElementById('payMethods')) {
+        manualBox = document.createElement('div');
+        manualBox.id = 'payManualMethods';
+        manualBox.className = 'pay-manual-methods';
+        document.getElementById('payMethods').insertAdjacentElement('afterend', manualBox);
+    }
+    if (manualBox) {
+        manualBox.innerHTML = '';
+        manualBox.hidden = free || (!gw.momo && !gw.bank && !gw.manualNote);
+        if (!manualBox.hidden) {
+            if (gw.momo && gw.momoDetails) {
+                const c = document.createElement('div');
+                c.className = 'pay-manual-card';
+                c.innerHTML = `<strong>Direct Mobile Money (${gw.momoDetails.provider || 'MoMo'})</strong>`
+                    + `<p><b>Account:</b> ${gw.momoDetails.accountName || '—'} · <b>Number:</b> <code>${gw.momoDetails.number || ''}</code></p>`
+                    + (gw.momoDetails.instructions ? `<small>${gw.momoDetails.instructions}</small>` : '');
+                manualBox.appendChild(c);
+            }
+            if (gw.bank && gw.bankDetails) {
+                const c = document.createElement('div');
+                c.className = 'pay-manual-card';
+                c.innerHTML = `<strong>Bank Transfer (${gw.bankDetails.bankName || 'Bank'})</strong>`
+                    + `<p><b>Account name:</b> ${gw.bankDetails.accountName || '—'} · <b>Number:</b> <code>${gw.bankDetails.accountNumber || ''}</code>${gw.bankDetails.branch ? ` · ${gw.bankDetails.branch}` : ''}</p>`
+                    + (gw.bankDetails.instructions ? `<small>${gw.bankDetails.instructions}</small>` : '');
+                manualBox.appendChild(c);
+            }
+            if (gw.manualNote) {
+                const n = document.createElement('p');
+                n.className = 'field-hint';
+                n.textContent = gw.manualNote;
+                manualBox.appendChild(n);
+            }
+        }
+    }
+    if (!free && !gw.paystack && !gw.stripe && !gw.momo && !gw.bank) {
         blocked.hidden = false;
         blocked.textContent = studioWorkspaceRole() === 'platform'
-            ? 'Add the Paystack and Stripe keys under Platform settings, then come back to pay.'
-            : 'Paystack and Stripe are not connected yet. The platform admin adds the keys before a plan can be paid.';
+            ? 'Configure Paystack, Stripe, Mobile Money, or Bank Transfer under Platform settings → Payment methods.'
+            : 'Online payment methods are not connected yet. The platform admin configures payment options before a plan can be paid online.';
     }
 }
 
@@ -201,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
             rememberStudioWorkspace({ organization: payload.organization });
             showToast(`${plan.name} is now your plan.`, 'success');
             if (typeof showAppLoader === 'function') showAppLoader('Opening your subscription…', { navigating: true });
-            window.setTimeout(() => { window.location.href = 'billing.html'; }, 700);
+            window.setTimeout(() => { window.location.href = 'billing'; }, 700);
             return;
         }
         const provider = selectedPayMethod();

@@ -38,18 +38,37 @@ function studio_payment_config() {
     $raw = function_exists('db_read_scope') ? db_read_scope('payments') : array();
     $defaults = array(
         'currency' => 'USD',
+        'paystackEnabled' => true,
         'paystackPublicKey' => '',
         'paystackSecretKey' => '',
+        'stripeEnabled' => true,
         'stripePublishableKey' => '',
         'stripeSecretKey' => '',
-        'stripeWebhookSecret' => ''
+        'stripeWebhookSecret' => '',
+        'momoEnabled' => false,
+        'momoProvider' => 'MTN MoMo / Telecel Cash / AirtelTigo Money',
+        'momoAccountName' => '',
+        'momoNumber' => '',
+        'momoInstructions' => 'Send your plan amount with your institution name as reference, then share the transaction ID in Billing or Support.',
+        'bankEnabled' => false,
+        'bankName' => '',
+        'bankAccountName' => '',
+        'bankAccountNumber' => '',
+        'bankBranch' => '',
+        'bankInstructions' => 'Include your institution name on the transfer reference and send the receipt to confirm activation.',
+        'manualNote' => ''
     );
     if (!is_array($raw)) {
         $raw = array();
     }
     $config = $defaults;
+    $boolKeys = array('paystackEnabled', 'stripeEnabled', 'momoEnabled', 'bankEnabled');
     foreach ($defaults as $key => $value) {
-        if (isset($raw[$key]) && is_string($raw[$key])) {
+        if (in_array($key, $boolKeys, true)) {
+            if (array_key_exists($key, $raw)) {
+                $config[$key] = !empty($raw[$key]) && $raw[$key] !== '0' && $raw[$key] !== 'false';
+            }
+        } elseif (isset($raw[$key]) && is_string($raw[$key])) {
             $config[$key] = $raw[$key];
         }
     }
@@ -61,10 +80,16 @@ function studio_payment_config() {
 function studio_payment_ready($provider, $config = null) {
     $config = is_array($config) ? $config : studio_payment_config();
     if ($provider === 'paystack') {
-        return $config['paystackSecretKey'] !== '' && $config['paystackPublicKey'] !== '';
+        return !empty($config['paystackEnabled']) && $config['paystackSecretKey'] !== '' && $config['paystackPublicKey'] !== '';
     }
     if ($provider === 'stripe') {
-        return $config['stripeSecretKey'] !== '' && $config['stripePublishableKey'] !== '';
+        return !empty($config['stripeEnabled']) && $config['stripeSecretKey'] !== '' && $config['stripePublishableKey'] !== '';
+    }
+    if ($provider === 'momo') {
+        return !empty($config['momoEnabled']) && trim((string) $config['momoNumber']) !== '';
+    }
+    if ($provider === 'bank') {
+        return !empty($config['bankEnabled']) && trim((string) $config['bankAccountNumber']) !== '';
     }
     return false;
 }
@@ -89,10 +114,28 @@ function studio_payment_status() {
     $status = array(
         'currency' => $config['currency'],
         'paystack' => studio_payment_ready('paystack', $config),
-        'stripe' => studio_payment_ready('stripe', $config)
+        'stripe' => studio_payment_ready('stripe', $config),
+        'momo' => studio_payment_ready('momo', $config),
+        'bank' => studio_payment_ready('bank', $config),
+        'momoDetails' => studio_payment_ready('momo', $config) ? array(
+            'provider' => $config['momoProvider'],
+            'accountName' => $config['momoAccountName'],
+            'number' => $config['momoNumber'],
+            'instructions' => $config['momoInstructions']
+        ) : null,
+        'bankDetails' => studio_payment_ready('bank', $config) ? array(
+            'bankName' => $config['bankName'],
+            'accountName' => $config['bankAccountName'],
+            'accountNumber' => $config['bankAccountNumber'],
+            'branch' => $config['bankBranch'],
+            'instructions' => $config['bankInstructions']
+        ) : null,
+        'manualNote' => $config['manualNote']
     );
     if (function_exists('studio_actor_role') && studio_actor_role() === 'platform') {
         $base = studio_app_base_url();
+        $status['paystackEnabled'] = (bool) $config['paystackEnabled'];
+        $status['stripeEnabled'] = (bool) $config['stripeEnabled'];
         $status['paystackPublicKey'] = $config['paystackPublicKey'];
         $status['paystackSecretSet'] = $config['paystackSecretKey'] !== '';
         $status['stripePublishableKey'] = $config['stripePublishableKey'];
@@ -100,6 +143,17 @@ function studio_payment_status() {
         $status['stripeWebhookSet'] = $config['stripeWebhookSecret'] !== '';
         $status['webhookPaystack'] = $base !== '' ? $base . '/pay-webhook.php?provider=paystack' : '';
         $status['webhookStripe'] = $base !== '' ? $base . '/pay-webhook.php?provider=stripe' : '';
+        $status['momoEnabled'] = (bool) $config['momoEnabled'];
+        $status['momoProvider'] = $config['momoProvider'];
+        $status['momoAccountName'] = $config['momoAccountName'];
+        $status['momoNumber'] = $config['momoNumber'];
+        $status['momoInstructions'] = $config['momoInstructions'];
+        $status['bankEnabled'] = (bool) $config['bankEnabled'];
+        $status['bankName'] = $config['bankName'];
+        $status['bankAccountName'] = $config['bankAccountName'];
+        $status['bankAccountNumber'] = $config['bankAccountNumber'];
+        $status['bankBranch'] = $config['bankBranch'];
+        $status['bankInstructions'] = $config['bankInstructions'];
     }
     return $status;
 }
@@ -173,8 +227,31 @@ function studio_payment_save($item) {
         }
         $next[$key] = $value;
     }
+    foreach (array('paystackEnabled', 'stripeEnabled', 'momoEnabled', 'bankEnabled') as $boolKey) {
+        if (array_key_exists($boolKey, $item)) {
+            $next[$boolKey] = !empty($item[$boolKey]) && $item[$boolKey] !== '0' && $item[$boolKey] !== 'false';
+        }
+    }
+    $textFields = array(
+        'momoProvider' => 120,
+        'momoAccountName' => 120,
+        'momoNumber' => 60,
+        'momoInstructions' => 400,
+        'bankName' => 120,
+        'bankAccountName' => 120,
+        'bankAccountNumber' => 80,
+        'bankBranch' => 120,
+        'bankInstructions' => 400,
+        'manualNote' => 400
+    );
+    foreach ($textFields as $tKey => $maxLen) {
+        if (array_key_exists($tKey, $item)) {
+            $val = trim(strip_tags((string) $item[$tKey]));
+            $next[$tKey] = function_exists('studio_text') ? studio_text($val, $maxLen) : substr($val, 0, $maxLen);
+        }
+    }
     db_save_scope('payments', $next);
-    studio_audit('platform.payments', 'Payment gateways updated');
+    studio_audit('platform.payments', 'Payment methods updated');
     return array('ok' => true, 'gateways' => studio_payment_status());
 }
 
@@ -438,7 +515,7 @@ function studio_payment_start($plan, $provider, $note) {
         return array('ok' => true, 'url' => $url, 'reference' => $reference);
     }
     $success = $base . '/pay-return.php?provider=stripe&session_id={CHECKOUT_SESSION_ID}';
-    $cancel = $base . '/checkout.html?plan=' . rawurlencode($planId);
+    $cancel = $base . '/checkout?plan=' . rawurlencode($planId);
     $body = http_build_query(array(
         'mode' => 'payment',
         'success_url' => $success,

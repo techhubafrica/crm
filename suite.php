@@ -1322,7 +1322,7 @@ function suite_queue_approval($org, $kind, $ref, $title, $role) {
     $stmt->bind_param('issssi', $org, $kind, $ref, $title, $role, $now);
     $stmt->execute();
     if (function_exists('studio_notify')) {
-        studio_notify($org, 0, 'approval', $title, 'Waiting in Records.', 'records.html');
+        studio_notify($org, 0, 'approval', $title, 'Waiting in Records.', 'records');
     }
 }
 

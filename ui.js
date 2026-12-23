@@ -35,8 +35,13 @@ let loaderNavigating = false;
 function pageFileName(href) {
     try {
         const url = new URL(href, window.location.href);
-        const name = url.pathname.split('/').pop() || 'index.html';
-        return name.endsWith('.html') ? name : 'index.html';
+        const trimmed = url.pathname.replace(/\/+$/, '');
+        const raw = decodeURIComponent(trimmed.split('/').pop() || '');
+        if (!raw || raw === 'home' || raw === 'home.html') return 'home.html';
+        if (raw === 'compose' || raw === 'index' || raw === 'index.html') return 'index.html';
+        if (raw.endsWith('.html')) return raw;
+        if (/\.[a-z0-9]+$/i.test(raw)) return raw;
+        return `${raw}.html`;
     } catch {
         return '';
     }
@@ -144,7 +149,8 @@ function isInternalPageLink(anchor) {
         const url = new URL(anchor.href, window.location.href);
         if (url.origin !== window.location.origin) return false;
         if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
-        return /\.html$/.test(url.pathname) || url.pathname.endsWith('/');
+        if (/\.(php|css|js|png|jpe?g|gif|svg|webp|ico|pdf|csv|json|xml|txt|zip|docx)$/i.test(url.pathname)) return false;
+        return /\.html$/.test(url.pathname) || url.pathname.endsWith('/') || /^\/[A-Za-z0-9/_-]+$/.test(url.pathname);
     } catch {
         return false;
     }
@@ -223,7 +229,7 @@ function installPagePrefetch() {
         rules.textContent = JSON.stringify({
             prefetch: [{
                 source: 'document',
-                where: { and: [{ href_matches: '/*' }, { selector_matches: 'a[href$=".html"], a[href*=".html?"], a[href*=".html#"]' }] },
+                where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.php*' } }, { selector_matches: 'a[href]' }] },
                 eagerness: 'moderate'
             }]
         });
@@ -257,8 +263,9 @@ function isStudioAccessBlocked() {
 }
 
 function studioSignInUrl(file) {
-    if (file === 'admin.html') return 'admin-login.html';
-    return file && file !== 'index.html' ? `login.html?next=${encodeURIComponent(file)}` : 'login.html';
+    if (file === 'admin.html' || file === 'admin') return 'admin-login';
+    const clean = file === 'index.html' ? 'compose' : String(file || '').replace(/\.html$/i, '');
+    return clean && clean !== 'home' ? `login?next=${encodeURIComponent(clean)}` : 'login';
 }
 
 function showPlatformOnlyNotice(workspace) {
@@ -297,7 +304,7 @@ function showPlatformOnlyNotice(workspace) {
     });
     const home = document.createElement('a');
     home.className = 'btn-secondary';
-    home.href = typeof studioDestination === 'function' ? studioDestination('workspace') : 'dashboard.html';
+    home.href = typeof studioDestination === 'function' ? studioDestination('workspace') : 'dashboard';
     home.textContent = 'Go to my workspace';
     actions.append(switchBtn, home);
     card.append(icon, kicker, title, copy, actions);
@@ -322,19 +329,19 @@ function requireStudioAuth() {
     ) {
         studioAccessBlocked = true;
         showAppLoader('Opening the admin dashboard…', { navigating: true });
-        window.location.replace('admin.html#overview');
+        window.location.replace('admin#overview');
         return;
     }
     if (typeof isStudioLoggedIn === 'function' && !isStudioLoggedIn(authScope)) {
         studioAccessBlocked = true;
         showAppLoader(file === 'index.html' ? 'Opening Campaign Studio…' : 'Returning to sign in…', { navigating: true });
-        window.location.replace(file === 'index.html' ? 'home.html' : studioSignInUrl(file));
+        window.location.replace(file === 'index.html' ? './' : studioSignInUrl(file));
         return;
     }
     try {
         if (sessionStorage.getItem('tha_must_reset') === '1' && file !== 'settings.html') {
             studioAccessBlocked = true;
-            window.location.replace('settings.html#security');
+            window.location.replace('settings#security');
             return;
         }
     } catch {
@@ -354,7 +361,7 @@ function requireStudioAuth() {
         const memberPages = new Set(['responses.html', 'index.html', 'people.html', 'settings.html', 'help.html', 'status.html', 'know.html', 'reach.html', 'listen.html', 'revenue.html', 'grow.html', 'notifications.html', 'dashboard.html']);
         if (!memberPages.has(file)) {
             studioAccessBlocked = true;
-            window.location.replace('responses.html');
+            window.location.replace('responses');
             return;
         }
         return;
@@ -369,7 +376,7 @@ function requireStudioAuth() {
     const platformAdmin = workspace && workspace.role === 'platform';
     if (!platformAdmin && typeof studioSubscriptionOpen === 'function' && !studioSubscriptionOpen() && !exempt) {
         showAppLoader('Opening your subscription…', { navigating: true });
-        window.location.replace('billing.html');
+        window.location.replace('billing');
     }
 }
 
@@ -484,7 +491,7 @@ function ensureStudioStage() {
         '<header><strong data-i18n="notify.title">Notifications</strong>',
         '<button type="button" class="btn-ghost btn-small" id="studioNotifyRead" data-i18n="notify.readAll">Mark all read</button></header>',
         '<div class="studio-notify-list" id="studioNotifyList"></div>',
-        '<a class="studio-notify-foot" href="notifications.html">See all</a>',
+        '<a class="studio-notify-foot" href="notifications">See all</a>',
         '</div></div>',
         '<div class="studio-topbar-id"><strong id="studioUserName"></strong><span id="studioUserMeta"></span></div>',
         '</div>'
@@ -690,53 +697,53 @@ function mountAppNav() {
             labelKey: 'nav.group.home',
             label: 'Home',
             items: [
-                { id: 'dashboard', href: 'dashboard.html', key: 'nav.dashboard', label: 'Dashboard' },
-                { id: 'notifications', href: 'notifications.html', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
-                { id: 'insights', href: 'insights.html', key: 'nav.insights', label: 'Reports' }
+                { id: 'dashboard', href: 'dashboard', key: 'nav.dashboard', label: 'Dashboard' },
+                { id: 'notifications', href: 'notifications', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
+                { id: 'insights', href: 'insights', key: 'nav.insights', label: 'Reports' }
             ]
         },
         {
             labelKey: 'nav.group.directory',
             label: 'Directory',
             items: [
-                { id: 'people', href: 'people.html', key: 'nav.people', label: 'Directory' },
-                { id: 'departments', href: 'departments.html', icon: 'departments', key: 'nav.departments', label: 'Departments' },
-                { id: 'events', href: 'events.html', key: 'nav.audience', label: 'Audiences' }
+                { id: 'people', href: 'people', key: 'nav.people', label: 'Directory' },
+                { id: 'departments', href: 'departments', icon: 'departments', key: 'nav.departments', label: 'Departments' },
+                { id: 'events', href: 'events', key: 'nav.audience', label: 'Audiences' }
             ]
         },
         {
             labelKey: 'nav.group.nkabom',
             label: 'Nkabom',
             items: [
-                { id: 'know', href: 'know.html', key: 'nav.know', label: 'Know' },
-                { id: 'reach', href: 'reach.html', key: 'nav.reach', label: 'Reach' },
-                { id: 'listen', href: 'listen.html', key: 'nav.listen', label: 'Listen' },
-                { id: 'revenue', href: 'revenue.html', key: 'nav.revenue', label: 'Get paid' },
-                { id: 'grow', href: 'grow.html', key: 'nav.grow', label: 'Grow' }
+                { id: 'know', href: 'know', key: 'nav.know', label: 'Know' },
+                { id: 'reach', href: 'reach', key: 'nav.reach', label: 'Reach' },
+                { id: 'listen', href: 'listen', key: 'nav.listen', label: 'Listen' },
+                { id: 'revenue', href: 'revenue', key: 'nav.revenue', label: 'Get paid' },
+                { id: 'grow', href: 'grow', key: 'nav.grow', label: 'Grow' }
             ]
         },
         {
             labelKey: 'nav.group.operate',
             label: 'Operate',
             items: [
-                { id: 'programs', href: 'programs.html', key: 'nav.programs', label: 'Programs' },
-                { id: 'automate', href: 'automate.html', key: 'nav.automate', label: 'Automate' },
-                { id: 'channels', href: 'channels.html', key: 'nav.channels', label: 'Channels' },
-                { id: 'members', href: 'members.html', key: 'nav.members', label: 'Members' },
-                { id: 'field', href: 'field.html', key: 'nav.field', label: 'Field' },
-                { id: 'records', href: 'records.html', key: 'nav.records', label: 'Records' },
-                { id: 'signals', href: 'signals.html', key: 'nav.signals', label: 'Signals' },
-                { id: 'connect', href: 'connect.html', key: 'nav.connect', label: 'Connect' }
+                { id: 'programs', href: 'programs', key: 'nav.programs', label: 'Programs' },
+                { id: 'automate', href: 'automate', key: 'nav.automate', label: 'Automate' },
+                { id: 'channels', href: 'channels', key: 'nav.channels', label: 'Channels' },
+                { id: 'members', href: 'members', key: 'nav.members', label: 'Members' },
+                { id: 'field', href: 'field', key: 'nav.field', label: 'Field' },
+                { id: 'records', href: 'records', key: 'nav.records', label: 'Records' },
+                { id: 'signals', href: 'signals', key: 'nav.signals', label: 'Signals' },
+                { id: 'connect', href: 'connect', key: 'nav.connect', label: 'Connect' }
             ]
         },
         {
             labelKey: 'nav.group.mail',
             label: 'Mail',
             items: [
-                { id: 'campaign', href: 'index.html', key: 'nav.campaign', label: 'Compose' },
-                { id: 'templates', href: 'templates.html', key: 'nav.templates', label: 'Templates' },
-                { id: 'history', href: 'history.html', key: 'nav.history', label: 'Sends' },
-                { id: 'responses', href: 'responses.html', key: 'nav.responses', label: 'Inbox' }
+                { id: 'campaign', href: 'compose', key: 'nav.campaign', label: 'Compose' },
+                { id: 'templates', href: 'templates', key: 'nav.templates', label: 'Templates' },
+                { id: 'history', href: 'history', key: 'nav.history', label: 'Sends' },
+                { id: 'responses', href: 'responses', key: 'nav.responses', label: 'Inbox' }
             ]
         }
     ];
@@ -745,26 +752,26 @@ function mountAppNav() {
             labelKey: 'nav.group.platform',
             label: 'Platform',
             items: [
-                { id: 'overview', href: 'admin.html#overview', icon: 'dashboard', key: 'nav.admin.overview', label: 'Overview' },
-                { id: 'activity', href: 'admin.html#activity', icon: 'grow', key: 'nav.admin.activity', label: 'Activity' },
-                { id: 'notifications', href: 'admin.html#notifications', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
-                { id: 'institutions', href: 'admin.html#institutions', icon: 'institutions', key: 'nav.institutions', label: 'Organizations' },
-                { id: 'billing-records', href: 'admin.html#billing', icon: 'insights', key: 'nav.admin.plans', label: 'Plans & subscriptions' },
-                { id: 'users', href: 'admin.html#users', icon: 'team', key: 'nav.admin.users', label: 'Platform users' },
-                { id: 'infrastructure', href: 'admin.html#infrastructure', icon: 'server', key: 'nav.admin.infra', label: 'Email infrastructure' },
-                { id: 'monitoring', href: 'admin.html#monitoring', icon: 'tracking', key: 'nav.admin.monitor', label: 'Email monitoring' },
-                { id: 'support', href: 'admin.html#support', icon: 'responses', key: 'nav.admin.support', label: 'Support' }
+                { id: 'overview', href: 'admin#overview', icon: 'dashboard', key: 'nav.admin.overview', label: 'Overview' },
+                { id: 'activity', href: 'admin#activity', icon: 'grow', key: 'nav.admin.activity', label: 'Activity' },
+                { id: 'notifications', href: 'admin#notifications', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
+                { id: 'institutions', href: 'admin#institutions', icon: 'institutions', key: 'nav.institutions', label: 'Organizations' },
+                { id: 'billing-records', href: 'admin#billing', icon: 'insights', key: 'nav.admin.plans', label: 'Plans & subscriptions' },
+                { id: 'users', href: 'admin#users', icon: 'team', key: 'nav.admin.users', label: 'Platform users' },
+                { id: 'infrastructure', href: 'admin#infrastructure', icon: 'server', key: 'nav.admin.infra', label: 'Email infrastructure' },
+                { id: 'monitoring', href: 'admin#monitoring', icon: 'tracking', key: 'nav.admin.monitor', label: 'Email monitoring' },
+                { id: 'support', href: 'admin#support', icon: 'responses', key: 'nav.admin.support', label: 'Support' }
             ]
         },
         {
             labelKey: 'nav.group.system',
             label: 'System',
             items: [
-                { id: 'announcements', href: 'admin.html#announcements', icon: 'campaign', key: 'nav.admin.notice', label: 'Announcements' },
-                { id: 'analytics', href: 'admin.html#analytics', icon: 'insights', key: 'nav.admin.analytics', label: 'Analytics' },
-                { id: 'audit', href: 'admin.html#audit', icon: 'history', key: 'nav.admin.audit', label: 'Audit log' },
-                { id: 'signin', href: 'admin.html#signin', icon: 'signin', key: 'nav.admin.signin', label: 'Security' },
-                { id: 'plat-settings', href: 'admin.html#settings', icon: 'settings', key: 'nav.admin.settings', label: 'Platform settings' }
+                { id: 'announcements', href: 'admin#announcements', icon: 'campaign', key: 'nav.admin.notice', label: 'Announcements' },
+                { id: 'analytics', href: 'admin#analytics', icon: 'insights', key: 'nav.admin.analytics', label: 'Analytics' },
+                { id: 'audit', href: 'admin#audit', icon: 'history', key: 'nav.admin.audit', label: 'Audit log' },
+                { id: 'signin', href: 'admin#signin', icon: 'signin', key: 'nav.admin.signin', label: 'Security' },
+                { id: 'plat-settings', href: 'admin#settings', icon: 'settings', key: 'nav.admin.settings', label: 'Platform settings' }
             ]
         }
     ];
@@ -774,15 +781,15 @@ function mountAppNav() {
                 labelKey: 'nav.group.workspace',
                 label: 'My workspace',
                 items: [
-                    { id: 'notifications', href: 'notifications.html', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
-                    { id: 'responses', href: 'responses.html', key: 'nav.responses', label: 'Inbox' },
-                    { id: 'campaign', href: 'index.html', key: 'nav.campaign', label: 'Compose' },
-                    { id: 'people', href: 'people.html', key: 'nav.people', label: 'Directory' },
-                    { id: 'know', href: 'know.html', key: 'nav.know', label: 'Know' },
-                    { id: 'grow', href: 'grow.html', key: 'nav.grow', label: 'Grow' },
-                    { id: 'programs', href: 'programs.html', key: 'nav.programs', label: 'Programs' },
-                    { id: 'channels', href: 'channels.html', key: 'nav.channels', label: 'Channels' },
-                    { id: 'field', href: 'field.html', key: 'nav.field', label: 'Field' }
+                    { id: 'notifications', href: 'notifications', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
+                    { id: 'responses', href: 'responses', key: 'nav.responses', label: 'Inbox' },
+                    { id: 'campaign', href: 'compose', key: 'nav.campaign', label: 'Compose' },
+                    { id: 'people', href: 'people', key: 'nav.people', label: 'Directory' },
+                    { id: 'know', href: 'know', key: 'nav.know', label: 'Know' },
+                    { id: 'grow', href: 'grow', key: 'nav.grow', label: 'Grow' },
+                    { id: 'programs', href: 'programs', key: 'nav.programs', label: 'Programs' },
+                    { id: 'channels', href: 'channels', key: 'nav.channels', label: 'Channels' },
+                    { id: 'field', href: 'field', key: 'nav.field', label: 'Field' }
                 ]
             }
         ]
@@ -821,15 +828,15 @@ function mountAppNav() {
     // Institution account pages only when inside an institution — never from the admin console home.
     if (!member && (!platform || viewingAs)) {
         [
-            { id: 'team', href: 'team.html', key: 'nav.team', label: 'Team' },
-            { id: 'billing', href: 'billing.html', icon: 'insights', key: 'nav.billing', label: 'Billing' },
-            { id: 'recovery', href: 'recovery.html', key: 'nav.recovery', label: 'Recovery' }
+            { id: 'team', href: 'team', key: 'nav.team', label: 'Team' },
+            { id: 'billing', href: 'billing', icon: 'insights', key: 'nav.billing', label: 'Billing' },
+            { id: 'recovery', href: 'recovery', key: 'nav.recovery', label: 'Recovery' }
         ].forEach((item) => appendNavLink(accountGroup, item, active));
     }
 
     if (!platform || viewingAs) {
-        appendNavLink(accountGroup, { id: 'help', href: 'help.html', key: 'nav.help', label: 'Help' }, active);
-        appendNavLink(accountGroup, { id: 'settings', href: 'settings.html', key: 'nav.settings', label: 'Settings' }, active);
+        appendNavLink(accountGroup, { id: 'help', href: 'help', key: 'nav.help', label: 'Help' }, active);
+        appendNavLink(accountGroup, { id: 'settings', href: 'settings', key: 'nav.settings', label: 'Settings' }, active);
     }
 
     const logout = document.createElement('button');
@@ -848,7 +855,7 @@ function mountAppNav() {
         const wasPlatform = scope === 'platform';
         showAppLoader('Signing out…', { navigating: true });
         if (typeof logoutStudio === 'function') logoutStudio(scope);
-        window.setTimeout(() => window.location.replace(wasPlatform ? 'admin-login.html' : 'login.html'), 80);
+        window.setTimeout(() => window.location.replace(wasPlatform ? 'admin-login' : 'login'), 80);
     });
     accountGroup.appendChild(logout);
 
@@ -982,7 +989,7 @@ function paintViewingAsBanner() {
             rememberStudioWorkspace({ organization: payload.organization, viewingAs: false }, 'platform');
         }
         showAppLoader('Returning to the platform…', { navigating: true });
-        window.location.href = 'admin.html#overview';
+        window.location.href = 'admin#overview';
     });
     banner.append(text, back);
     stage.prepend(banner);
@@ -1148,7 +1155,7 @@ function paintTopbarAvatar(src, label) {
         avatar.setAttribute('aria-label', 'Your profile');
         host.appendChild(avatar);
     }
-    avatar.href = adminHome ? 'admin.html#settings' : 'settings.html#profile';
+    avatar.href = adminHome ? 'admin#settings' : 'settings#profile';
     avatar.textContent = '';
     if (src) {
         const img = document.createElement('img');
@@ -1361,7 +1368,7 @@ function ensureAppFooter() {
     } else if (footer.parentElement !== host) {
         host.appendChild(footer);
     }
-    footer.innerHTML = '<p>Campaign Studio</p><nav><a href="home.html">About</a><a href="plans.html">Plans</a><a href="privacy.html">Privacy</a><a href="status.html">Status</a><a href="docs.html">API notes</a></nav>';
+    footer.innerHTML = '<p>Campaign Studio</p><nav><a href="./">About</a><a href="plans">Plans</a><a href="privacy">Privacy</a><a href="status">Status</a><a href="docs">API notes</a></nav>';
 }
 
 let notifyTimer = 0;
@@ -1378,8 +1385,8 @@ function openStudioSupportPage() {
     const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
     const platformHome = Boolean(workspace && workspace.role === 'platform' && !platformAwayFromHome());
     if (platformHome) {
-        if (here !== 'admin.html' || (window.location.hash || '').replace(/^#/, '').split('/')[0] !== 'support') {
-            window.location.href = 'admin.html#support';
+        if (here !== 'admin' || (window.location.hash || '').replace(/^#/, '').split('/')[0] !== 'support') {
+            window.location.href = 'admin#support';
         }
         return;
     }
@@ -1389,7 +1396,7 @@ function openStudioSupportPage() {
         if (typeof window.openStudioSupportChat === 'function') window.openStudioSupportChat();
         return;
     }
-    window.location.href = 'help.html#support';
+    window.location.href = 'help#support';
 }
 
 function closeNoticeModal() {
@@ -1541,7 +1548,7 @@ function paintNotificationFeed(payload) {
         });
     }
     const foot = root.querySelector('.studio-notify-foot');
-    if (foot) foot.href = notificationScopeParams().scope === 'platform' ? 'admin.html#notifications' : 'notifications.html';
+    if (foot) foot.href = notificationScopeParams().scope === 'platform' ? 'admin#notifications' : 'notifications';
     if (payload && payload.notice) {
         paintStudioNotice(payload.notice);
     }
@@ -1565,7 +1572,7 @@ function paintAccessBanner(alert) {
     text.append(strong, document.createTextNode(alert.body || ''));
     const link = document.createElement('a');
     link.className = 'btn-secondary btn-small';
-    link.href = alert.href || 'help.html#access';
+    link.href = alert.href || 'help#access';
     link.textContent = 'Review access';
     banner.append(text, link);
     stage.prepend(banner);

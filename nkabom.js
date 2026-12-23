@@ -663,7 +663,7 @@ async function nkRenderGrow() {
 
     const trust = nkCard('Security and reach', 'Consent, two-factor sign-in, and the audit trail are already part of this workspace. USSD is for contacts without a smartphone.');
     const links = nkEl('div', 'nk-actions');
-    [['settings.html', 'Two-factor and consent'], ['privacy.html', 'Privacy'], ['ussd.html', 'USSD menu'], ['docs.html', 'API notes']].forEach(([href, label]) => {
+    [['settings', 'Two-factor and consent'], ['privacy', 'Privacy'], ['ussd', 'USSD menu'], ['docs', 'API notes']].forEach(([href, label]) => {
         const link = nkEl('a', 'btn-secondary', label);
         link.href = href;
         links.appendChild(link);

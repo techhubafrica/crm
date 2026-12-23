@@ -52,7 +52,7 @@ function openSupportChat(event) {
     if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
     const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
     if (workspace && workspace.role === 'platform' && typeof platformAwayFromHome === 'function' && !platformAwayFromHome()) {
-        window.location.href = 'admin.html#support';
+        window.location.href = 'admin#support';
         return;
     }
     if (typeof window.openStudioSupportChat === 'function') {
@@ -464,7 +464,7 @@ function paintHelp(data) {
         const ask = document.getElementById('helpOpenChat');
         const askAlt = document.getElementById('helpOpenChatAlt');
         const hint = document.querySelector('#support .field-hint');
-        if (notices) notices.href = 'admin.html#notifications';
+        if (notices) notices.href = 'admin#notifications';
         if (ask) ask.textContent = 'Open support inbox';
         if (askAlt) askAlt.textContent = 'Open support inbox';
         if (hint) hint.textContent = 'Messages from institutions are in the support inbox. A reply shows up in their chat.';

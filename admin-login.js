@@ -54,7 +54,7 @@ function aaPaintWorkspaceHint(workspace) {
         `You also have an institution session open as ${email}${org}. You can sign in here as a platform administrator without signing out — the two sessions stay separate.`;
     const workspaceLink = document.getElementById('aaWorkspace');
     if (workspaceLink) {
-        workspaceLink.href = 'dashboard.html';
+        workspaceLink.href = 'dashboard';
         workspaceLink.textContent = 'Open institution workspace';
     }
     const switchBtn = document.getElementById('aaSwitch');
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (form) form.classList.remove('is-dimmed');
 
     if (aaHasPlatformSession()) {
-        window.location.replace('admin.html');
+        window.location.replace('admin');
         return;
     }
 
@@ -154,6 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
             await refreshSharedLibrary().catch(() => {});
         }
         document.body.classList.add('is-leaving');
-        window.setTimeout(() => window.location.replace('admin.html'), 380);
+        window.setTimeout(() => window.location.replace('admin'), 380);
     });
 });

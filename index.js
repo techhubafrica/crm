@@ -155,7 +155,7 @@ class BulkMailerApp {
         hint.append(document.createTextNode(`${copy} `));
         if (!isStudioMember()) {
             const link = document.createElement('a');
-            link.href = 'settings.html#sender';
+            link.href = 'settings#sender';
             link.textContent = 'Change sender settings';
             hint.appendChild(link);
         }

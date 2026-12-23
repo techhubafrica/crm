@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261201drop">
     <link rel="stylesheet" href="admin-stage.css?v=20261201google2">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223a">
 </head>
 <body class="is-app-loading is-glass-dash is-admin-console">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -56,7 +57,7 @@
             <section class="glass-card dash-panel" id="adminPulsePreview">
                 <div class="dash-panel-head">
                     <h2>Across the platform</h2>
-                    <a class="dash-panel-link" href="admin.html#activity">Open activity</a>
+                    <a class="dash-panel-link" href="admin#activity">Open activity</a>
                 </div>
                 <div class="pulse-grid" id="adminPulsePreviewGrid"></div>
             </section>
@@ -75,7 +76,7 @@
                     <div class="notice-tools">
                         <label class="notice-select-all"><input type="checkbox" data-notice-select> Select</label>
                         <button type="button" class="btn-ghost btn-small" data-notice-delete disabled>Delete</button>
-                        <a class="dash-panel-link" data-notice-open href="admin.html#notifications">Open</a>
+                        <a class="dash-panel-link" data-notice-open href="admin#notifications">Open</a>
                     </div>
                 </div>
                 <div class="notice-list" data-notice-list></div>
@@ -362,7 +363,7 @@
                         </div>
                         <div class="form-section">
                             <label class="form-label" for="notifyHref">Open link <em>optional</em></label>
-                            <input class="modern-input" id="notifyHref" maxlength="200" placeholder="settings.html#sender" value="dashboard.html">
+                            <input class="modern-input" id="notifyHref" maxlength="200" placeholder="settings#sender" value="dashboard">
                         </div>
                         <div class="form-actions">
                             <button class="btn-primary" type="submit">Send notification</button>
@@ -453,8 +454,11 @@
                     <div class="sub-list" id="adminPlanList"></div>
                 </article>
                 <article class="glass-card dash-panel">
-                    <h2>Paystack and Stripe</h2>
-                    <p class="field-hint">A priced plan is charged here. The institution plan changes when Paystack or Stripe confirms the payment.</p>
+                    <div class="dash-panel-head">
+                        <h2>Payment methods &amp; checkouts</h2>
+                        <a class="btn-secondary btn-small" href="admin#settings/payments">Configure payment methods</a>
+                    </div>
+                    <p class="field-hint">Configure Paystack, Stripe, Mobile Money, and Bank Transfer under Platform settings → Payment methods. Online payments activate the institution plan automatically.</p>
                     <div id="adminPayStatus" class="admin-pay-bar"></div>
                     <div class="sub-list" id="adminCheckouts"></div>
                 </article>
@@ -536,6 +540,19 @@
             </div>
 
             <div class="admin-view" data-admin-view="support" hidden>
+            <section class="glass-card dash-panel" id="adminContactMessagesPanel">
+                <div class="dash-panel-head">
+                    <h2>Public Contact Us messages</h2>
+                    <div class="dash-panel-actions">
+                        <span class="dash-panel-link" id="adminContactCount"></span>
+                        <a class="btn-secondary btn-small" href="admin#settings/email">Receiving email settings</a>
+                    </div>
+                </div>
+                <p class="field-hint">Messages submitted from the public Contact Us form on your website. Each inquiry is stored here and emailed to the Platform Admin receiving email configured under Platform settings → Email &amp; SMTP.</p>
+                <div id="adminContactList" class="contact-inbox-list">
+                    <p class="field-hint">Loading public inquiries…</p>
+                </div>
+            </section>
             <section class="glass-card dash-panel" id="adminSupport">
                 <div class="dash-panel-head">
                     <h2>Support inbox</h2>
@@ -649,9 +666,9 @@
 
             <div class="admin-view" data-admin-view="infrastructure" hidden>
                 <article class="glass-card dash-panel">
-                    <div class="dash-panel-head"><h2>System health</h2><a class="dash-panel-link" href="admin.html#infrastructure">Open mail infrastructure</a></div>
+                    <div class="dash-panel-head"><h2>System health</h2><a class="btn-primary btn-small" href="admin#settings/email">Configure Platform Email &amp; SMTP</a></div>
                     <div class="dash-bento" id="infraHealth"></div>
-                    <p class="field-hint">Shared SMTP, tracking, and sending limits are saved on Platform settings and the Mail relay screen.</p>
+                    <p class="field-hint">Configure your Platform Admin sending email, SMTP server (Gmail or custom domain), and Contact Us receiving inbox under Platform settings → Email &amp; SMTP.</p>
                 </article>
                 <article class="glass-card dash-panel">
                     <h2>Sending domains</h2>
@@ -738,9 +755,10 @@
     <script src="i18n.js?v=20261116notes"></script>
     <script src="ui.js?v=20261201note"></script>
     <script src="bloom.js?v=20261029s"></script>
+    <script src="mail-guides.js?v=20261223a"></script>
     <script src="admin.js?v=20261201google3"></script>
     <script src="notifications.js?v=20261201noreq"></script>
-    <script src="admin-settings.js?v=20261201ps"></script>
+    <script src="admin-settings.js?v=20261223a"></script>
     <script src="admin-ops.js?v=20261201log2"></script>
 </body>
 </html>

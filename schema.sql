@@ -497,6 +497,24 @@ CREATE TABLE IF NOT EXISTS `support_tickets` (
   `updated_at` bigint(20) NOT NULL,
   PRIMARY KEY (`organization_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `contact_messages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL DEFAULT '',
+  `email` varchar(190) NOT NULL DEFAULT '',
+  `organization` varchar(160) NOT NULL DEFAULT '',
+  `subject` varchar(200) NOT NULL DEFAULT '',
+  `message` text NOT NULL,
+  `source_page` varchar(60) NOT NULL DEFAULT 'home',
+  `status` varchar(20) NOT NULL DEFAULT 'new',
+  `delivered_to` varchar(190) NOT NULL DEFAULT '',
+  `email_sent` tinyint(1) NOT NULL DEFAULT 0,
+  `email_error` varchar(300) NOT NULL DEFAULT '',
+  `ip_address` varchar(64) NOT NULL DEFAULT '',
+  `created_at` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_contact_msg_status` (`status`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;

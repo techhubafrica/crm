@@ -86,6 +86,23 @@ function studio_ensure_ops_schema() {
             expires_at BIGINT NOT NULL,
             PRIMARY KEY (token)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+        'CREATE TABLE IF NOT EXISTS contact_messages (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(120) NOT NULL DEFAULT \'\',
+            email VARCHAR(190) NOT NULL DEFAULT \'\',
+            organization VARCHAR(160) NOT NULL DEFAULT \'\',
+            subject VARCHAR(200) NOT NULL DEFAULT \'\',
+            message TEXT NOT NULL,
+            source_page VARCHAR(60) NOT NULL DEFAULT \'home\',
+            status VARCHAR(20) NOT NULL DEFAULT \'new\',
+            delivered_to VARCHAR(190) NOT NULL DEFAULT \'\',
+            email_sent TINYINT(1) NOT NULL DEFAULT 0,
+            email_error VARCHAR(300) NOT NULL DEFAULT \'\',
+            ip_address VARCHAR(64) NOT NULL DEFAULT \'\',
+            created_at BIGINT NOT NULL,
+            PRIMARY KEY (id),
+            KEY idx_contact_msg_status (status, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
         'CREATE TABLE IF NOT EXISTS support_access (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
             organization_id INT UNSIGNED NOT NULL,
@@ -189,6 +206,10 @@ function studio_platform_settings_schema() {
         'logoUrl' => array('type' => 'url', 'default' => ''),
         'faviconUrl' => array('type' => 'url', 'default' => ''),
         'supportEmail' => array('type' => 'email', 'default' => 'events@techhubafrica.org', 'empty' => 'keep'),
+        'contactEmail' => array('type' => 'email', 'default' => 'events@techhubafrica.org', 'empty' => 'keep'),
+        'contactLocation' => array('type' => 'text', 'max' => 160, 'default' => 'Accra, Ghana'),
+        'contactAutoReply' => array('type' => 'text', 'max' => 500, 'default' => ''),
+        'publicContactEnabled' => array('type' => 'bool', 'default' => true),
         'supportPhone' => array('type' => 'text', 'max' => 40, 'default' => ''),
         'defaultLanguage' => array('type' => 'enum', 'values' => array('en', 'fr', 'es', 'pt', 'ar'), 'default' => 'en'),
         'defaultTimezone' => array('type' => 'text', 'max' => 64, 'default' => 'Africa/Accra', 'empty' => 'UTC'),
@@ -2516,12 +2537,12 @@ function studio_sync_platform_notices() {
             if ((string) $row['status'] === 'pending') {
                 $title = $name . ' is waiting for activation';
                 if (!studio_notice_exists($home, 'signup', $title)) {
-                    studio_notify($home, 0, 'signup', $title, 'Open the institution and activate a plan.', 'admin.html#institutions');
+                    studio_notify($home, 0, 'signup', $title, 'Open the institution and activate a plan.', 'admin#institutions');
                 }
             } elseif ((string) $row['plan'] === 'unassigned') {
                 $title = $name . ' signed up with no plan';
                 if (!studio_notice_exists($home, 'signup', $title)) {
-                    studio_notify($home, 0, 'signup', $title, 'They can start a trial, or you can assign a plan.', 'admin.html#institutions');
+                    studio_notify($home, 0, 'signup', $title, 'They can start a trial, or you can assign a plan.', 'admin#institutions');
                 }
             }
         }
@@ -2535,7 +2556,7 @@ function studio_sync_platform_notices() {
             $title = $who . ' opened a support request';
             if (!studio_notice_exists($home, 'support', $title)) {
                 $subject = trim((string) $ticket['subject']);
-                studio_notify($home, 0, 'support', $title, $subject !== '' ? $subject : 'A conversation is waiting in the support inbox.', 'admin.html#support');
+                studio_notify($home, 0, 'support', $title, $subject !== '' ? $subject : 'A conversation is waiting in the support inbox.', 'admin#support');
             }
         }
     } catch (Throwable $e) {
@@ -2569,7 +2590,7 @@ function studio_notify_send($item) {
     studio_require_platform();
     $title = studio_text(isset($item['title']) ? $item['title'] : '', 160);
     $body = studio_text(isset($item['body']) ? $item['body'] : '', 500);
-    $href = studio_text(isset($item['href']) ? $item['href'] : 'dashboard.html', 200);
+    $href = studio_text(isset($item['href']) ? $item['href'] : 'dashboard', 200);
     $kind = studio_text(isset($item['kind']) ? $item['kind'] : 'admin', 32);
     if ($kind === '') {
         $kind = 'admin';
@@ -2598,7 +2619,7 @@ function studio_notify_send($item) {
 
     // Everyone / one institution → dashboard banner (not the personal notification bell).
     $message = $body;
-    if ($href !== '' && $href !== 'dashboard.html') {
+    if ($href !== '' && $href !== 'dashboard') {
         $message = studio_text($body . ' Open: ' . $href, 500);
     }
     $tone = isset($item['tone']) && in_array($item['tone'], array('info', 'success', 'warn'), true)
@@ -2895,7 +2916,7 @@ function studio_access_request($item) {
     );
     $stmt->bind_param('iisssiii', $orgId, $by, $reason, $scopes, $status, $minutes, $now, $now);
     $stmt->execute();
-    studio_notify($orgId, 0, 'access', 'Support is requesting access to your workspace', $reason, 'help.html#access');
+    studio_notify($orgId, 0, 'access', 'Support is requesting access to your workspace', $reason, 'help#access');
     studio_access_audit($orgId, 'support.access.request', $reason);
     return array('ok' => true, 'access' => studio_access_current($orgId));
 }
@@ -3005,7 +3026,7 @@ function studio_access_revoke($item) {
     $stmt->bind_param('siiii', $status, $by, $now, $id, $orgId);
     $stmt->execute();
     studio_access_audit($orgId, 'support.access.revoke', (string) $row['reason']);
-    studio_notify($orgId, 0, 'access', 'Support access was revoked', 'The timed workspace session is closed.', 'help.html#access');
+    studio_notify($orgId, 0, 'access', 'Support access was revoked', 'The timed workspace session is closed.', 'help#access');
     return array('ok' => true, 'access' => studio_access_current($orgId));
 }
 
@@ -3040,7 +3061,7 @@ function studio_live_alerts() {
             'kind' => 'billing',
             'title' => 'You have used ' . (int) round(($sent / $quota) * 100) . '% of this month’s sends',
             'body' => number_format($sent) . ' of ' . number_format($quota) . ' sends.',
-            'href' => 'billing.html'
+            'href' => 'billing'
         );
     }
     $ends = isset($org['subscriptionEnds']) ? (int) $org['subscriptionEnds'] : 0;
@@ -3049,7 +3070,7 @@ function studio_live_alerts() {
             'kind' => 'billing',
             'title' => 'Your subscription ends soon',
             'body' => 'Review the plan before sending stops.',
-            'href' => 'billing.html'
+            'href' => 'billing'
         );
     }
     if ((int) $org['id'] > 1) {
@@ -3065,7 +3086,7 @@ function studio_live_alerts() {
                 'kind' => 'domain',
                 'title' => $domains ? 'Your sending domain is not fully verified' : 'Add a sending domain',
                 'body' => 'SPF, DKIM, and DMARC need to pass before external mail is reliable.',
-                'href' => 'settings.html#domains'
+                'href' => 'settings#domains'
             );
         }
     }
@@ -3075,7 +3096,7 @@ function studio_live_alerts() {
             'kind' => 'access',
             'title' => 'Support is requesting access',
             'body' => $access['reason'],
-            'href' => 'help.html#access'
+            'href' => 'help#access'
         );
     }
     if ($access && $access['status'] === 'active') {
@@ -3083,7 +3104,7 @@ function studio_live_alerts() {
             'kind' => 'access',
             'title' => 'Support is in your workspace',
             'body' => 'You can revoke this session at any time.',
-            'href' => 'help.html#access'
+            'href' => 'help#access'
         );
     }
     return $alerts;
@@ -3173,12 +3194,12 @@ function studio_getting_started() {
         $verified = true;
     }
     return array(
-        array('id' => 'plan', 'label' => 'Subscription is active', 'done' => !empty($ready['subscription']), 'href' => 'billing.html'),
-        array('id' => 'mail', 'label' => 'Sender is ready', 'done' => !empty($ready['mail']), 'href' => 'settings.html#sender'),
-        array('id' => 'domain', 'label' => 'Sending domain is verified', 'done' => $verified, 'href' => 'settings.html#domains'),
-        array('id' => 'people', 'label' => 'People or an audience exist', 'done' => !empty($ready['audience']), 'href' => 'people.html'),
-        array('id' => 'template', 'label' => 'A template is saved', 'done' => !empty($ready['message']), 'href' => 'templates.html'),
-        array('id' => 'sent', 'label' => 'A campaign has been sent', 'done' => !empty($ready['sent']), 'href' => 'index.html')
+        array('id' => 'plan', 'label' => 'Subscription is active', 'done' => !empty($ready['subscription']), 'href' => 'billing'),
+        array('id' => 'mail', 'label' => 'Sender is ready', 'done' => !empty($ready['mail']), 'href' => 'settings#sender'),
+        array('id' => 'domain', 'label' => 'Sending domain is verified', 'done' => $verified, 'href' => 'settings#domains'),
+        array('id' => 'people', 'label' => 'People or an audience exist', 'done' => !empty($ready['audience']), 'href' => 'people'),
+        array('id' => 'template', 'label' => 'A template is saved', 'done' => !empty($ready['message']), 'href' => 'templates'),
+        array('id' => 'sent', 'label' => 'A campaign has been sent', 'done' => !empty($ready['sent']), 'href' => 'compose')
     );
 }
 
@@ -3215,8 +3236,20 @@ function studio_self_service($full) {
 }
 
 function studio_ops_view($view) {
+    if ($view === 'public_config') {
+        studio_emit(studio_public_config());
+        return true;
+    }
     if ($view === 'status') {
         studio_emit(array('status' => studio_public_status()));
+        return true;
+    }
+    if ($view === 'contact_messages') {
+        studio_emit(studio_contact_messages_list());
+        return true;
+    }
+    if ($view === 'platform_mail') {
+        studio_emit(studio_platform_mail_config_view());
         return true;
     }
     if ($view === 'help') {
@@ -3449,6 +3482,41 @@ function studio_ops_dispatch($kind, $action, $body) {
     if ($kind === 'platform') {
         if ($action === 'settings') {
             studio_emit(studio_save_platform_settings($item));
+        }
+        if ($action === 'mail_save') {
+            $result = studio_platform_mail_save($item);
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
+        }
+        if ($action === 'mail_test') {
+            $result = studio_platform_mail_test($item);
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
+        }
+        if ($action === 'contact_status') {
+            $result = studio_contact_message_status($id, isset($item['status']) ? (string) $item['status'] : 'replied');
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
+        }
+        if ($action === 'contact_delete') {
+            $result = studio_contact_message_delete($id);
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
+        }
+        if ($action === 'contact_reply') {
+            $result = studio_contact_message_reply($id, isset($item['message']) ? (string) $item['message'] : '');
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
         }
         if ($action === 'plan_save') {
             $result = studio_save_plan($item);
@@ -3768,4 +3836,375 @@ function studio_ops_dispatch($kind, $action, $body) {
         studio_emit($result);
     }
     return false;
+}
+
+function studio_public_config() {
+    $settings = studio_platform_settings();
+    $contactEmail = !empty($settings['contactEmail']) ? (string) $settings['contactEmail'] : (string) $settings['supportEmail'];
+    $payments = function_exists('studio_payment_status') ? studio_payment_status() : array(
+        'currency' => $settings['currency'],
+        'paystack' => false,
+        'stripe' => false,
+        'momo' => false,
+        'bank' => false
+    );
+    return array(
+        'ok' => true,
+        'public' => array(
+            'name' => (string) $settings['name'],
+            'description' => (string) $settings['description'],
+            'platformUrl' => (string) $settings['platformUrl'],
+            'supportEmail' => (string) $settings['supportEmail'],
+            'contactEmail' => $contactEmail,
+            'supportPhone' => (string) $settings['supportPhone'],
+            'supportHours' => (string) $settings['supportHours'],
+            'contactLocation' => (string) $settings['contactLocation'],
+            'publicContactEnabled' => !empty($settings['publicContactEnabled']),
+            'currency' => isset($payments['currency']) ? (string) $payments['currency'] : (string) $settings['currency'],
+            'trialDays' => (int) $settings['trialDays'],
+            'trialSends' => (int) $settings['trialSends'],
+            'paymentMethods' => array(
+                'paystack' => !empty($payments['paystack']),
+                'stripe' => !empty($payments['stripe']),
+                'momo' => !empty($payments['momo']),
+                'bank' => !empty($payments['bank'])
+            )
+        )
+    );
+}
+
+function studio_submit_public_contact($item) {
+    if (!is_array($item)) {
+        return array('ok' => false, 'error' => 'Please fill out the contact form.');
+    }
+    $settings = studio_platform_settings();
+    if (empty($settings['publicContactEnabled'])) {
+        return array('ok' => false, 'error' => 'Public contact submissions are currently paused.');
+    }
+    $name = studio_text(isset($item['name']) ? $item['name'] : '', 120);
+    $email = strtolower(trim((string) (isset($item['email']) ? $item['email'] : '')));
+    $org = studio_text(isset($item['organization']) ? $item['organization'] : '', 160);
+    $subject = studio_text(isset($item['subject']) ? $item['subject'] : '', 200);
+    $message = trim(strip_tags((string) (isset($item['message']) ? $item['message'] : '')));
+    $source = studio_text(isset($item['source']) ? $item['source'] : 'home', 60);
+
+    if ($name === '' || strlen($name) < 2) {
+        return array('ok' => false, 'error' => 'Please enter your name.');
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return array('ok' => false, 'error' => 'Please enter a valid email address.');
+    }
+    if ($message === '' || strlen($message) < 6) {
+        return array('ok' => false, 'error' => 'Please write a short message so we know how to help.');
+    }
+    if (strlen($message) > 4000) {
+        $message = substr($message, 0, 4000);
+    }
+    if ($subject === '') {
+        $subject = 'General inquiry';
+    }
+
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? substr((string) $_SERVER['REMOTE_ADDR'], 0, 64) : '';
+    $since = db_now() - 3600000;
+    if ($ip !== '') {
+        $rateStmt = db()->prepare('SELECT COUNT(*) AS n FROM contact_messages WHERE ip_address = ? AND created_at > ?');
+        $rateStmt->bind_param('si', $ip, $since);
+        $rateStmt->execute();
+        $rateRow = $rateStmt->get_result()->fetch_assoc();
+        if ($rateRow && (int) $rateRow['n'] >= 8) {
+            return array('ok' => false, 'error' => 'Too many messages sent recently. Please try again in an hour.');
+        }
+    }
+
+    $receiveEmail = !empty($settings['contactEmail']) ? (string) $settings['contactEmail'] : (string) $settings['supportEmail'];
+    if ($receiveEmail === '' && function_exists('studio_relay_sender')) {
+        $relay = studio_relay_sender();
+        $receiveEmail = (string) $relay['fromEmail'];
+    }
+    $emailSent = 0;
+    $emailError = '';
+    if (!function_exists('brevo_send_platform_system_mail') && is_file(__DIR__ . '/mailer.php')) {
+        require_once __DIR__ . '/mailer.php';
+    }
+    if ($receiveEmail !== '' && function_exists('brevo_send_platform_system_mail')) {
+        $brand = !empty($settings['name']) ? (string) $settings['name'] : 'Campaign Studio';
+        $html = '<div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;">'
+            . '<div style="background:#0f172a;color:#ffffff;padding:18px 22px;border-radius:12px 12px 0 0;">'
+            . '<p style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#86efac;">' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8') . ' · Contact Inquiry</p>'
+            . '<h2 style="margin:6px 0 0;font-size:20px;">' . htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') . '</h2>'
+            . '</div>'
+            . '<div style="background:#ffffff;border:1px solid #e2e8f0;border-top:none;padding:22px;border-radius:0 0 12px 12px;">'
+            . '<p style="margin:0 0 6px;font-size:14px;color:#334155;"><strong>From:</strong> ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ' &lt;' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '&gt;</p>'
+            . ($org !== '' ? '<p style="margin:0 0 14px;font-size:14px;color:#334155;"><strong>Organization:</strong> ' . htmlspecialchars($org, ENT_QUOTES, 'UTF-8') . '</p>' : '')
+            . '<div style="margin-top:14px;padding:16px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;color:#0f172a;font-size:14px;line-height:1.6;white-space:pre-wrap;">' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</div>'
+            . '<p style="margin:16px 0 0;font-size:12px;color:#64748b;">Reply directly to this email to respond to ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '.</p>'
+            . '</div></div>';
+        $plain = "New contact form inquiry on {$brand}\nFrom: {$name} <{$email}>" . ($org !== '' ? "\nOrganization: {$org}" : '') . "\nSubject: {$subject}\n\n{$message}";
+        $sent = brevo_send_platform_system_mail($receiveEmail, $brand . ' Team', '[Contact] ' . $subject . ' — ' . $name, $html, $plain, $email, $name);
+        if (!empty($sent['ok'])) {
+            $emailSent = 1;
+        } else {
+            $emailError = studio_text(isset($sent['error']) ? (string) $sent['error'] : 'SMTP not configured', 280);
+        }
+        $autoReply = trim((string) (isset($settings['contactAutoReply']) ? $settings['contactAutoReply'] : ''));
+        if ($emailSent === 1 && $autoReply !== '') {
+            $arHtml = '<div style="font-family:Inter,Arial,sans-serif;max-width:580px;margin:0 auto;padding:24px;color:#0f172a;">'
+                . '<p>Hi ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ',</p>'
+                . '<p style="white-space:pre-wrap;line-height:1.6;">' . htmlspecialchars($autoReply, ENT_QUOTES, 'UTF-8') . '</p>'
+                . '<p style="color:#64748b;font-size:13px;">— ' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8') . '</p></div>';
+            brevo_send_platform_system_mail($email, $name, 'We received your message — ' . $brand, $arHtml, "Hi {$name},\n\n{$autoReply}\n\n— {$brand}", $receiveEmail, $brand);
+        }
+    }
+
+    $now = db_now();
+    $status = 'new';
+    $stmt = db()->prepare(
+        'INSERT INTO contact_messages (name, email, organization, subject, message, source_page, status, delivered_to, email_sent, email_error, ip_address, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    $stmt->bind_param('ssssssssissi', $name, $email, $org, $subject, $message, $source, $status, $receiveEmail, $emailSent, $emailError, $ip, $now);
+    $stmt->execute();
+    $newId = (int) $stmt->insert_id;
+
+    if (function_exists('studio_notify_platform')) {
+        $preview = $name . ($org !== '' ? ' (' . $org . ')' : '') . ': ' . substr($message, 0, 140);
+        studio_notify_platform('support', 'New contact message: ' . $subject, $preview, 'admin#support');
+    }
+    return array(
+        'ok' => true,
+        'id' => $newId,
+        'emailSent' => $emailSent === 1,
+        'message' => 'Thank you! Your message has been received and routed to our team.'
+    );
+}
+
+function studio_contact_messages_list() {
+    studio_require_platform();
+    $res = db()->query(
+        'SELECT id, name, email, organization, subject, message, source_page, status, delivered_to, email_sent, email_error, created_at
+         FROM contact_messages
+         ORDER BY id DESC
+         LIMIT 120'
+    );
+    $items = array();
+    $unread = 0;
+    while ($res && ($row = $res->fetch_assoc())) {
+        if ((string) $row['status'] === 'new') {
+            $unread += 1;
+        }
+        $items[] = array(
+            'id' => (int) $row['id'],
+            'name' => (string) $row['name'],
+            'email' => (string) $row['email'],
+            'organization' => (string) $row['organization'],
+            'subject' => (string) $row['subject'],
+            'message' => (string) $row['message'],
+            'sourcePage' => (string) $row['source_page'],
+            'status' => (string) $row['status'],
+            'deliveredTo' => (string) $row['delivered_to'],
+            'emailSent' => !empty($row['email_sent']),
+            'emailError' => (string) $row['email_error'],
+            'createdAt' => (int) $row['created_at']
+        );
+    }
+    return array('ok' => true, 'messages' => $items, 'unread' => $unread);
+}
+
+function studio_contact_message_status($id, $status) {
+    studio_require_platform();
+    $id = (int) $id;
+    if ($id < 1) {
+        return array('ok' => false, 'error' => 'Select a message first.');
+    }
+    if (!in_array($status, array('new', 'replied', 'archived'), true)) {
+        $status = 'replied';
+    }
+    $stmt = db()->prepare('UPDATE contact_messages SET status = ? WHERE id = ?');
+    $stmt->bind_param('si', $status, $id);
+    $stmt->execute();
+    return array('ok' => true, 'messages' => studio_contact_messages_list()['messages']);
+}
+
+function studio_contact_message_delete($id) {
+    studio_require_platform();
+    $id = (int) $id;
+    if ($id < 1) {
+        return array('ok' => false, 'error' => 'Select a message first.');
+    }
+    $stmt = db()->prepare('DELETE FROM contact_messages WHERE id = ?');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    return array('ok' => true, 'messages' => studio_contact_messages_list()['messages']);
+}
+
+function studio_contact_message_reply($id, $replyText) {
+    studio_require_platform();
+    $id = (int) $id;
+    $replyText = trim(strip_tags((string) $replyText));
+    if ($id < 1 || $replyText === '') {
+        return array('ok' => false, 'error' => 'Write a reply message first.');
+    }
+    $stmt = db()->prepare('SELECT * FROM contact_messages WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    if (!$row) {
+        return array('ok' => false, 'error' => 'Contact message not found.');
+    }
+    if (!function_exists('brevo_send_platform_system_mail') && is_file(__DIR__ . '/mailer.php')) {
+        require_once __DIR__ . '/mailer.php';
+    }
+    $settings = studio_platform_settings();
+    $brand = !empty($settings['name']) ? (string) $settings['name'] : 'Campaign Studio';
+    $replyTo = !empty($settings['contactEmail']) ? (string) $settings['contactEmail'] : (string) $settings['supportEmail'];
+    $html = '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6;">'
+        . '<p>Hi ' . htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8') . ',</p>'
+        . '<div style="white-space:pre-wrap;">' . htmlspecialchars($replyText, ENT_QUOTES, 'UTF-8') . '</div>'
+        . '<hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">'
+        . '<p style="font-size:12px;color:#64748b;">— ' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8') . '</p></div>';
+    $sent = brevo_send_platform_system_mail(
+        (string) $row['email'],
+        (string) $row['name'],
+        'Re: ' . (string) $row['subject'],
+        $html,
+        $replyText,
+        $replyTo,
+        $brand
+    );
+    if (empty($sent['ok'])) {
+        return array('ok' => false, 'error' => isset($sent['error']) ? (string) $sent['error'] : 'Could not send reply email.');
+    }
+    $done = 'replied';
+    $upd = db()->prepare('UPDATE contact_messages SET status = ? WHERE id = ?');
+    $upd->bind_param('si', $done, $id);
+    $upd->execute();
+    studio_audit('contact.reply', 'Replied to ' . (string) $row['email']);
+    return array('ok' => true, 'messages' => studio_contact_messages_list()['messages']);
+}
+
+function studio_platform_mail_config_view() {
+    studio_require_platform();
+    if (!function_exists('brevo_platform_config') && is_file(__DIR__ . '/mailer.php')) {
+        require_once __DIR__ . '/mailer.php';
+    }
+    $smtp = function_exists('brevo_platform_config') ? brevo_platform_config() : array();
+    $relay = function_exists('studio_relay_sender') ? studio_relay_sender() : array('fromEmail' => '', 'fromName' => '', 'noreplyEmail' => '');
+    $settings = studio_platform_settings();
+    $ready = function_exists('brevo_smtp_ready') ? brevo_smtp_ready($smtp) : false;
+    return array(
+        'ok' => true,
+        'mail' => array(
+            'ready' => $ready,
+            'provider' => isset($smtp['provider']) && $smtp['provider'] !== ''
+                ? (string) $smtp['provider']
+                : (function_exists('brevo_smtp_provider_from_host') ? brevo_smtp_provider_from_host(isset($smtp['host']) ? $smtp['host'] : '') : 'webmail'),
+            'host' => isset($smtp['host']) ? (string) $smtp['host'] : '',
+            'port' => isset($smtp['port']) ? (int) $smtp['port'] : 587,
+            'encryption' => isset($smtp['encryption']) ? (string) $smtp['encryption'] : 'tls',
+            'username' => isset($smtp['username']) ? (string) $smtp['username'] : '',
+            'passwordSet' => !empty($smtp['password']),
+            'fromName' => (string) $relay['fromName'],
+            'fromEmail' => (string) $relay['fromEmail'],
+            'noreplyEmail' => (string) $relay['noreplyEmail'],
+            'contactEmail' => (string) $settings['contactEmail'],
+            'supportEmail' => (string) $settings['supportEmail'],
+            'supportPhone' => (string) $settings['supportPhone'],
+            'supportHours' => (string) $settings['supportHours'],
+            'contactLocation' => (string) $settings['contactLocation'],
+            'contactAutoReply' => (string) $settings['contactAutoReply'],
+            'publicContactEnabled' => !empty($settings['publicContactEnabled'])
+        )
+    );
+}
+
+function studio_platform_mail_save($item) {
+    studio_require_platform();
+    if (!is_array($item)) {
+        return array('ok' => false, 'error' => 'Invalid mail configuration.');
+    }
+    if (!function_exists('brevo_platform_config') && is_file(__DIR__ . '/mailer.php')) {
+        require_once __DIR__ . '/mailer.php';
+    }
+    // 1. Save sender & public contact receiving settings
+    $relayPayload = array();
+    if (array_key_exists('fromName', $item)) {
+        $relayPayload['fromName'] = (string) $item['fromName'];
+    }
+    if (array_key_exists('fromEmail', $item)) {
+        $relayPayload['fromEmail'] = (string) $item['fromEmail'];
+    }
+    if (array_key_exists('noreplyEmail', $item)) {
+        $relayPayload['noreplyEmail'] = (string) $item['noreplyEmail'];
+    }
+    if (!empty($relayPayload)) {
+        $r = studio_save_relay_sender($relayPayload);
+        if (empty($r['ok'])) {
+            return $r;
+        }
+    }
+    $platPatch = array();
+    foreach (array('contactEmail', 'supportEmail', 'supportPhone', 'supportHours', 'contactLocation', 'contactAutoReply', 'publicContactEnabled') as $k) {
+        if (array_key_exists($k, $item)) {
+            $platPatch[$k] = $item[$k];
+        }
+    }
+    if (!empty($platPatch)) {
+        studio_save_platform_settings($platPatch);
+    }
+
+    // 2. Save & verify platform SMTP if host/username/password supplied
+    $wantsSmtp = !empty($item['saveSmtp']) || array_key_exists('host', $item) || array_key_exists('username', $item) || !empty($item['password']);
+    if ($wantsSmtp) {
+        $current = brevo_platform_config();
+        $host = trim((string) (isset($item['host']) && $item['host'] !== '' ? $item['host'] : $current['host']));
+        $port = isset($item['port']) && (int) $item['port'] > 0 ? (int) $item['port'] : (int) $current['port'];
+        $enc = isset($item['encryption']) && $item['encryption'] !== '' ? strtolower(trim((string) $item['encryption'])) : (string) $current['encryption'];
+        $user = array_key_exists('username', $item) ? trim((string) $item['username']) : (string) $current['username'];
+        $pass = !empty($item['password']) ? brevo_clean_secret($item['password']) : (string) $current['password'];
+        $provider = isset($item['provider']) && $item['provider'] !== '' ? strtolower(trim((string) $item['provider'])) : brevo_smtp_provider_from_host($host);
+        if ($host === '' || $user === '' || $pass === '') {
+            return array('ok' => false, 'error' => 'Enter your SMTP host, username, and password/app key.');
+        }
+        $candidate = brevo_normalize_config(array(
+            'provider' => $provider,
+            'host' => $host,
+            'port' => $port,
+            'encryption' => $enc,
+            'username' => $user,
+            'password' => $pass
+        ));
+        if (empty($item['skipVerify'])) {
+            try {
+                brevo_verify_connection($candidate);
+            } catch (Throwable $err) {
+                return array('ok' => false, 'error' => $err->getMessage());
+            }
+        }
+        studio_save_org_json_for(1, 'smtp_json', $candidate);
+        db_save_scope('smtp', $candidate);
+        studio_audit('platform.smtp', 'Platform SMTP updated (' . $host . ')');
+    }
+    return studio_platform_mail_config_view();
+}
+
+function studio_platform_mail_test($item) {
+    studio_require_platform();
+    if (!function_exists('brevo_send_platform_system_mail') && is_file(__DIR__ . '/mailer.php')) {
+        require_once __DIR__ . '/mailer.php';
+    }
+    $settings = studio_platform_settings();
+    $to = trim((string) (isset($item['to']) ? $item['to'] : ''));
+    if ($to === '') {
+        $to = !empty($settings['contactEmail']) ? (string) $settings['contactEmail'] : (string) $settings['supportEmail'];
+    }
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        return array('ok' => false, 'error' => 'Enter a valid destination email address for the test.');
+    }
+    $brand = !empty($settings['name']) ? (string) $settings['name'] : 'Campaign Studio';
+    $html = '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:14px;">'
+        . '<h2 style="margin:0 0 8px;color:#0f172a;">Platform SMTP Test Successful</h2>'
+        . '<p style="color:#334155;font-size:14px;line-height:1.6;">This test email confirms that your <strong>' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8') . '</strong> platform SMTP and sender identity are connected and working.</p>'
+        . '<p style="color:#64748b;font-size:12px;">Contact form inquiries and support alerts will deliver to: <strong>' . htmlspecialchars((string) $settings['contactEmail'], ENT_QUOTES, 'UTF-8') . '</strong></p>'
+        . '</div>';
+    return brevo_send_platform_system_mail($to, $brand . ' Admin', $brand . ' — Platform SMTP Test', $html, "Platform SMTP test successful for {$brand}.");
 }

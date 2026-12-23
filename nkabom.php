@@ -503,7 +503,7 @@ function nkabom_task($org, $email, $title, $detail, $source, $notify = true) {
     $stmt->bind_param('issssii', $org, $email, $title, $detail, $source, $due, $now);
     $stmt->execute();
     if ($notify && function_exists('studio_notify')) {
-        studio_notify($org, 0, 'nkabom', $title, $detail, 'know.html');
+        studio_notify($org, 0, 'nkabom', $title, $detail, 'know');
     }
     return (int) db()->insert_id;
 }
@@ -1072,7 +1072,7 @@ function nkabom_run_journey($org, $journey, $onlyEmail = '') {
         $queued += 1;
     }
     if ($queued > 0 && function_exists('studio_notify')) {
-        studio_notify($org, 0, 'nkabom', $journey['name'], $sent . ' delivered, ' . $failed . ' not delivered.', 'reach.html');
+        studio_notify($org, 0, 'nkabom', $journey['name'], $sent . ' delivered, ' . $failed . ' not delivered.', 'reach');
     }
     return array('queued' => $queued, 'sent' => $sent, 'failed' => $failed);
 }

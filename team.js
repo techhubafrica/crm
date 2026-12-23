@@ -165,7 +165,7 @@ function paintTeamRows(team) {
             }
         } else if (person.self) {
             const own = teamEl('a', 'btn-secondary btn-small', 'My sign-in');
-            own.href = 'settings.html#signin';
+            own.href = 'settings#signin';
             actions.appendChild(own);
         }
         row.append(who, role, dept, status, seen, cell);

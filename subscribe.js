@@ -10,7 +10,7 @@ const selectedPlan = new URLSearchParams(window.location.search).get('plan');
 document.addEventListener('DOMContentLoaded', () => {
     const plan = SUBSCRIBE_PLANS[selectedPlan];
     if (!plan) {
-        window.location.replace('plans.html');
+        window.location.replace('plans');
         return;
     }
     document.getElementById('chosenName').textContent = plan.name;

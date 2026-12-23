@@ -759,7 +759,7 @@ function library_handle_with_database_body($method) {
         studio_sweep_retention();
     }
     $view = isset($_GET['view']) ? preg_replace('/[^a-z_]/', '', (string) $_GET['view']) : '';
-    if ($method === 'GET' && ($view === 'plans' || $view === 'status') && function_exists('studio_handle_view')) {
+    if ($method === 'GET' && ($view === 'plans' || $view === 'status' || $view === 'public_config') && function_exists('studio_handle_view')) {
         studio_handle_view($view);
     }
     if ($method === 'GET' && $view === 'auth_config') {
@@ -796,6 +796,21 @@ function library_handle_with_database_body($method) {
 
     $kind = isset($body['kind']) ? (string) $body['kind'] : '';
     $action = isset($body['action']) ? (string) $body['action'] : '';
+
+    if ($kind === 'public_contact' && $action === 'submit') {
+        if (!function_exists('studio_submit_public_contact')) {
+            library_deny(503, 'Contact service is unavailable.');
+        }
+        $item = isset($body['item']) && is_array($body['item']) ? $body['item'] : $body;
+        $res = studio_submit_public_contact($item);
+        if (empty($res['ok'])) {
+            library_deny(400, isset($res['error']) ? (string) $res['error'] : 'Could not send your message.');
+        }
+        library_flush_output();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($res, library_json_flags());
+        exit;
+    }
 
     if ($kind === 'auth' && $action === 'google_report') {
         $code = isset($body['code']) ? (string) $body['code'] : '';

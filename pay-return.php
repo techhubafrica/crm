@@ -39,10 +39,10 @@ function pay_h($value) {
     <p>Purchase</p>
     <h1><?php echo pay_h($title); ?></h1>
     <p><?php echo pay_h($detail); ?></p>
-    <p><a href="billing.html">Back to plans</a></p>
+    <p><a href="billing">Back to plans</a></p>
 </main>
 <?php if ($ok) { ?>
-<script>window.setTimeout(function () { window.location.href = 'billing.html'; }, 1200);</script>
+<script>window.setTimeout(function () { window.location.href = 'billing'; }, 1200);</script>
 <?php } ?>
 </body>
 </html>

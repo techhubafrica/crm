@@ -664,3 +664,61 @@ function brevo_send_mail($payload) {
         'replyTo' => $replyTo
     );
 }
+
+/**
+ * Send a platform-level system/contact/support email using the Platform Admin's
+ * configured SMTP relay and sending identity (independent of any tenant session).
+ */
+function brevo_send_platform_system_mail($toEmail, $toName, $subject, $htmlBody, $textBody = '', $replyToEmail = '', $replyToName = '') {
+    $config = brevo_platform_config();
+    if (!brevo_smtp_ready($config)) {
+        return array('ok' => false, 'error' => 'Platform SMTP is not configured yet.');
+    }
+    $toEmail = brevo_valid_email($toEmail);
+    if (!$toEmail) {
+        return array('ok' => false, 'error' => 'A valid recipient email is required.');
+    }
+    $relay = function_exists('studio_relay_sender') ? studio_relay_sender() : array('fromEmail' => '', 'fromName' => 'Campaign Studio');
+    $settings = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+    $fromEmail = brevo_valid_email(isset($relay['fromEmail']) ? $relay['fromEmail'] : '');
+    if (!$fromEmail && brevo_valid_email($config['username'])) {
+        $fromEmail = brevo_valid_email($config['username']);
+    }
+    if (!$fromEmail) {
+        return array('ok' => false, 'error' => 'Platform sending email is not configured.');
+    }
+    $fromName = brevo_clean_text(
+        !empty($relay['fromName']) ? $relay['fromName'] : (!empty($settings['name']) ? $settings['name'] : 'Campaign Studio'),
+        160
+    );
+    $toName = brevo_clean_text($toName !== '' ? $toName : $toEmail, 160);
+    $subject = brevo_clean_text($subject, 260);
+    $replyTo = brevo_valid_email($replyToEmail);
+    $replyName = brevo_clean_text($replyToName !== '' ? $replyToName : $replyTo, 160);
+
+    try {
+        $mail = brevo_phpmailer($config);
+        $mail->setFrom($fromEmail, $fromName);
+        $mail->addAddress($toEmail, $toName);
+        if ($replyTo) {
+            $mail->addReplyTo($replyTo, $replyName);
+        }
+        $mail->CharSet = 'UTF-8';
+        $mail->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
+        $mail->Subject = $subject;
+        $mail->isHTML(true);
+        $mail->Body = $htmlBody !== '' ? $htmlBody : nl2br(htmlspecialchars((string) $textBody, ENT_QUOTES, 'UTF-8'));
+        $mail->AltBody = $textBody !== '' ? $textBody : trim(html_entity_decode(strip_tags($mail->Body), ENT_QUOTES, 'UTF-8'));
+        $mail->send();
+        return array(
+            'ok' => true,
+            'messageId' => (string) $mail->getLastMessageID(),
+            'from' => $fromEmail,
+            'fromName' => $fromName,
+            'to' => $toEmail
+        );
+    } catch (Throwable $err) {
+        $detail = trim($err->getMessage());
+        return array('ok' => false, 'error' => brevo_auth_error_message($detail, $config['username'], $config['host']));
+    }
+}

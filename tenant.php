@@ -1470,10 +1470,10 @@ function studio_apply_paid_upgrade($orgId, $plan, $note, $extra = array()) {
     studio_audit('plan.upgrade', $org['name'] . ' · ' . $catalog['name']);
     $planName = (string) $catalog['name'];
     if (function_exists('studio_notify_platform')) {
-        studio_notify_platform('plan', $org['name'] . ' upgraded to ' . $planName, $note, 'admin.html#institutions');
+        studio_notify_platform('plan', $org['name'] . ' upgraded to ' . $planName, $note, 'admin#institutions');
     }
     if (function_exists('studio_notify')) {
-        studio_notify($orgId, 0, 'plan', 'Upgraded to ' . $planName, 'The payment is complete, so this plan is now active.', 'billing.html');
+        studio_notify($orgId, 0, 'plan', 'Upgraded to ' . $planName, 'The payment is complete, so this plan is now active.', 'billing');
     }
     return array('ok' => true, 'upgraded' => true, 'organization' => studio_public_org($orgId));
 }
@@ -1514,10 +1514,10 @@ function studio_start_trial($orgId, $plan, $note) {
     $named = studio_public_org($orgId);
     $planName = (string) $catalog['name'];
     if (studio_actor_role() !== 'platform' && $named && function_exists('studio_notify_platform')) {
-        studio_notify_platform('plan', $named['name'] . ' started a free trial', $planName . ' is open for the trial window.', 'admin.html#institutions');
+        studio_notify_platform('plan', $named['name'] . ' started a free trial', $planName . ' is open for the trial window.', 'admin#institutions');
     }
     if (function_exists('studio_notify')) {
-        studio_notify($orgId, 0, 'plan', 'Free trial started', $planName . ' is open for the trial window.', 'billing.html');
+        studio_notify($orgId, 0, 'plan', 'Free trial started', $planName . ' is open for the trial window.', 'billing');
     }
     return array('ok' => true, 'organization' => studio_public_org($orgId), 'trial' => true);
 }
@@ -1645,7 +1645,7 @@ function studio_create_org($item) {
     studio_record_subscription($orgId, $plan, 'pending', 0, 'Provisioned by the platform admin');
     studio_audit('institution.create', $name);
     if (function_exists('studio_notify')) {
-        studio_notify($orgId, 0, 'plan', 'Your institution is ready', 'Sign in and choose a plan when you are ready to send.', 'billing.html');
+        studio_notify($orgId, 0, 'plan', 'Your institution is ready', 'Sign in and choose a plan when you are ready to send.', 'billing');
     }
     return array(
         'ok' => true,
@@ -1761,7 +1761,7 @@ function studio_subscribe($item) {
     } elseif (function_exists('studio_notify_platform')) {
         $named = studio_public_org($orgId);
         if ($named) {
-            studio_notify_platform('signup', $named['name'] . ' joined Campaign Studio', 'No plan is assigned yet.', 'admin.html#institutions');
+            studio_notify_platform('signup', $named['name'] . ' joined Campaign Studio', 'No plan is assigned yet.', 'admin#institutions');
         }
     }
     return array(
@@ -1871,13 +1871,13 @@ function studio_set_subscription_status($orgId, $status, $plan = '') {
         $planName = $fresh && function_exists('studio_plan_catalog') ? studio_plan_catalog($fresh['plan']) : null;
         $label = $planName && !empty($planName['name']) ? (string) $planName['name'] : ($fresh ? (string) $fresh['plan'] : 'The plan');
         if ($status === 'active') {
-            studio_notify($orgId, 0, 'plan', $label . ' is active', 'The platform admin activated this plan for 12 months.', 'billing.html');
+            studio_notify($orgId, 0, 'plan', $label . ' is active', 'The platform admin activated this plan for 12 months.', 'billing');
         } elseif ($status === 'suspended') {
-            studio_notify($orgId, 0, 'plan', 'Subscription suspended', 'Sending stays off until the platform admin restores it.', 'billing.html');
+            studio_notify($orgId, 0, 'plan', 'Subscription suspended', 'Sending stays off until the platform admin restores it.', 'billing');
         } elseif ($status === 'cancelled') {
-            studio_notify($orgId, 0, 'plan', 'Subscription cancelled', 'Choose a plan on the billing page when you want to send again.', 'billing.html');
+            studio_notify($orgId, 0, 'plan', 'Subscription cancelled', 'Choose a plan on the billing page when you want to send again.', 'billing');
         } else {
-            studio_notify($orgId, 0, 'plan', 'Subscription is pending', 'The platform admin still needs to activate a plan.', 'billing.html');
+            studio_notify($orgId, 0, 'plan', 'Subscription is pending', 'The platform admin still needs to activate a plan.', 'billing');
         }
     }
     return array('ok' => true, 'organization' => studio_public_org($orgId));
@@ -2021,7 +2021,7 @@ function studio_admin_set_term($orgId, $plan, $term) {
     studio_record_subscription($id, $nextPlan, 'active', $ends, 'Extended 12 months by the platform admin');
     studio_audit('institution.extend', $org['name'] . ' · ' . $catalog['name']);
     if (function_exists('studio_notify') && $id !== 1) {
-        studio_notify($id, 0, 'plan', 'Term extended', $catalog['name'] . ' runs for another 12 months.', 'billing.html');
+        studio_notify($id, 0, 'plan', 'Term extended', $catalog['name'] . ' runs for another 12 months.', 'billing');
     }
     return array('ok' => true, 'organization' => studio_public_org($id));
 }
@@ -2322,7 +2322,7 @@ function studio_switch_org($orgId) {
     studio_set_org($orgId);
     studio_audit('institution.switch', $org['name']);
     if (function_exists('studio_notify')) {
-        studio_notify($orgId, 0, 'access', 'A platform administrator opened your workspace', 'This visit is on your audit log. You can review it in Help.', 'help.html#audit');
+        studio_notify($orgId, 0, 'access', 'A platform administrator opened your workspace', 'This visit is on your audit log. You can review it in Help.', 'help#audit');
     }
     return array('ok' => true, 'organization' => $org);
 }
@@ -4316,12 +4316,31 @@ function studio_support_send($item) {
         }
     }
     if ($role === 'platform' && function_exists('studio_notify')) {
-        studio_notify($orgId, 0, 'support', 'Campaign Studio replied', substr($body, 0, 180), 'help.html#support');
+        studio_notify($orgId, 0, 'support', 'Campaign Studio replied', substr($body, 0, 180), 'help#support');
     }
     if ($role === 'institution' && function_exists('studio_notify_platform')) {
         $named = studio_public_org($orgId);
         $who = $named && $named['name'] !== '' ? $named['name'] : 'An institution';
-        studio_notify_platform('support', $who . ' sent a support message', substr($body, 0, 180), 'admin.html#support');
+        studio_notify_platform('support', $who . ' sent a support message', substr($body, 0, 180), 'admin#support');
+        if (function_exists('studio_platform_settings') && function_exists('brevo_send_platform_system_mail')) {
+            try {
+                $ps = studio_platform_settings();
+                $adminEmail = !empty($ps['supportEmail']) ? (string) $ps['supportEmail'] : (!empty($ps['contactEmail']) ? (string) $ps['contactEmail'] : '');
+                if (!empty($ps['notifySupport']) && $adminEmail !== '') {
+                    $senderUser = studio_find_user_by_email_id($userId);
+                    $userEmail = $senderUser ? (string) $senderUser['email'] : '';
+                    $userName = $senderUser && !empty($senderUser['display_name']) ? (string) $senderUser['display_name'] : $who;
+                    $html = '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:14px;">'
+                        . '<h2 style="margin:0 0 8px;color:#0f172a;">New Support Message</h2>'
+                        . '<p style="margin:0 0 16px;color:#475569;font-size:14px;"><strong>' . htmlspecialchars($who, ENT_QUOTES, 'UTF-8') . '</strong> (' . htmlspecialchars($userEmail, ENT_QUOTES, 'UTF-8') . ') sent a message in Campaign Studio Support.</p>'
+                        . '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;color:#1e293b;white-space:pre-wrap;font-size:14px;">' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</div>'
+                        . '</div>';
+                    brevo_send_platform_system_mail($adminEmail, 'Platform Support', '[' . $who . '] New support message', $html, $who . ' (' . $userEmail . "):\n\n" . $body, $userEmail, $userName);
+                }
+            } catch (Throwable $ignore) {
+                /* In-app support thread is already saved. */
+            }
+        }
     }
     studio_live_touch('support', $orgId);
     $ticket = function_exists('studio_ticket_get') ? studio_ticket_get($orgId) : null;
@@ -4810,18 +4829,26 @@ function studio_org_owner_email($orgId) {
 /** The verified address the shared relay sends from on behalf of institutions. */
 function studio_relay_sender() {
     $from = studio_clean_email_or_blank(db_meta_get('relay_from_email'));
+    $fromName = trim((string) db_meta_get('relay_from_name'));
     if ($from === '') {
         $platform = studio_org_json_for(1, 'profile_json');
         $from = studio_clean_email_or_blank(isset($platform['fromEmail']) ? $platform['fromEmail'] : '');
+        if ($fromName === '' && !empty($platform['fromName'])) {
+            $fromName = trim((string) $platform['fromName']);
+        }
     }
     if ($from === '') {
         $from = 'events@techhubafrica.org';
+    }
+    if ($fromName === '') {
+        $ps = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+        $fromName = !empty($ps['name']) ? (string) $ps['name'] : 'Tech Hub Africa';
     }
     $noreply = studio_clean_email_or_blank(db_meta_get('relay_noreply_email'));
     if ($noreply === '') {
         $noreply = 'noreply@' . substr(strrchr($from, '@'), 1);
     }
-    return array('fromEmail' => $from, 'noreplyEmail' => $noreply);
+    return array('fromEmail' => $from, 'fromName' => $fromName, 'noreplyEmail' => $noreply);
 }
 
 function studio_platform_relay_ready() {
@@ -5268,6 +5295,7 @@ function studio_save_relay_sender($item) {
     studio_require_platform();
     $from = trim((string) (isset($item['fromEmail']) ? $item['fromEmail'] : ''));
     $noreply = trim((string) (isset($item['noreplyEmail']) ? $item['noreplyEmail'] : ''));
+    $fromName = isset($item['fromName']) ? studio_text($item['fromName'], 120) : '';
     if ($from !== '' && studio_clean_email_or_blank($from) === '') {
         return array('ok' => false, 'error' => 'Enter a valid relay From address.');
     }
@@ -5276,6 +5304,9 @@ function studio_save_relay_sender($item) {
     }
     db_meta_set('relay_from_email', studio_clean_email_or_blank($from));
     db_meta_set('relay_noreply_email', studio_clean_email_or_blank($noreply));
+    if (array_key_exists('fromName', $item)) {
+        db_meta_set('relay_from_name', $fromName);
+    }
     studio_audit('platform.relay', 'Relay sender ' . ($from !== '' ? $from : 'reset'));
     return array('ok' => true, 'relay' => studio_relay_sender());
 }

@@ -63,14 +63,31 @@ const LIBRARY_WRITE_KEY = 'tha-campaign-library';
 function studioPageFileName(href) {
     try {
         const path = new URL(href || window.location.href, window.location.href).pathname;
-        return decodeURIComponent(path.split('/').pop() || '');
+        const trimmed = path.replace(/\/+$/, '');
+        const raw = decodeURIComponent(trimmed.split('/').pop() || '');
+        if (!raw || raw === 'home' || raw === 'home.html') return 'home.html';
+        if (raw === 'compose' || raw === 'index' || raw === 'index.html') return 'index.html';
+        if (/\.[a-z0-9]+$/i.test(raw)) return raw;
+        return `${raw}.html`;
     } catch {
         return '';
     }
 }
 
+function studioCleanPageUrl(page) {
+    const raw = String(page || '').trim();
+    if (!raw) return './';
+    const [pathAndQuery, hash] = raw.split('#');
+    const [pathPart, query] = pathAndQuery.split('?');
+    let clean = pathPart;
+    if (clean === 'home.html' || clean === '/home.html' || clean === 'home' || clean === '/home') clean = './';
+    else if (clean === 'index.html' || clean === '/index.html') clean = 'compose';
+    else clean = clean.replace(/\.html$/i, '');
+    return clean + (query ? `?${query}` : '') + (hash != null ? `#${hash}` : '');
+}
+
 function isStudioAdminPage(href) {
-    return /^(admin\.html|admin-login\.html)$/i.test(studioPageFileName(href));
+    return /^(admin|admin-login)(\.html)?$/i.test(studioPageFileName(href));
 }
 
 function studioAuthKeys(scope) {
@@ -498,8 +515,8 @@ function studioSessionExpired(scope) {
     } catch {
         /* Private mode can block storage. */
     }
-    if (!/login\.html$/i.test(window.location.pathname) && !/admin-login\.html$/i.test(window.location.pathname)) {
-        window.location.replace(active === 'platform' || isStudioAdminPage() ? 'admin-login.html' : 'login.html');
+    if (!/\/(admin-)?login(\.html)?\/?$/i.test(window.location.pathname)) {
+        window.location.replace(active === 'platform' || isStudioAdminPage() ? 'admin-login' : 'login');
     }
 }
 
@@ -815,10 +832,10 @@ function studioViewingInstitution() {
 
 function studioDestination(scope) {
     const workspace = readStudioWorkspace(scope);
-    if (workspace && workspace.role === 'platform') return 'admin.html';
-    if (isStudioMember()) return 'responses.html';
-    if (!studioSubscriptionOpen()) return 'billing.html';
-    return 'dashboard.html';
+    if (workspace && workspace.role === 'platform') return 'admin';
+    if (isStudioMember()) return 'responses';
+    if (!studioSubscriptionOpen()) return 'billing';
+    return 'dashboard';
 }
 
 function formatStudioDate(ms) {

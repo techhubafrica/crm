@@ -50,18 +50,20 @@ const authPanes = {
 let createdAccount = null;
 
 const RETURNABLE_PAGES = new Set([
-    'dashboard.html', 'index.html', 'events.html', 'people.html', 'templates.html',
-    'insights.html', 'responses.html', 'history.html', 'recovery.html', 'settings.html', 'team.html', 'billing.html',
-    'departments.html'
+    'dashboard', 'compose', 'events', 'people', 'templates',
+    'insights', 'responses', 'history', 'recovery', 'settings', 'team', 'billing',
+    'departments', 'notifications', 'know', 'reach', 'listen', 'revenue', 'grow',
+    'programs', 'automate', 'channels', 'members', 'field', 'records', 'signals', 'connect', 'help'
 ]);
 
 function requestedPage() {
-    const next = new URLSearchParams(window.location.search).get('next') || '';
-    return RETURNABLE_PAGES.has(next) ? next : '';
+    const raw = (new URLSearchParams(window.location.search).get('next') || '').trim();
+    const clean = raw === 'compose' || raw === 'index' ? 'compose' : raw.replace(/\.html$/i, '');
+    return RETURNABLE_PAGES.has(clean) ? clean : '';
 }
 
 function afterSignInPage() {
-    return requestedPage() || (typeof studioDestination === 'function' ? studioDestination() : 'dashboard.html');
+    return requestedPage() || (typeof studioDestination === 'function' ? studioDestination() : 'dashboard');
 }
 
 function paintLoginNotice() {
@@ -101,7 +103,7 @@ function showAuthPane(name, updateHash) {
         });
     }
     if (updateHash) {
-        const next = 'login.html' + window.location.search + (name === 'login' ? '' : '#' + name);
+        const next = 'login' + window.location.search + (name === 'login' ? '' : '#' + name);
         if ((location.hash || '') !== (name === 'login' ? '' : '#' + name)) {
             history.replaceState(null, '', next);
         }
@@ -281,8 +283,9 @@ async function mountGoogleSignIn() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (new URLSearchParams(window.location.search).get('next') === 'admin.html') {
-        window.location.replace('admin-login.html');
+    const nextParam = (new URLSearchParams(window.location.search).get('next') || '').replace(/\.html$/i, '');
+    if (nextParam === 'admin') {
+        window.location.replace('admin-login');
         return;
     }
     const sharedLoginReady = typeof refreshSharedSettings === 'function'
@@ -380,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.setTimeout(() => {
                     const next = afterSignInPage();
                     if (typeof showAppLoader === 'function') {
-                        showAppLoader(next === 'admin.html' ? 'Opening the admin dashboard…' : 'Opening your dashboard…', { navigating: true });
+                        showAppLoader(next === 'admin' || next === 'admin' ? 'Opening the admin dashboard…' : 'Opening your dashboard…', { navigating: true });
                     }
                     window.location.href = next;
                 }, 420);

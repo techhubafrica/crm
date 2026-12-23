@@ -82,7 +82,7 @@ function paintBanner(board, org, member) {
         copy = board.canTrial
             ? `Your account is ready. Start a free ${board.trial ? board.trial.days : 14}-day trial to open Compose, contacts, and the inbox.`
             : 'Your account is ready. Choose a plan to open Compose, contacts, and the inbox.';
-        action = [board.canTrial ? 'Start free trial' : 'Choose a plan', 'billing.html'];
+        action = [board.canTrial ? 'Start free trial' : 'Choose a plan', 'billing'];
     } else if (org.status === 'suspended') {
         tone = 'is-danger';
         copy = 'This institution is suspended. The platform admin has to restore it before mail can go out.';
@@ -92,19 +92,19 @@ function paintBanner(board, org, member) {
     } else if (org.status === 'trialing' && left != null && left <= 0) {
         tone = 'is-danger';
         copy = 'The free trial has ended. Choose a plan and pay for it to keep sending.';
-        action = ['Choose a plan', 'billing.html'];
+        action = ['Choose a plan', 'billing'];
     } else if (org.status === 'trialing') {
         tone = left != null && left <= 3 ? 'is-warn' : 'is-info';
         copy = `Free trial: ${left} day${left === 1 ? '' : 's'} left and ${Math.max(0, trialSends - Number(org.sentThisMonth || 0)).toLocaleString()} trial sends to go.`;
-        action = ['See plans', 'billing.html'];
+        action = ['See plans', 'billing'];
     } else if (left != null && left <= 0) {
         tone = 'is-danger';
         copy = 'The subscription has ended. Pay for a plan to keep sending.';
-        action = ['Choose a plan', 'billing.html'];
+        action = ['Choose a plan', 'billing'];
     } else if (left != null && left <= 30) {
         tone = 'is-warn';
         copy = `The subscription ends in ${left} day${left === 1 ? '' : 's'}.`;
-        action = ['Renew', 'billing.html'];
+        action = ['Renew', 'billing'];
     }
     if (member) action = null;
     banner.className = 'dash-banner' + (copy ? ` ${tone}` : ' hidden');
@@ -122,15 +122,15 @@ function paintCounts(counts, open) {
     const host = document.getElementById('dashCounts');
     host.innerHTML = '';
     [
-        ['people', typeof t === 'function' ? t('dash.contacts') : 'Contacts', 'people.html'],
-        ['segments', typeof t === 'function' ? t('dash.segments') : 'Audiences', 'people.html'],
-        ['templates', typeof t === 'function' ? t('dash.templates') : 'Templates', 'templates.html'],
-        ['events', typeof t === 'function' ? t('dash.events') : 'Saved lists', 'events.html'],
-        ['campaigns', typeof t === 'function' ? t('dash.campaigns') : 'Campaigns', 'history.html'],
-        ['replies', typeof t === 'function' ? t('dash.replies') : 'Replies', 'responses.html']
+        ['people', typeof t === 'function' ? t('dash.contacts') : 'Contacts', 'people'],
+        ['segments', typeof t === 'function' ? t('dash.segments') : 'Audiences', 'people'],
+        ['templates', typeof t === 'function' ? t('dash.templates') : 'Templates', 'templates'],
+        ['events', typeof t === 'function' ? t('dash.events') : 'Saved lists', 'events'],
+        ['campaigns', typeof t === 'function' ? t('dash.campaigns') : 'Campaigns', 'history'],
+        ['replies', typeof t === 'function' ? t('dash.replies') : 'Replies', 'responses']
     ].forEach(([key, label, href]) => {
         const tile = el('a', 'dash-count');
-        tile.href = open ? href : 'billing.html';
+        tile.href = open ? href : 'billing';
         const strong = el('strong', '', Number(counts[key] || 0).toLocaleString());
         strong.dataset.count = String(Number(counts[key] || 0));
         if (motionOk()) strong.textContent = '0';
@@ -171,7 +171,7 @@ function paintCampaigns(insights, open) {
     head.appendChild(el('h2', '', typeof t === 'function' ? t('dash.recent') : 'Recent campaigns'));
     const tools = el('div', 'notice-tools');
     const all = el('a', 'dash-panel-link', typeof t === 'function' ? t('dash.allReports') : 'All reports');
-    all.href = 'insights.html';
+    all.href = 'insights';
     tools.appendChild(all);
     head.appendChild(tools);
     panel.appendChild(head);
@@ -206,7 +206,7 @@ function paintCampaigns(insights, open) {
         const empty = el('div', 'dash-empty');
         empty.appendChild(el('p', '', 'No campaigns yet. The first send shows up here with its open and reply numbers.'));
         const start = el('a', 'btn-secondary', open ? 'Write the first mail' : 'Choose a plan first');
-        start.href = open ? 'index.html' : 'billing.html';
+        start.href = open ? 'compose' : 'billing';
         empty.appendChild(start);
         panel.appendChild(empty);
         return;
@@ -315,7 +315,7 @@ function paintPlan(board, org) {
     panel.appendChild(seats);
     if (typeof isStudioMember === 'function' && isStudioMember()) return;
     const link = el('a', board.needsPlan ? 'btn-primary' : 'btn-secondary', board.needsPlan ? (board.canTrial ? 'Start free trial' : 'Choose a plan') : 'Plans and renewal');
-    link.href = 'billing.html';
+    link.href = 'billing';
     panel.appendChild(link);
 }
 
@@ -385,7 +385,7 @@ function paintActivity(replies, insights) {
             line.appendChild(box);
         }
         const row = el('a', 'activity-row');
-        row.href = 'responses.html';
+        row.href = 'responses';
         const who = reply.fromName || reply.fromEmail || 'Someone';
         row.append(el('span', 'activity-avatar', who.charAt(0).toUpperCase()));
         const text = el('span', 'activity-text');
@@ -415,23 +415,23 @@ function paintActions(board, member) {
     const list = el('div', 'dash-links');
     const links = member
         ? [
-            ['nav.campaign', 'dash.writeMember', 'index.html'],
-            ['nav.responses', 'dash.threads', 'responses.html'],
-            ['nav.people', 'dash.findColleague', 'people.html'],
-            ['nav.settings', 'dash.yourSignin', 'settings.html']
+            ['nav.campaign', 'dash.writeMember', 'compose'],
+            ['nav.responses', 'dash.threads', 'responses'],
+            ['nav.people', 'dash.findColleague', 'people'],
+            ['nav.settings', 'dash.yourSignin', 'settings']
         ]
         : [
-            ['nav.campaign', 'dash.write', 'index.html'],
-            ['dash.import', 'dash.addPeople', 'people.html'],
-            ['nav.responses', 'dash.readReplies', 'responses.html'],
-            ['nav.insights', 'dash.metrics', 'insights.html'],
-            ['nav.team', 'dash.manageTeam', 'team.html'],
-            ['nav.billing', 'dash.planRenew', 'billing.html']
+            ['nav.campaign', 'dash.write', 'compose'],
+            ['dash.import', 'dash.addPeople', 'people'],
+            ['nav.responses', 'dash.readReplies', 'responses'],
+            ['nav.insights', 'dash.metrics', 'insights'],
+            ['nav.team', 'dash.manageTeam', 'team'],
+            ['nav.billing', 'dash.planRenew', 'billing']
         ];
     links.forEach(([label, copy, href]) => {
         const link = el('a', 'dash-tile');
-        const blocked = !board.open && href !== 'billing.html' && href !== 'team.html' && !href.startsWith('settings.html');
-        link.href = blocked ? 'billing.html' : href;
+        const blocked = !board.open && href !== 'billing' && href !== 'team' && !href.startsWith('settings');
+        link.href = blocked ? 'billing' : href;
         link.append(el('strong', '', typeof t === 'function' ? t(label) : label), el('span', '', typeof t === 'function' ? t(copy) : copy));
         list.appendChild(link);
     });
@@ -443,11 +443,11 @@ function paintReady(board) {
     const ready = document.getElementById('dashReady');
     ready.innerHTML = '';
     const items = [
-        [checks.subscription, 'dash.keepSub', 'billing.html'],
-        [checks.mail, 'dash.connectMail', 'settings.html'],
-        [checks.audience, 'dash.importFirst', 'people.html'],
-        [checks.message, 'dash.saveTemplate', 'templates.html'],
-        [checks.sent, 'dash.sendTest', 'index.html']
+        [checks.subscription, 'dash.keepSub', 'billing'],
+        [checks.mail, 'dash.connectMail', 'settings'],
+        [checks.audience, 'dash.importFirst', 'people'],
+        [checks.message, 'dash.saveTemplate', 'templates'],
+        [checks.sent, 'dash.sendTest', 'compose']
     ];
     const done = items.filter(([ok]) => ok).length;
     const head = el('div', 'dash-panel-head');
@@ -463,7 +463,7 @@ function paintReady(board) {
     const grid = el('div', 'check-grid');
     items.forEach(([ok, label, href]) => {
         const row = el('a', `check-row${ok ? ' is-done' : ''}`);
-        row.href = board.open || href === 'billing.html' || href === 'settings.html' ? href : 'billing.html';
+        row.href = board.open || href === 'billing' || href === 'settings' ? href : 'billing';
         const mark = el('span', 'check-mark', '');
         mark.setAttribute('aria-hidden', 'true');
         row.append(mark, el('span', '', typeof t === 'function' ? t(label) : label));
@@ -503,11 +503,11 @@ function paintDashboard(board, replies) {
     const actions = document.getElementById('dashHeroActions');
     actions.innerHTML = '';
     const campaign = el('a', 'btn-primary', board.open ? (typeof t === 'function' ? t('dash.compose') : 'Compose mail') : (board.canTrial ? (typeof t === 'function' ? t('dash.trial') : 'Start free trial') : (typeof t === 'function' ? t('dash.choosePlan') : 'Choose a plan')));
-    campaign.href = board.open ? 'index.html' : 'billing.html';
+    campaign.href = board.open ? 'compose' : 'billing';
     const people = el('a', 'btn-secondary', typeof t === 'function' ? t('dash.import') : 'Import contacts');
-    people.href = board.open ? 'people.html' : 'billing.html';
+    people.href = board.open ? 'people' : 'billing';
     const desk = el('a', 'btn-secondary', 'Letter desk');
-    desk.href = board.open ? 'index.html#letterDesk' : 'billing.html';
+    desk.href = board.open ? 'compose#letterDesk' : 'billing';
     actions.append(campaign, desk, people);
 
     paintBanner(board, org, member);
@@ -551,11 +551,11 @@ async function paintNkabomHome() {
     host.appendChild(el('h2', '', 'One relationship, one story'));
     const pillars = el('div', 'nk-pillars');
     [
-        ['know.html', 'Know', 'Timeline, score, and pipeline'],
-        ['reach.html', 'Reach', 'WhatsApp, SMS, voice, journeys'],
-        ['listen.html', 'Listen', 'Surveys that open tasks'],
-        ['revenue.html', 'Get paid', 'MoMo, cards, and campaign revenue'],
-        ['grow.html', 'Grow', 'Ask who to call today']
+        ['know', 'Know', 'Timeline, score, and pipeline'],
+        ['reach', 'Reach', 'WhatsApp, SMS, voice, journeys'],
+        ['listen', 'Listen', 'Surveys that open tasks'],
+        ['revenue', 'Get paid', 'MoMo, cards, and campaign revenue'],
+        ['grow', 'Grow', 'Ask who to call today']
     ].forEach(([href, title, copy]) => {
         const link = el('a', 'nk-pillar');
         link.href = href;

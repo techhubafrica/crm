@@ -1710,7 +1710,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isPlatformHome()) {
         const hash = (location.hash || '').replace(/^#/, '');
         if (!['profile', 'security', 'relay', 'tracking'].includes(hash)) {
-            window.location.replace('admin.html#settings/general');
+            window.location.replace('admin#settings/general');
             return;
         }
     }
