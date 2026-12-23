@@ -745,6 +745,17 @@ function mountAppNav() {
                 { id: 'history', href: 'history', key: 'nav.history', label: 'Sends' },
                 { id: 'responses', href: 'responses', key: 'nav.responses', label: 'Inbox' }
             ]
+        },
+        {
+            labelKey: 'nav.group.workspace',
+            label: 'Workspace',
+            items: [
+                { id: 'team', href: 'team', icon: 'team', key: 'nav.team', label: 'Team' },
+                { id: 'billing', href: 'billing', icon: 'revenue', key: 'nav.billing', label: 'Billing & plans' },
+                { id: 'mail-setup', href: 'settings#sender', icon: 'server', key: 'nav.mailSetup', label: 'Email & SMTP' },
+                { id: 'domains-setup', href: 'settings#domains', icon: 'channels', key: 'nav.domains', label: 'Domains' },
+                { id: 'help', href: 'help', icon: 'responses', key: 'nav.help', label: 'Help & support' }
+            ]
         }
     ];
     const platformGroups = [
@@ -756,11 +767,19 @@ function mountAppNav() {
                 { id: 'activity', href: 'admin#activity', icon: 'grow', key: 'nav.admin.activity', label: 'Activity' },
                 { id: 'notifications', href: 'admin#notifications', icon: 'notifications', key: 'nav.notifications', label: 'Notifications' },
                 { id: 'institutions', href: 'admin#institutions', icon: 'institutions', key: 'nav.institutions', label: 'Organizations' },
-                { id: 'billing-records', href: 'admin#billing', icon: 'insights', key: 'nav.admin.plans', label: 'Plans & subscriptions' },
+                { id: 'billing-records', href: 'admin#billing', icon: 'insights', key: 'nav.admin.plans', label: 'Plans & billing' },
                 { id: 'users', href: 'admin#users', icon: 'team', key: 'nav.admin.users', label: 'Platform users' },
-                { id: 'infrastructure', href: 'admin#infrastructure', icon: 'server', key: 'nav.admin.infra', label: 'Email infrastructure' },
-                { id: 'monitoring', href: 'admin#monitoring', icon: 'tracking', key: 'nav.admin.monitor', label: 'Email monitoring' },
-                { id: 'support', href: 'admin#support', icon: 'responses', key: 'nav.admin.support', label: 'Support' }
+                { id: 'support', href: 'admin#support', icon: 'responses', key: 'nav.admin.support', label: 'Support & Contact' }
+            ]
+        },
+        {
+            labelKey: 'nav.group.config',
+            label: 'Configuration',
+            items: [
+                { id: 'plat-email', href: 'admin#settings/email', icon: 'campaign', key: 'nav.admin.email', label: 'Email & SMTP' },
+                { id: 'plat-payments', href: 'admin#settings/payments', icon: 'revenue', key: 'nav.admin.payments', label: 'Payment methods' },
+                { id: 'infrastructure', href: 'admin#infrastructure', icon: 'server', key: 'nav.admin.infra', label: 'Domains & health' },
+                { id: 'monitoring', href: 'admin#monitoring', icon: 'tracking', key: 'nav.admin.monitor', label: 'Email monitoring' }
             ]
         },
         {

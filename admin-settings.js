@@ -106,78 +106,49 @@ const PLAT_SET_PANELS = [
         ]
     },
     {
-        id: 'users',
-        label: 'Platform users',
-        title: 'Platform users and roles',
-        lead: 'Who can administer Campaign Studio. Institution users stay on the Users board.',
-        groups: [
-            {
-                title: 'Access policy',
-                fields: [
-                    { name: 'invitePlatformAdmins', label: 'Allow inviting more platform admins', type: 'toggle' }
-                ]
-            }
-        ],
-        links: [
-            { href: 'admin#users', title: 'Manage platform users', body: 'Create accounts, change roles, and turn access off.' }
-        ],
-        note: 'Roles later: Platform Owner, Platform Admin, Support Admin, Billing Admin, Security Auditor. Today the live roles are Platform admin, Owner, Admin, and Member.'
-    },
-    {
         id: 'organizations',
-        label: 'Organizations',
-        title: 'Organization policy',
-        lead: 'How institutions join, what they start with, and how they can be removed.',
+        label: 'Organizations & Trials',
+        title: 'Organizations, trials & compliance',
+        lead: 'How institutions join, trial allowances, subscription rules, and global bounce compliance.',
         groups: [
             {
-                title: 'Registration and approval',
+                title: 'Registration & lifecycle',
                 fields: [
                     { name: 'orgRegistration', label: 'Organization registration', type: 'select', options: [['invite', 'Invite or provision only'], ['open', 'Open self-signup'], ['closed', 'Closed']] },
                     { name: 'orgApproval', label: 'Require platform approval', type: 'toggle' },
                     { name: 'orgVerification', label: 'Require organization verification', type: 'toggle' },
                     { name: 'defaultOrgRole', label: 'Default user role', type: 'select', options: [['member', 'Member'], ['admin', 'Admin'], ['owner', 'Owner']] },
-                    { name: 'orgTypes', label: 'Organization types', type: 'text', span: 2, hint: 'Comma-separated list shown on the profile form.' }
-                ]
-            },
-            {
-                title: 'Lifecycle',
-                fields: [
+                    { name: 'orgTypes', label: 'Organization types', type: 'text', span: 2, hint: 'Comma-separated list shown on the profile form.' },
                     { name: 'orgDeletion', label: 'Deletion policy', type: 'select', options: [['soft', 'Soft delete (retain records)'], ['hard', 'Hard delete']] },
                     { name: 'orgSuspension', label: 'Suspension policy', type: 'select', options: [['immediate', 'Immediate'], ['grace', 'After the grace period']] },
                     { name: 'tenantIsolation', label: 'Enforce tenant data isolation', type: 'toggle' }
                 ]
-            }
-        ],
-        links: [
-            { href: 'admin#institutions', title: 'Organizations board', body: 'Provision, suspend, and open an institution.' }
-        ]
-    },
-    {
-        id: 'plans',
-        label: 'Plans & subscriptions',
-        title: 'Plans and trials',
-        lead: 'Trial length, grace period, and how upgrades and expiries behave. Edit plan prices on the catalog.',
-        groups: [
+            },
             {
-                title: 'Trials',
+                title: 'Trials & subscription rules',
                 fields: [
                     { name: 'trialDays', label: 'Trial duration (days)', type: 'number', min: 1, max: 90 },
                     { name: 'trialSends', label: 'Trial email allowance', type: 'number', min: 50, max: 5000 },
-                    { name: 'gracePeriodDays', label: 'Grace period (days)', type: 'number', min: 0, max: 60 }
-                ]
-            },
-            {
-                title: 'Subscription rules',
-                fields: [
+                    { name: 'gracePeriodDays', label: 'Grace period (days)', type: 'number', min: 0, max: 60 },
                     { name: 'billingInterval', label: 'Default billing', type: 'select', options: [['yearly', 'Yearly'], ['monthly', 'Monthly']] },
                     { name: 'upgradeImmediate', label: 'Upgrades take effect immediately', type: 'toggle' },
                     { name: 'downgradeAtRenewal', label: 'Downgrades wait until renewal', type: 'toggle' },
                     { name: 'expireOnTermEnd', label: 'Expire the term on the end date', type: 'toggle' }
                 ]
+            },
+            {
+                title: 'Suppression & compliance',
+                fields: [
+                    { name: 'hardBounceSuppress', label: 'Suppress hard bounces', type: 'toggle' },
+                    { name: 'spamComplaintSuppress', label: 'Suppress spam complaints', type: 'toggle' },
+                    { name: 'softBounceThreshold', label: 'Soft bounces before suppression', type: 'number', min: 1, max: 10 },
+                    { name: 'unsubPolicy', label: 'Unsubscribe policy', type: 'select', options: [['one-click', 'One-click (RFC 8058)'], ['link', 'Link in footer only']] }
+                ]
             }
         ],
         links: [
-            { href: 'admin#billing', title: 'Plan catalog', body: 'Create, edit, and deactivate plans, seats, sends, and contact limits.' }
+            { href: 'admin#institutions', title: 'Organizations board', body: 'Provision, suspend, and open an institution.' },
+            { href: 'admin#billing', title: 'Plan catalog', body: 'Create and edit yearly plans, seats, and send limits.' }
         ]
     },
     {
@@ -188,8 +159,9 @@ const PLAT_SET_PANELS = [
         platformMail: true,
         groups: [
             {
-                title: 'Sending & queue policy',
+                title: 'Shared domain & sending limits',
                 fields: [
+                    { name: 'sharedSendingDomain', label: 'Shared sending domain', type: 'text', placeholder: 'mail.techhubafrica.org', span: 2 },
                     { name: 'sendingLimitPerMinute', label: 'Global sending limit per minute', type: 'number', min: 0, max: 10000, hint: '0 means no extra cap beyond the provider.' },
                     { name: 'queueEnabled', label: 'Use the send queue', type: 'toggle' },
                     { name: 'maxRetries', label: 'Maximum retries', type: 'number', min: 0, max: 10 },
@@ -216,7 +188,7 @@ const PLAT_SET_PANELS = [
     },
     {
         id: 'payments',
-        label: 'Payment methods',
+        label: 'Payment Methods',
         title: 'Payment methods & billing gateways',
         lead: 'Configure Paystack, Stripe, Mobile Money (MTN MoMo / Telecel / AirtelTigo), and Bank Transfer for plan upgrades and public pricing.',
         payments: true,
@@ -225,195 +197,48 @@ const PLAT_SET_PANELS = [
         ]
     },
     {
-        id: 'domains',
-        label: 'Domains & DNS',
-        title: 'Sending domains',
-        lead: 'The shared sending domain and how institutions verify their own.',
+        id: 'system',
+        label: 'System & API',
+        title: 'Notifications, storage, API & runtime',
+        lead: 'Platform alerts, backup retention, API access, and system-level controls.',
         groups: [
             {
-                title: 'Platform domain',
-                fields: [
-                    { name: 'sharedSendingDomain', label: 'Shared sending domain', type: 'text', placeholder: 'mail.campaign.example.org', span: 2 }
-                ]
-            }
-        ],
-        links: [
-            { href: 'admin#infrastructure', title: 'Check SPF, DKIM, DMARC', body: 'Verify a domain and review every institution domain.' }
-        ]
-    },
-    {
-        id: 'compliance',
-        label: 'Suppression & compliance',
-        title: 'Suppression and compliance',
-        lead: 'Global protection for unsubscribes, bounces, and complaints.',
-        groups: [
-            {
-                title: 'Suppression rules',
-                fields: [
-                    { name: 'hardBounceSuppress', label: 'Suppress hard bounces', type: 'toggle' },
-                    { name: 'spamComplaintSuppress', label: 'Suppress spam complaints', type: 'toggle' },
-                    { name: 'softBounceThreshold', label: 'Soft bounces before suppression', type: 'number', min: 1, max: 10 },
-                    { name: 'unsubPolicy', label: 'Unsubscribe policy', type: 'select', options: [['one-click', 'One-click (RFC 8058)'], ['link', 'Link in footer only']] }
-                ]
-            }
-        ],
-        links: [
-            { href: 'admin#infrastructure', title: 'Global suppression list', body: 'Blocked addresses and domains.' }
-        ]
-    },
-    {
-        id: 'notifications',
-        label: 'Notifications',
-        title: 'Platform notifications',
-        lead: 'What the platform itself sends to admins and institutions.',
-        groups: [
-            {
-                title: 'Channels',
+                title: 'Platform notifications',
                 fields: [
                     { name: 'notifyEmail', label: 'Email notifications', type: 'toggle' },
-                    { name: 'notifyInApp', label: 'In-app notifications', type: 'toggle' }
-                ]
-            },
-            {
-                title: 'Alerts',
-                fields: [
+                    { name: 'notifyInApp', label: 'In-app notifications', type: 'toggle' },
                     { name: 'notifySecurity', label: 'Security alerts', type: 'toggle' },
                     { name: 'notifySubscription', label: 'Subscription alerts', type: 'toggle' },
                     { name: 'notifyTrial', label: 'Trial expiration alerts', type: 'toggle' },
                     { name: 'notifyDelivery', label: 'Delivery alerts', type: 'toggle' },
                     { name: 'notifySupport', label: 'Support notifications', type: 'toggle' }
                 ]
-            }
-        ]
-    },
-    {
-        id: 'support',
-        label: 'Support',
-        title: 'Support desk',
-        lead: 'How institutions reach Campaign Studio, and how tickets are handled.',
-        groups: [
-            {
-                title: 'Availability',
-                fields: [
-                    { name: 'supportEmail', label: 'Support email', type: 'email' },
-                    { name: 'supportChat', label: 'Support chat available', type: 'toggle' },
-                    { name: 'supportHours', label: 'Support hours', type: 'text' },
-                    { name: 'supportAutoReply', label: 'Auto-reply', type: 'textarea', span: 2, hint: 'Sent when an institution opens a ticket. Leave empty for none.' }
-                ]
-            }
-        ],
-        links: [
-            { href: 'admin#support', title: 'Support inbox', body: 'Categories, priority, assignment, and replies.' }
-        ]
-    },
-    {
-        id: 'announcements',
-        label: 'Announcements',
-        title: 'Announcement defaults',
-        lead: 'Publish maintenance, feature, and security messages from the announcements board.',
-        links: [
-            { href: 'admin#announcements', title: 'Write an announcement', body: 'Global, scheduled, or targeted to a plan or one institution.' }
-        ]
-    },
-    {
-        id: 'analytics',
-        label: 'Analytics & tracking',
-        title: 'Analytics',
-        lead: 'What the platform records, and how long it is kept.',
-        groups: [
-            {
-                title: 'Collection',
-                fields: [
-                    { name: 'analyticsEnabled', label: 'Platform analytics', type: 'toggle' },
-                    { name: 'openTracking', label: 'Open tracking', type: 'toggle' },
-                    { name: 'clickTracking', label: 'Click tracking', type: 'toggle' },
-                    { name: 'conversionTracking', label: 'Conversion tracking', type: 'toggle' },
-                    { name: 'dataRetentionDays', label: 'Data retention (days)', type: 'number', min: 30, max: 2555 }
-                ]
-            }
-        ],
-        links: [
-            { href: 'admin#analytics', title: 'Analytics board', body: 'Growth, plan mix, delivery, and conversion.' }
-        ]
-    },
-    {
-        id: 'storage',
-        label: 'Storage & data',
-        title: 'Storage and retention',
-        lead: 'Attachment size, backups, and how long deleted data is kept.',
-        groups: [
-            {
-                title: 'Limits',
-                fields: [
-                    { name: 'maxAttachmentMb', label: 'Maximum attachment size (MB)', type: 'number', min: 1, max: 50 },
-                    { name: 'maxStorageGb', label: 'Maximum storage per organization (GB)', type: 'number', min: 1, max: 500 }
-                ]
             },
             {
-                title: 'Retention',
+                title: 'Storage & retention',
                 fields: [
+                    { name: 'maxAttachmentMb', label: 'Maximum attachment size (MB)', type: 'number', min: 1, max: 50 },
+                    { name: 'maxStorageGb', label: 'Maximum storage per organization (GB)', type: 'number', min: 1, max: 500 },
                     { name: 'backupFrequency', label: 'Database backup frequency', type: 'select', options: [['daily', 'Daily'], ['weekly', 'Weekly'], ['off', 'Off']] },
                     { name: 'deletedRetentionDays', label: 'Deleted-data retention (days)', type: 'number', min: 1, max: 365 },
                     { name: 'dataRetentionDays', label: 'Data retention (days)', type: 'number', min: 30, max: 2555 }
                 ]
-            }
-        ]
-    },
-    {
-        id: 'integrations',
-        label: 'Integrations',
-        title: 'Integrations',
-        lead: 'Connect Google sign-in, mail servers, and payment gateways.',
-        links: [
-            { href: 'admin#signin', title: 'Google authentication', body: 'OAuth web client ID for Google sign-in.' },
-            { href: 'admin#settings/email', title: 'Platform Email & SMTP', body: 'Configure platform sending email, SMTP, and public Contact Us inbox.' },
-            { href: 'admin#settings/payments', title: 'Payment methods', body: 'Configure Paystack, Stripe, Mobile Money, and Bank Transfer.' }
-        ]
-    },
-    {
-        id: 'api',
-        label: 'API & developer',
-        title: 'API access',
-        lead: 'Keys, rate limits, and allowed origins for the Campaign Studio API.',
-        groups: [
+            },
             {
-                title: 'Access',
+                title: 'API & runtime',
                 fields: [
                     { name: 'apiEnabled', label: 'Enable API access', type: 'toggle' },
                     { name: 'apiRateLimit', label: 'API rate limit (requests / minute)', type: 'number', min: 10, max: 10000 },
-                    { name: 'allowedOrigins', label: 'Allowed origins', type: 'textarea', span: 2, hint: 'One origin per line, for example https://app.example.org' }
-                ]
-            }
-        ]
-    },
-    {
-        id: 'audit',
-        label: 'Audit logs',
-        title: 'Audit and activity',
-        lead: 'Sign-ins, admin changes, and configuration history. Passwords are never written here.',
-        links: [
-            { href: 'admin#audit', title: 'Platform audit log', body: 'Filter and export configuration, user, and organization events.' },
-            { href: 'admin#signin', title: 'Login activity', body: 'Sign-ins and suspicious failures.' }
-        ]
-    },
-    {
-        id: 'advanced',
-        label: 'Advanced / System',
-        title: 'Advanced system',
-        lead: 'Restricted to the highest-level platform administrator.',
-        groups: [
-            {
-                title: 'Runtime',
-                fields: [
-                    { name: 'maintenanceMode', label: 'Maintenance mode', type: 'toggle' },
-                    { name: 'queueEnabled', label: 'Background send queue', type: 'toggle' },
+                    { name: 'allowedOrigins', label: 'Allowed origins', type: 'textarea', span: 2, hint: 'One origin per line, for example https://app.example.org' },
+                    { name: 'analyticsEnabled', label: 'Platform analytics', type: 'toggle' },
                     { name: 'errorMonitoring', label: 'Error monitoring', type: 'toggle' },
+                    { name: 'invitePlatformAdmins', label: 'Allow inviting more platform admins', type: 'toggle' },
                     { name: 'featureFlags', label: 'Feature flags', type: 'textarea', span: 2, hint: 'Comma-separated flags. Empty means defaults only.' }
                 ]
             }
         ],
         links: [
-            { href: 'admin#infrastructure', title: 'System diagnostics', body: 'Database, relay, tracking, and service health.' }
+            { href: 'admin#audit', title: 'Platform audit log', body: 'Review admin and organization audit history.' }
         ]
     }
 ];
@@ -509,8 +334,24 @@ function fillPlatSettings(settings) {
 function showPlatformSettingsPanel(id) {
     const host = document.getElementById('adminSettingsHost');
     if (!host) return;
-    const known = PLAT_SET_PANELS.some((panel) => panel.id === id);
-    const target = known ? id : 'general';
+    const alias = {
+        plans: 'organizations',
+        compliance: 'organizations',
+        domains: 'email',
+        integrations: 'payments',
+        notifications: 'system',
+        storage: 'system',
+        api: 'system',
+        analytics: 'system',
+        advanced: 'system',
+        support: 'general',
+        users: 'general',
+        announcements: 'general',
+        audit: 'system'
+    };
+    const resolved = alias[id] || id;
+    const known = PLAT_SET_PANELS.some((panel) => panel.id === resolved);
+    const target = known ? resolved : 'general';
     host.querySelectorAll('.set-panel').forEach((panel) => {
         panel.hidden = panel.id !== `plat-${target}`;
     });

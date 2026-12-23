@@ -94,12 +94,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const SIDEBAR_MOVED_TABS = new Set(['team', 'contacts', 'audiences', 'reports', 'billing', 'org-support', 'integrations', 'api']);
+
     const buildRail = () => {
         const rail = $('setRail');
         rail.innerHTML = '';
         const panels = Array.from(document.querySelectorAll('.set-panel')).sort((a, b) => Number(a.dataset.order || 99) - Number(b.dataset.order || 99));
         panels.forEach((panel) => {
-            const show = allowed(panel.dataset.scope);
+            const show = allowed(panel.dataset.scope) && !SIDEBAR_MOVED_TABS.has(panel.id);
             panel.dataset.allowed = show ? '1' : '0';
             panel.hidden = true;
             if (!show) return;

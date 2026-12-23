@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="land.css?v=20261124tha16">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223e">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223f">
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
 </head>
 <body class="public-page landing is-app-loading">
@@ -99,10 +99,10 @@
                     </a>
                 </div>
                 <div class="hx-nav-tools">
-                    <a class="hx-agent" id="hxHelp" href="#assist">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"></path><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"></path></svg>
+                    <button class="hx-agent" id="hxHelp" type="button" aria-haspopup="dialog" aria-controls="spAskModal">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"></path><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"></path></svg>
                         <span data-i18n="land.help">Help</span>
-                    </a>
+                    </button>
                     <div class="hx-drop hx-lang" data-i18n-skip>
                         <button type="button" id="hxLangBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
                             <span id="hxLangFlag" aria-hidden="true">🇬🇧</span>
@@ -698,8 +698,52 @@
         </div>
     </footer>
 
+    <!-- Succession-style Interactive Help / Ask Campaign Studio Modal -->
+    <div class="sp-ask-backdrop" id="spAskModal" role="dialog" aria-modal="true" aria-labelledby="spAskTitle" hidden>
+        <div class="sp-ask-dialog">
+            <header class="sp-ask-head">
+                <div class="sp-ask-head-l">
+                    <span class="sp-ask-badge" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.9L12 3z"/></svg>
+                    </span>
+                    <div>
+                        <small>Campaign Studio Guide</small>
+                        <h3 id="spAskTitle">Ask Campaign Studio</h3>
+                    </div>
+                </div>
+                <div class="sp-ask-head-r">
+                    <button type="button" class="sp-ask-handoff-btn" id="spAskToggleTeam">Talk to our team</button>
+                    <button type="button" class="sp-ask-close" id="spAskClose" aria-label="Close help">×</button>
+                </div>
+            </header>
+            <div class="sp-ask-thread" id="spAskThread" aria-live="polite"></div>
+            <form class="sp-ask-team-form" id="spAskTeamForm" hidden novalidate>
+                <div class="sp-ask-team-head">
+                    <strong>Send a direct message to our platform team</strong>
+                    <button type="button" class="sp-ask-back" id="spAskBackChat">← Back to Q&amp;A</button>
+                </div>
+                <div class="sp-form-grid">
+                    <label class="sp-field"><span>Your name *</span><input type="text" id="spAskName" required maxlength="120" placeholder="Ada Mensah"></label>
+                    <label class="sp-field"><span>Your email *</span><input type="email" id="spAskEmail" required maxlength="190" placeholder="ada@institution.org"></label>
+                    <label class="sp-field is-full"><span>Organization</span><input type="text" id="spAskOrg" maxlength="160" placeholder="Harbor College"></label>
+                    <label class="sp-field is-full"><span>Message *</span><textarea id="spAskNote" rows="3" required maxlength="3000" placeholder="How can our team help you?"></textarea></label>
+                </div>
+                <div class="sp-form-foot">
+                    <button type="submit" class="hx-btn" id="spAskTeamSend">Send to team</button>
+                    <p class="sp-contact-status" id="spAskTeamStatus"></p>
+                </div>
+            </form>
+            <form class="sp-ask-compose" id="spAskForm" autocomplete="off">
+                <input type="text" id="spAskInput" maxlength="260" placeholder="Ask about pricing, Gmail/SMTP, domains, trials, or unique links…">
+                <button type="submit" class="sp-ask-send" aria-label="Send question">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script src="config.js?v=20261223b"></script>
-    <script src="ui.js?v=20261223b"></script>
+    <script src="ui.js?v=20261223f"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
@@ -709,6 +753,175 @@
         if (typeof hydratePublicPlatformConfig === 'function') {
             hydratePublicPlatformConfig();
         }
+        /* Succession-style Ask Campaign Studio Help Modal */
+        (function initAskModal() {
+            const modal = document.getElementById('spAskModal');
+            const trigger = document.getElementById('hxHelp');
+            const closeBtn = document.getElementById('spAskClose');
+            const thread = document.getElementById('spAskThread');
+            const form = document.getElementById('spAskForm');
+            const input = document.getElementById('spAskInput');
+            const teamToggle = document.getElementById('spAskToggleTeam');
+            const teamForm = document.getElementById('spAskTeamForm');
+            const backChat = document.getElementById('spAskBackChat');
+            if (!modal || !trigger || !thread) return;
+
+            const CHIPS = [
+                'How does the 14-day free trial work?',
+                'How do I connect Gmail or my domain SMTP?',
+                'How do unique dashboard links work?',
+                'What plans & payment methods are supported?'
+            ];
+            const ANSWERS = [
+                {
+                    match: /trial|free|start|sign ?up|cost|price|pricing|plan|starter|growth|enterprise|government/i,
+                    text: 'Every institution starts with a 14-day free trial and 500 email sends — no credit card needed. Yearly plans start at $49/yr (Starter, 25 seats, 2,000 sends/mo), $120/yr (Growth — most popular, 100 seats, 8,000 sends/mo, journeys, events & payments), $240/yr (Enterprise), and $960/yr (Government).',
+                    links: [{ label: 'Compare plans', href: '#plans' }, { label: 'Start free trial', href: 'login#create' }]
+                },
+                {
+                    match: /smtp|gmail|email|domain|spf|dkim|dmarc|brevo|godaddy|namecheap|cpanel|hostinger/i,
+                    text: 'Inside Settings → Email & Sending, you can connect any personal Gmail or Google Workspace account in 60 seconds with a Google App Password (no cPanel needed), or choose Own Domain SMTP with built-in step-by-step setup guides for GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365, Brevo, and Zoho. SPF, DKIM, and DMARC checks are built right in.',
+                    links: [{ label: 'Sign in to Settings', href: 'login' }]
+                },
+                {
+                    match: /unique|link|portal|isolated|isolation|security|admin|tenant|privacy/i,
+                    text: 'Every institution stays 100% isolated. Each user and institution also receives a unique portal sign-in link (/portal/your-code) enforced on the server — nobody can log into their dashboard through someone else’s unique link, and platform admins sign in exclusively through the Platform Admin portal.',
+                    links: [{ label: 'Privacy & isolation', href: 'privacy' }, { label: 'Institution sign-in', href: 'login' }]
+                },
+                {
+                    match: /pay|payment|momo|mobile money|paystack|stripe|bank|invoice|billing/i,
+                    text: 'Campaign Studio supports Paystack (MTN MoMo, Telecel Cash, AirtelTigo Money, cards & bank), Stripe (Visa/Mastercard), direct Mobile Money, and Bank Transfer — all configurable by the platform admin and available on Checkout & Get Paid.',
+                    links: [{ label: 'View plans', href: '#plans' }]
+                }
+            ];
+
+            function addBubble(role, text, opts) {
+                const wrap = document.createElement('div');
+                wrap.className = 'sp-ask-msg ' + (role === 'you' ? 'is-you' : 'is-ai');
+                const body = document.createElement('p');
+                body.textContent = text;
+                wrap.appendChild(body);
+                if (opts && opts.links && opts.links.length) {
+                    const row = document.createElement('div');
+                    row.className = 'sp-ask-links';
+                    opts.links.forEach((l) => {
+                        const a = document.createElement('a');
+                        a.href = l.href;
+                        a.textContent = l.label + ' →';
+                        a.addEventListener('click', () => closeModal());
+                        row.appendChild(a);
+                    });
+                    wrap.appendChild(row);
+                }
+                if (opts && opts.chips && opts.chips.length) {
+                    const chips = document.createElement('div');
+                    chips.className = 'sp-ask-chips';
+                    opts.chips.forEach((c) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = c;
+                        b.addEventListener('click', () => handleQuestion(c));
+                        chips.appendChild(b);
+                    });
+                    wrap.appendChild(chips);
+                }
+                thread.appendChild(wrap);
+                thread.scrollTop = thread.scrollHeight;
+            }
+
+            function seedWelcome() {
+                if (thread.childElementCount > 0) return;
+                addBubble('ai', 'Hi! Ask me anything about Campaign Studio — trials, Gmail or custom domain SMTP, unique portal links, plans, or payment methods.', { chips: CHIPS });
+            }
+
+            function handleQuestion(raw) {
+                const q = String(raw || '').trim();
+                if (!q) return;
+                teamForm.hidden = true;
+                thread.hidden = false;
+                form.hidden = false;
+                addBubble('you', q);
+                input.value = '';
+                const hit = ANSWERS.find((a) => a.match.test(q));
+                window.setTimeout(() => {
+                    if (hit) {
+                        addBubble('ai', hit.text, { links: hit.links });
+                    } else {
+                        addBubble('ai', 'Great question! Our platform team can help you directly with this — click "Talk to our team" above or start your free trial workspace.', {
+                            links: [{ label: 'Contact form', href: '#contact' }, { label: 'Start free trial', href: 'login#create' }]
+                        });
+                    }
+                }, 220);
+            }
+
+            function openModal() {
+                seedWelcome();
+                modal.hidden = false;
+                document.body.style.overflow = 'hidden';
+                window.setTimeout(() => input && input.focus(), 80);
+            }
+            function closeModal() {
+                modal.hidden = true;
+                document.body.style.overflow = '';
+            }
+
+            trigger.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+            closeBtn && closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+            form && form.addEventListener('submit', (e) => { e.preventDefault(); handleQuestion(input.value); });
+            teamToggle && teamToggle.addEventListener('click', () => {
+                const show = teamForm.hidden;
+                teamForm.hidden = !show;
+                thread.hidden = show;
+                form.hidden = show;
+                if (show) document.getElementById('spAskName')?.focus();
+            });
+            backChat && backChat.addEventListener('click', () => {
+                teamForm.hidden = true;
+                thread.hidden = false;
+                form.hidden = false;
+            });
+            teamForm && teamForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const status = document.getElementById('spAskTeamStatus');
+                const btn = document.getElementById('spAskTeamSend');
+                const item = {
+                    name: (document.getElementById('spAskName').value || '').trim(),
+                    email: (document.getElementById('spAskEmail').value || '').trim(),
+                    organization: (document.getElementById('spAskOrg').value || '').trim(),
+                    subject: 'Help Modal Inquiry',
+                    message: (document.getElementById('spAskNote').value || '').trim(),
+                    source: 'help_modal'
+                };
+                if (!item.name || !item.email || !item.message) {
+                    status.textContent = 'Please enter your name, email, and message.';
+                    status.className = 'sp-contact-status is-err';
+                    return;
+                }
+                btn.disabled = true;
+                status.textContent = 'Sending to our team…';
+                status.className = 'sp-contact-status';
+                try {
+                    const url = typeof studioScriptUrl === 'function' ? studioScriptUrl('library.php') : 'library.php';
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Studio-Key': typeof LIBRARY_WRITE_KEY === 'string' ? LIBRARY_WRITE_KEY : 'tha-campaign-library' },
+                        body: JSON.stringify({ kind: 'public_contact', action: 'submit', item })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || 'Could not send message.');
+                    teamForm.reset();
+                    status.textContent = data.message || 'Sent! Our team will get back to you shortly.';
+                    status.className = 'sp-contact-status is-ok';
+                } catch (err) {
+                    status.textContent = (err && err.message) || 'Could not send message.';
+                    status.className = 'sp-contact-status is-err';
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        })();
         const publicContactForm = document.getElementById('publicContactForm');
         if (publicContactForm) {
             publicContactForm.addEventListener('submit', async (event) => {
