@@ -1357,7 +1357,10 @@ function studio_workspace_public() {
         'user' => $me ? array(
             'name' => (string) $me['display_name'],
             'email' => (string) $me['email'],
-            'avatarUrl' => isset($me['avatar_url']) ? (string) $me['avatar_url'] : '',
+            'avatarUrl' => (isset($me['avatar_url']) && trim((string) $me['avatar_url']) !== '')
+                ? (string) $me['avatar_url']
+                : studio_default_avatar_for((string) $me['email'], (string) $me['display_name']),
+            'hasCustomAvatar' => isset($me['avatar_url']) && trim((string) $me['avatar_url']) !== '',
             'portalCode' => studio_ensure_user_portal_code($me),
             'portalUrl' => '/portal/' . studio_ensure_user_portal_code($me),
             'isTestAccount' => !empty($me['is_test_account']),
@@ -3941,6 +3944,9 @@ function studio_user_public($row) {
         'testNotes' => isset($row['test_notes']) ? (string) $row['test_notes'] : '',
         'portalCode' => $portalCode,
         'portalUrl' => $portalCode !== '' ? ('/portal/' . $portalCode) : '',
+        'avatarUrl' => (isset($row['avatar_url']) && trim((string) $row['avatar_url']) !== '')
+            ? (string) $row['avatar_url']
+            : studio_default_avatar_for((string) $row['email'], (string) $row['display_name']),
         'self' => (int) $row['id'] === studio_actor_id()
     );
 }
@@ -5792,6 +5798,47 @@ function studio_save_relay_sender($item) {
     return array('ok' => true, 'relay' => studio_relay_sender());
 }
 
+function studio_builtin_portraits() {
+    return array(
+        'assets/portraits/selorm.jpg',
+        'assets/portraits/ama.jpg',
+        'assets/portraits/kwame.jpg',
+        'assets/portraits/akosua.jpg',
+        'assets/portraits/kofi.jpg',
+        'assets/portraits/abena.jpg',
+        'assets/portraits/yaw.jpg',
+        'assets/portraits/efua.jpg',
+        'assets/portraits/nana.jpg',
+        'assets/portraits/adwoa.jpg',
+        'assets/portraits/kojo.jpg',
+        'assets/portraits/esi.jpg',
+        'assets/portraits/yaa.jpg',
+        'assets/portraits/james.jpg',
+        'assets/portraits/amina.jpg',
+        'assets/portraits/peter.jpg',
+        'assets/portraits/fatuma.jpg'
+    );
+}
+
+function studio_default_avatar_for($seed, $name = '') {
+    $list = studio_builtin_portraits();
+    $lowerName = strtolower(trim((string) $name));
+    if ($lowerName !== '') {
+        foreach ($list as $path) {
+            $slug = basename($path, '.jpg');
+            if (strpos($lowerName, $slug) !== false) {
+                return $path;
+            }
+        }
+    }
+    $key = strtolower(trim((string) ($seed !== '' ? $seed : $name)));
+    if ($key === '') {
+        return $list[0];
+    }
+    $hash = sprintf('%u', crc32($key));
+    return $list[((int) $hash) % count($list)];
+}
+
 function studio_update_account($item) {
     $uid = studio_actor_id();
     $me = $uid > 0 ? studio_find_user_by_email_id($uid) : null;
@@ -5806,6 +5853,15 @@ function studio_update_account($item) {
             @unlink(__DIR__ . '/' . preg_replace('/\?.*$/', '', $avatar));
         }
         $avatar = '';
+    } elseif (!empty($item['avatarPreset'])) {
+        $preset = trim((string) $item['avatarPreset']);
+        if (!in_array($preset, studio_builtin_portraits(), true)) {
+            return array('ok' => false, 'error' => 'Choose one of the built-in AI portraits.');
+        }
+        if ($avatar !== '' && strpos($avatar, 'assets/avatars/') === 0) {
+            @unlink(__DIR__ . '/' . preg_replace('/\?.*$/', '', $avatar));
+        }
+        $avatar = $preset;
     } elseif (!empty($item['avatarDataUrl'])) {
         $image = studio_decode_image_data_url($item['avatarDataUrl'], 2 * 1048576);
         if (!empty($image['error'])) {
@@ -5826,7 +5882,8 @@ function studio_update_account($item) {
     $stmt->bind_param('sssii', $name, $locale, $avatar, $now, $uid);
     $stmt->execute();
     studio_audit('account.update', 'Updated own profile');
-    return array('ok' => true, 'user' => array('name' => $name, 'email' => (string) $me['email'], 'avatarUrl' => $avatar, 'locale' => $locale));
+    $resolvedAvatar = $avatar !== '' ? $avatar : studio_default_avatar_for((string) $me['email'], $name);
+    return array('ok' => true, 'user' => array('name' => $name, 'email' => (string) $me['email'], 'avatarUrl' => $resolvedAvatar, 'hasCustomAvatar' => $avatar !== '', 'locale' => $locale));
 }
 
 /**

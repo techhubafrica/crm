@@ -879,6 +879,42 @@ function studioCurrencySymbol(code) {
     return map[key] || `${key} `;
 }
 
+const STUDIO_BUILTIN_PORTRAITS = [
+    { path: 'assets/portraits/selorm.jpg', label: 'Selorm' },
+    { path: 'assets/portraits/ama.jpg', label: 'Ama' },
+    { path: 'assets/portraits/kwame.jpg', label: 'Kwame' },
+    { path: 'assets/portraits/akosua.jpg', label: 'Akosua' },
+    { path: 'assets/portraits/kofi.jpg', label: 'Kofi' },
+    { path: 'assets/portraits/abena.jpg', label: 'Abena' },
+    { path: 'assets/portraits/yaw.jpg', label: 'Yaw' },
+    { path: 'assets/portraits/efua.jpg', label: 'Efua' },
+    { path: 'assets/portraits/nana.jpg', label: 'Nana' },
+    { path: 'assets/portraits/adwoa.jpg', label: 'Adwoa' },
+    { path: 'assets/portraits/kojo.jpg', label: 'Kojo' },
+    { path: 'assets/portraits/esi.jpg', label: 'Esi' },
+    { path: 'assets/portraits/yaa.jpg', label: 'Yaa' },
+    { path: 'assets/portraits/james.jpg', label: 'James' },
+    { path: 'assets/portraits/amina.jpg', label: 'Amina' },
+    { path: 'assets/portraits/peter.jpg', label: 'Peter' },
+    { path: 'assets/portraits/fatuma.jpg', label: 'Fatuma' }
+];
+
+function studioAvatarFor(seed, explicitUrl, name) {
+    const direct = String(explicitUrl || '').trim();
+    if (direct) return direct;
+    const lowerName = String(name || '').trim().toLowerCase();
+    if (lowerName) {
+        const hit = STUDIO_BUILTIN_PORTRAITS.find((p) => lowerName.includes(p.label.toLowerCase()));
+        if (hit) return hit.path;
+    }
+    const key = String(seed || name || 'user').trim().toLowerCase();
+    let hash = 0;
+    for (let i = 0; i < key.length; i += 1) {
+        hash = ((hash * 31) + key.charCodeAt(i)) >>> 0;
+    }
+    return STUDIO_BUILTIN_PORTRAITS[hash % STUDIO_BUILTIN_PORTRAITS.length].path;
+}
+
 function formatStudioMoney(cents, currencyOverride) {
     const sym = studioCurrencySymbol(currencyOverride);
     return `${sym}${Math.round(Number(cents || 0) / 100).toLocaleString()}`;

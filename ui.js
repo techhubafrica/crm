@@ -1254,11 +1254,15 @@ function paintWorkspaceChip() {
         const displayName = user.name || email || name || 'U';
         const parts = String(displayName).trim().split(/\s+/).filter(Boolean);
         const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : String(displayName).slice(0, 2).toUpperCase();
-        if (user.avatarUrl) {
+        const src = typeof studioAvatarFor === 'function'
+            ? studioAvatarFor(email || displayName, user.avatarUrl, user.name || displayName)
+            : (user.avatarUrl || '');
+        if (src) {
             avatarEl.innerHTML = '';
             const img = document.createElement('img');
-            img.src = user.avatarUrl;
-            img.alt = '';
+            img.src = src;
+            img.alt = displayName;
+            img.onerror = () => { avatarEl.textContent = initials; };
             avatarEl.appendChild(img);
         } else {
             avatarEl.textContent = initials;

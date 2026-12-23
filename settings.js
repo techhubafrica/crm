@@ -1238,11 +1238,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ---------- Personal profile ---------- */
-    const paintAvatar = (src, name) => {
+    const paintAvatar = (src, name, email) => {
         const img = $('avatarImg');
         $('avatarInitials').textContent = settingsInitials(name);
-        if (src) {
-            img.src = src;
+        const resolved = src || (typeof studioAvatarFor === 'function' ? studioAvatarFor(email || name, '', name) : '');
+        if (resolved) {
+            img.src = resolved;
             img.hidden = false;
             $('avatarInitials').hidden = true;
         } else {
@@ -1250,15 +1251,48 @@ document.addEventListener('DOMContentLoaded', () => {
             img.hidden = true;
             $('avatarInitials').hidden = false;
         }
+        const gallery = $('avatarGallery');
+        if (gallery) {
+            const clean = String(resolved || '').split('?')[0];
+            gallery.querySelectorAll('.sp-avatar-choice').forEach((btn) => {
+                const on = btn.dataset.preset === clean;
+                btn.classList.toggle('is-active', on);
+                btn.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+        }
+    };
+
+    const mountAvatarGallery = () => {
+        const gallery = $('avatarGallery');
+        if (!gallery || gallery.dataset.ready === '1' || typeof STUDIO_BUILTIN_PORTRAITS === 'undefined') return;
+        gallery.dataset.ready = '1';
+        gallery.innerHTML = '';
+        STUDIO_BUILTIN_PORTRAITS.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sp-avatar-choice';
+            btn.dataset.preset = p.path;
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('aria-checked', 'false');
+            btn.title = p.label;
+            btn.innerHTML = `<img src="${p.path}" alt="${p.label}" loading="lazy"><span>${p.label}</span>`;
+            btn.addEventListener('click', () => {
+                pendingAvatar = { avatarPreset: p.path };
+                const ws = workspace();
+                paintAvatar(p.path, $('meName').value || (ws.user && ws.user.name) || '', ws.email);
+            });
+            gallery.appendChild(btn);
+        });
     };
 
     const fillProfile = () => {
+        mountAvatarGallery();
         const ws = workspace();
         const user = ws.user || {};
         $('meName').value = user.name || '';
         $('meLocale').value = (typeof currentStudioLocale === 'function' && currentStudioLocale()) || ws.locale || 'en';
         pendingAvatar = null;
-        paintAvatar(user.avatarUrl || '', user.name || ws.email);
+        paintAvatar(user.avatarUrl || '', user.name || ws.email, ws.email || user.email);
         $('workspaceEmail').value = ws.email || user.email || (typeof loadStudioAuth === 'function' ? loadStudioAuth().email : '');
         if (!$('testTo').value) $('testTo').value = ws.email || user.email || '';
     };
@@ -1267,7 +1301,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const data = await readImageFile(file, 2 * 1048576);
             pendingAvatar = { avatarDataUrl: data };
-            paintAvatar(data, $('meName').value);
+            paintAvatar(data, $('meName').value, workspace().email);
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -1280,7 +1314,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('avatarRemove').addEventListener('click', () => {
         pendingAvatar = { removeAvatar: true };
-        paintAvatar('', $('meName').value);
+        const ws = workspace();
+        paintAvatar('', $('meName').value || (ws.user && ws.user.name) || '', ws.email);
     });
 
     $('profileForm').addEventListener('submit', (event) => {

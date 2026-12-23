@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223j">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223k">
 </head>
 <body class="is-app-loading">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -769,13 +769,17 @@
                             </button>
                             <div class="set-logo-copy">
                                 <strong>Profile picture</strong>
-                                <p>Shown next to your name in the sidebar and team list.</p>
+                                <p>Every account starts with a built-in AI portrait. Pick a different built-in portrait below or upload your own photo.</p>
                                 <div class="set-inline-actions">
-                                    <button type="button" class="btn-secondary btn-small" id="avatarPick">Upload picture</button>
-                                    <button type="button" class="btn-ghost btn-small" id="avatarRemove">Remove</button>
+                                    <button type="button" class="btn-secondary btn-small" id="avatarPick">Upload your own photo</button>
+                                    <button type="button" class="btn-ghost btn-small" id="avatarRemove">Reset to default AI portrait</button>
                                 </div>
                                 <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
                             </div>
+                        </div>
+                        <div class="sp-avatar-picker-wrap">
+                            <span class="sp-avatar-picker-label">Built-in AI portraits</span>
+                            <div class="sp-avatar-gallery" id="avatarGallery" role="radiogroup" aria-label="Choose a built-in AI profile portrait"></div>
                         </div>
                         <div class="set-grid">
                             <label class="set-field">
@@ -942,16 +946,16 @@
         </footer>
     </main>
 
-    <script src="config.js?v=20261223g"></script>
+    <script src="config.js?v=20261223k"></script>
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223h"></script>
+    <script src="ui.js?v=20261223k"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
     <script src="mail-guides.js?v=20261223g"></script>
-    <script src="settings.js?v=20261223f"></script>
+    <script src="settings.js?v=20261223k"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const host = document.getElementById('orgMailAssistant');

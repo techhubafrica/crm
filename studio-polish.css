@@ -2398,6 +2398,95 @@ body.has-studio-sidebar #nkabomHome .nk-pillar strong {
     word-break: break-all;
 }
 
+/* ==========================================================================
+   12. BUILT-IN AI PROFILE PORTRAITS GALLERY & CONTACT AVATARS
+   ========================================================================== */
+
+.sp-avatar-picker-wrap {
+    margin: 0.25rem 0 1.15rem;
+    padding: 0.95rem 1rem;
+    border-radius: 16px;
+    background: #f8f9fd;
+    border: 1px solid #eceef6;
+}
+.sp-avatar-picker-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 0.65rem;
+    letter-spacing: 0.02em;
+}
+.sp-avatar-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.55rem;
+}
+.sp-avatar-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: #ffffff;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.sp-avatar-choice:hover {
+    transform: translateY(-2px);
+    border-color: rgba(109, 40, 217, 0.35);
+    box-shadow: 0 6px 14px rgba(109, 40, 217, 0.1);
+}
+.sp-avatar-choice.is-active {
+    border-color: #6d28d9;
+    background: #f5f3ff;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+}
+.sp-avatar-choice img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.sp-avatar-choice span {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.1;
+}
+.sp-avatar-choice.is-active span {
+    color: #5b21b6;
+    font-weight: 700;
+}
+.nk-avatar-ring {
+    overflow: visible !important;
+}
+.nk-avatar-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.nk-person-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+.nk-recent-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
 /* Ensure mobile toggle menu still stacks nicely below 1024px */
 @media (max-width: 1024px) {
     body.landing .land-nav .public-links {

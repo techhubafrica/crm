@@ -301,9 +301,12 @@ async function nkRenderKnow() {
         const r = 24;
         const circ = 2 * Math.PI * r;
         const dash = circ * (1 - score / 100);
+        const avatarSrc = typeof studioAvatarFor === 'function'
+            ? studioAvatarFor(person.email, person.avatarUrl, person.name)
+            : '';
         profileHost.innerHTML = `
             <div class="nk-profile-top">
-                <div class="nk-avatar-ring">${nkInitials(person.name || person.email)}<span class="nk-avatar-status">Active</span></div>
+                <div class="nk-avatar-ring">${avatarSrc ? `<img src="${avatarSrc}" alt="${person.name || ''}" class="nk-avatar-photo">` : nkInitials(person.name || person.email)}<span class="nk-avatar-status">Active</span></div>
                 <div class="nk-profile-meta">
                     <h4>${person.name || person.email} <span class="nk-pill-vip">${person.band || 'Active'}</span></h4>
                     <p>${person.email}</p>
@@ -355,7 +358,8 @@ async function nkRenderKnow() {
         featuredList.forEach((p) => {
             const row = nkEl('button', 'nk-person');
             row.type = 'button';
-            row.innerHTML = `<span><strong>${p.name || p.email}</strong><span>${p.action || p.email}</span></span><span class="nk-pill-ok">Active</span>`;
+            const pic = typeof studioAvatarFor === 'function' ? studioAvatarFor(p.email, p.avatarUrl, p.name) : '';
+            row.innerHTML = `<span class="nk-person-who">${pic ? `<img src="${pic}" alt="" class="nk-recent-avatar">` : ''}<span><strong>${p.name || p.email}</strong><span>${p.action || p.email}</span></span></span><span class="nk-pill-ok">Active</span>`;
             row.addEventListener('click', () => paintSelectedContact(p.email));
             recentList.appendChild(row);
         });
