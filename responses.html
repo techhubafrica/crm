@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Responses | Campaign Studio</title>
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261201inbox">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+<script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261201inbox4">
+</head>
+<body class="is-app-loading">
+    <div id="toast-container"></div>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand"><div class="logo brand-mark"></div><h1>Responses</h1></div>
+            <nav class="app-nav" data-app-nav="responses"></nav>
+        </header>
+        <div class="page-hero">
+            <p class="page-kicker" data-i18n="inbox.kicker">Shared inbox</p>
+            <p class="page-lead" data-i18n="inbox.lead">Replies that return through the message link land in this thread list.</p>
+        </div>
+        <div class="inbox-desk" id="inboxDesk" data-view="all">
+        <div class="inbox-tabs" id="inboxTabs" role="tablist" aria-label="Inbox views">
+            <button type="button" class="inbox-tab is-active" data-view="all" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 8l8 6 8-6"/></svg><span>All</span><em data-inbox-count="all">0</em></button>
+            <button type="button" class="inbox-tab" data-view="action" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16"/><path d="M6 5h10l-2 3.5L16 12H6"/></svg><span>Needs action</span><em data-inbox-count="action">0</em></button>
+            <button type="button" class="inbox-tab" data-view="mentions" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M15.2 12v2.2a2 2 0 0 0 4 0V12a7.2 7.2 0 1 0-2.8 5.7"/></svg><span>Mentions</span><em data-inbox-count="mentions">0</em></button>
+            <button type="button" class="inbox-tab" data-view="replied" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8L4 12l5 4"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Replied</span><em data-inbox-count="replied">0</em></button>
+            <button type="button" class="inbox-tab" data-view="resolved" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg><span>Resolved</span><em data-inbox-count="resolved">0</em></button>
+            <button type="button" class="inbox-tab" data-view="starred" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.2 4.6 5 .7-3.6 3.5.9 5.1L12 15.2 7.5 17.5l.9-5.1L4.8 8.9l5-.7z"/></svg><span>Starred</span><em data-inbox-count="starred">0</em></button>
+            <button type="button" class="inbox-tab" data-view="archived" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M3 4h18v3H3z"/><path d="M10 11h4"/></svg><span>Archived</span><em data-inbox-count="archived">0</em></button>
+            <button type="button" class="inbox-tab" data-view="spam" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M7.5 7.5l9 9"/></svg><span>Spam</span><em data-inbox-count="spam">0</em></button>
+        </div>
+        <p id="inboxSummary" class="inbox-summary" aria-live="polite"></p>
+        <section id="replyList"></section>
+        </div>
+        <section class="glass-card manager-only">
+            <form id="manualReply">
+                <div class="field-pair">
+                    <div class="form-section"><label class="form-label">From email</label><input class="modern-input" id="manualEmail" type="email" required></div>
+                    <div class="form-section"><label class="form-label">Subject</label><input class="modern-input" id="manualSubject"></div>
+                </div>
+                <div class="form-section"><label class="form-label">Message</label><textarea class="modern-input" id="manualBody" rows="4" required></textarea></div>
+                <button class="btn-primary" type="submit">Log response</button>
+            </form>
+        </section>
+    </main>
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="responses.js?v=20261201inbox2"></script>
+</body>
+</html>

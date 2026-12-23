@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Team | Campaign Studio</title>
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="directory.css?v=20261124tha6">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+<script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+    <div id="toast-container"></div>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand"><div class="logo brand-mark"></div><h1>Team</h1></div>
+            <nav class="app-nav" data-app-nav="team"></nav>
+        </header>
+        <div class="studio-main">
+            <section class="dash-hero">
+                <div>
+                    <p class="page-kicker" data-i18n="team.kicker">Administration</p>
+                    <h2 class="dash-title" id="teamTitle" data-i18n="team.title">Team &amp; administration</h2>
+                    <p class="page-lead" data-i18n="team.lead">The people who can sign in to this institution, what each one may do, and a record of what changed.</p>
+                    <div class="dash-meta" id="teamMeta"></div>
+                </div>
+                <div class="dash-hero-actions">
+                    <a class="btn-primary" href="#teamInvite">Add a person</a>
+                    <button class="btn-secondary" type="button" id="teamRefresh">Refresh</button>
+                </div>
+            </section>
+
+            <div class="dash-banner hidden" id="teamPassword" role="status"></div>
+
+            <section class="glass-card dash-panel">
+                <div class="dash-panel-head">
+                    <h2>People</h2>
+                    <span class="dash-panel-link" id="teamCount"></span>
+                </div>
+                <div class="admin-tools">
+                    <input class="modern-input" id="teamSearch" type="search" placeholder="Search by name, email, department, or title" aria-label="Search team">
+                </div>
+                <div class="people-table-wrap">
+                    <table class="people-table admin-table team-table">
+                        <thead>
+                            <tr><th>Person</th><th>Role</th><th>Department</th><th>Status</th><th>Last sign-in</th><th></th></tr>
+                        </thead>
+                        <tbody id="teamRows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dash-split">
+                <article class="glass-card dash-panel" id="teamInvite">
+                    <h2>Add a person</h2>
+                    <p class="field-hint">They get a temporary password to share with them privately. They can change it in Settings after signing in.</p>
+                    <form id="teamInviteForm">
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="inviteName">Name</label><input class="modern-input" id="inviteName" autocomplete="off"></div>
+                            <div class="form-section"><label class="form-label" for="inviteEmail">Work email</label><input class="modern-input" id="inviteEmail" type="email" required autocomplete="off"></div>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="inviteDepartment">Department, branch, or team</label>
+                                <select class="modern-input" id="inviteDepartment">
+                                    <option value="">Choose a unit</option>
+                                </select>
+                            </div>
+                            <div class="form-section"><label class="form-label" for="inviteTitle">Job title</label><input class="modern-input" id="inviteTitle" maxlength="120" placeholder="Accountant"></div>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="inviteRole">Role</label>
+                            <select class="modern-input" id="inviteRole">
+                                <option value="member" selected>Member: Inbox, Compose, and the directory</option>
+                                <option value="admin">Admin: runs the workspace and manages members</option>
+                            </select>
+                        </div>
+                        <div class="form-actions"><button class="btn-primary" type="submit">Add person</button></div>
+                    </form>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Import team from a file</h2>
+                    <p class="field-hint">Upload Name and Email columns. Department or branch in the file is used when present, or assign everyone to one unit below.</p>
+                    <div class="dropzone dir-drop" id="teamDrop">
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/></svg>
+                        <p><strong>Drop a CSV or Excel file</strong><br><span>Name, Email, Department, and Job title columns are recognized.</span></p>
+                        <button type="button" class="btn-browse" id="teamBrowse">Choose file</button>
+                        <input id="teamFile" type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xls,.ods">
+                    </div>
+                    <div class="dir-import-result hidden" id="teamImportResult">
+                        <p class="dir-import-summary" id="teamImportSummary"></p>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="teamImportUnit">If the file has no unit, assign everyone to</label>
+                                <select class="modern-input" id="teamImportUnit">
+                                    <option value="">Leave blank / use each row</option>
+                                </select>
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label" for="teamImportRole">Role for everyone</label>
+                                <select class="modern-input" id="teamImportRole">
+                                    <option value="member" selected>Member</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <ul class="grp-sample" id="teamImportSample"></ul>
+                        <div class="form-actions">
+                            <button type="button" class="btn-ghost" id="teamImportReset">Choose another file</button>
+                            <button type="button" class="btn-primary" id="teamImportConfirm">Add people</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="dash-split">
+                <article class="glass-card dash-panel">
+                    <h2>Institution profile</h2>
+                    <p class="field-hint">Shown on invoices and in the footer of every campaign.</p>
+                    <form id="teamOrgForm">
+                        <div class="form-section"><label class="form-label" for="orgProfileName">Institution name</label><input class="modern-input" id="orgProfileName" required maxlength="200"></div>
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="orgProfileCountry">Country</label><input class="modern-input" id="orgProfileCountry" maxlength="80"></div>
+                            <div class="form-section"><label class="form-label" for="orgProfileTimezone">Time zone</label><input class="modern-input" id="orgProfileTimezone" placeholder="Africa/Accra" maxlength="64"></div>
+                        </div>
+                        <div class="form-section"><label class="form-label" for="orgProfileAddress">Postal address</label><textarea class="modern-input" id="orgProfileAddress" rows="2" maxlength="400"></textarea></div>
+                        <div class="form-actions"><button class="btn-primary" type="submit">Save profile</button></div>
+                    </form>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Who can do what</h2>
+                    <ul class="role-matrix">
+                        <li><strong>Owner</strong><span>Everything in this institution: billing, the mailbox, admins, and members.</span></li>
+                        <li><strong>Admin</strong><span>Contacts, audiences, campaigns, reports, the mailbox, and members. Cannot change other admins or the owner.</span></li>
+                        <li><strong>Member</strong><span>Inbox, Compose, and the directory. Cannot delete contacts, change mail settings, see billing, or manage people.</span></li>
+                        <li><strong>Platform admin</strong><span>Tech Hub Africa staff. Can open any institution for support; every visit is logged below.</span></li>
+                    </ul>
+                </article>
+            </section>
+
+            <section class="glass-card dash-panel">
+                <h2>Activity in this institution</h2>
+                <p class="field-hint">Sign-ins, team changes, and settings changes. Passwords are never written here.</p>
+                <div class="access-log" id="teamAudit"></div>
+            </section>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="team.js?v=20261104units2"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+/* Platform admin console: tighter arrangement, motion, and the activity view. */
+
+body.is-admin-console .studio-main > .dash-hero.admin-hero {
+    min-height: 0;
+    align-items: center;
+}
+
+body.is-admin-console #adminMetrics .dash-stat:first-child {
+    min-height: 11.5rem;
+}
+
+body.is-admin-console .admin-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.is-admin-console .dash-split {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.is-admin-console .dash-split > .dash-panel {
+    min-width: 0;
+}
+
+body.is-admin-console .admin-view[hidden] {
+    display: none;
+}
+
+body.is-admin-console .admin-view:not([hidden]) > section,
+body.is-admin-console .admin-view:not([hidden]) > article,
+body.is-admin-console #adminPulseGroups > section {
+    animation: adminRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.is-admin-console .admin-view:not([hidden]) > :nth-child(2) { animation-delay: 0.05s; }
+body.is-admin-console .admin-view:not([hidden]) > :nth-child(3) { animation-delay: 0.1s; }
+body.is-admin-console .admin-view:not([hidden]) > :nth-child(4) { animation-delay: 0.15s; }
+body.is-admin-console .admin-view:not([hidden]) > :nth-child(5) { animation-delay: 0.2s; }
+
+@keyframes adminRise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+body.is-admin-console .admin-view[data-admin-view="announcements"],
+body.is-admin-console .admin-view[data-admin-view="billing"],
+body.is-admin-console .admin-view[data-admin-view="signin"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+body.is-admin-console .admin-view[data-admin-view="signin"] > :last-child,
+body.is-admin-console .admin-view[data-admin-view="infrastructure"] > :first-child {
+    grid-column: 1 / -1;
+}
+
+body.is-admin-console .admin-view[data-admin-view="infrastructure"] {
+    grid-template-columns: 1fr;
+}
+
+body.is-admin-console .dash-panel-head {
+    align-items: center;
+    gap: 0.75rem;
+}
+
+body.is-admin-console .admin-filters {
+    width: 100%;
+    margin: 0.15rem 0 0.85rem;
+    padding: 0.3rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+body.is-admin-console .admin-filters button {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #3d4f47;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+body.is-admin-console .admin-filters button.is-on {
+    background: #172620;
+    color: #fffaf3;
+    box-shadow: 0 10px 18px -14px rgba(23, 38, 32, 0.8);
+}
+
+body.is-admin-console .notice-list {
+    min-width: 0;
+}
+
+body.is-admin-console [data-notice-board="preview"] .notice-list {
+    max-height: 22rem;
+    overflow: auto;
+}
+
+body.is-admin-console .notice-row,
+body.is-admin-console .notice-copy {
+    min-width: 0;
+}
+
+body.is-admin-console .notice-copy span,
+body.is-admin-console .notice-copy strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#adminPulseGroups {
+    display: grid;
+    gap: 1rem;
+}
+
+.pulse-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.pulse-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 7.1rem;
+    padding: 0.95rem 1rem 0.85rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.46));
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 16px 34px -26px rgba(23, 38, 32, 0.55);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.pulse-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 36px -24px rgba(23, 38, 32, 0.48);
+}
+
+.pulse-card::after {
+    content: "";
+    position: absolute;
+    right: -18px;
+    top: -28px;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(215, 105, 9, 0.2), transparent 68%);
+    pointer-events: none;
+}
+
+.pulse-card b {
+    display: block;
+    color: #172620;
+    font-family: Fraunces, Georgia, serif;
+    font-size: 1.75rem;
+    font-weight: 560;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.pulse-card b.is-counted {
+    animation: adminPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes adminPop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.pulse-card span {
+    display: block;
+    margin-top: 0.4rem;
+    color: #5c6b64;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pulse-card small {
+    display: block;
+    margin-top: 0.22rem;
+    color: #3d4f47;
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+
+.pulse-card--operate b,
+.pulse-card--know b { color: #026535; }
+.pulse-card--reach b,
+.pulse-card--get-paid b { color: #d76909; }
+.pulse-card--listen b,
+.pulse-card--connect b { color: #7c3aed; }
+.pulse-card--grow b { color: #172620; }
+
+.activity-feed {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+
+.log-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0.35rem 0 0.7rem;
+}
+
+.access-row > div:not(.pulse-actions) { flex: 1; min-width: 0; }
+.sub-record-head { display: flex; align-items: center; gap: 0.6rem; }
+.sub-record-head span { margin-left: auto; }
+
+.activity-copy .activity-pill { margin-bottom: 0.28rem; }
+
+.activity-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.72rem 0.8rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.74);
+    animation: adminRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.activity-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.7rem;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    background: rgba(2, 128, 67, 0.12);
+    color: #026535;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.activity-copy {
+    min-width: 0;
+}
+
+.activity-copy strong,
+.activity-copy p {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activity-copy strong {
+    color: #172620;
+    font-size: 0.95rem;
+}
+
+.activity-copy p,
+.activity-when {
+    margin: 0.12rem 0 0;
+    color: #5c6b64;
+    font-size: 0.82rem;
+}
+
+.pulse-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+body.is-admin-console .row-check {
+    width: 2.4rem;
+    text-align: center;
+}
+
+body.is-admin-console .plan-delete-tools {
+    margin-bottom: 0.75rem;
+}
+
+body.is-admin-console .sub-record-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+body.is-admin-console .people-table-wrap {
+    border-radius: 18px;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+body.is-admin-console .admin-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+body.is-admin-console .admin-table tbody tr:hover {
+    background: rgba(255, 248, 240, 0.72);
+}
+
+body.is-admin-console .support-admin-list,
+body.is-admin-console .support-admin-thread {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+body.is-admin-console .support-thread-btn {
+    border-radius: 14px;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+body.is-admin-console .support-thread-btn:hover,
+body.is-admin-console .support-thread-btn.is-on {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 1100px) {
+    .pulse-grid,
+    body.is-admin-console .admin-view[data-admin-view="announcements"],
+    body.is-admin-console .admin-view[data-admin-view="billing"],
+    body.is-admin-console .admin-view[data-admin-view="signin"] {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .pulse-grid,
+    body.is-admin-console .admin-view[data-admin-view="announcements"],
+    body.is-admin-console .admin-view[data-admin-view="billing"],
+    body.is-admin-console .admin-view[data-admin-view="signin"] {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pulse-actions {
+        justify-content: flex-start;
+    }
+}
+
+.admin-pay-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.2rem 0 0.9rem;
+}
+.admin-pay-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.admin-pay-status span {
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(23, 38, 32, 0.06);
+    color: #5c6b64;
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+.admin-pay-status span.is-on {
+    background: rgba(2, 128, 67, 0.12);
+    color: #026535;
+}
+.google-fixes {
+    margin: 0.35rem 0 0.9rem;
+    padding-left: 1.15rem;
+}
+.google-fixes:empty { display: none; }
+.google-fixes li {
+    margin: 0.28rem 0;
+    color: #6b4a12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.is-admin-console .admin-view:not([hidden]) > section,
+    body.is-admin-console .admin-view:not([hidden]) > article,
+    body.is-admin-console #adminPulseGroups > section,
+    .activity-item,
+    .pulse-card,
+    .pulse-card b.is-counted {
+        animation: none !important;
+        transition: none !important;
+    }
+}

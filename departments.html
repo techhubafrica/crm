@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Departments | Campaign Studio</title>
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="directory.css?v=20261124tha6">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+<script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+    <div id="toast-container"></div>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand"><div class="logo brand-mark"></div><h1>Departments</h1></div>
+            <nav class="app-nav" data-app-nav="departments"></nav>
+        </header>
+        <div class="studio-main">
+            <section class="dash-hero">
+                <div>
+                    <p class="page-kicker" data-i18n="dept.kicker">Organization structure</p>
+                    <h2 class="dash-title" data-i18n="dept.title">Departments &amp; units</h2>
+                    <p class="page-lead" data-i18n="dept.lead">Build the institution tree so you can write to Finance, a campus, or a team instead of picking people one by one.</p>
+                    <div class="dash-meta" id="unitMeta"></div>
+                </div>
+            </section>
+
+            <section class="dash-split dash-split--wide">
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head">
+                        <h2>Units</h2>
+                        <span class="dash-panel-link" id="unitCount"></span>
+                    </div>
+                    <div class="unit-tree" id="unitTree"></div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2 id="unitFormTitle">Add a unit</h2>
+                    <p class="field-hint">Add a branch first, then place each department under its branch. Teams nest under a department. Internal mail can target the unit name.</p>
+                    <form id="unitForm">
+                        <input type="hidden" id="unitId" value="0">
+                        <div class="form-section">
+                            <label class="form-label" for="unitName">Name</label>
+                            <input class="modern-input" id="unitName" required maxlength="120" placeholder="Finance">
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="unitKind">Type</label>
+                                <select class="modern-input" id="unitKind">
+                                    <option value="department">Department</option>
+                                    <option value="team">Team</option>
+                                    <option value="branch">Branch</option>
+                                    <option value="campus">Campus</option>
+                                    <option value="division">Division</option>
+                                </select>
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label" for="unitParent" id="unitParentLabel">Branch it belongs to</label>
+                                <select class="modern-input" id="unitParent" required>
+                                    <option value="">Choose a branch</option>
+                                </select>
+                                <p class="field-hint" id="unitParentHint">Create a branch first if the list is empty.</p>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" type="submit">Save unit</button>
+                            <button class="btn-secondary" type="button" id="unitReset">New unit</button>
+                        </div>
+                    </form>
+                    <div id="unitPeople" class="unit-people"></div>
+                </article>
+            </section>
+
+            <section class="glass-card dash-panel unit-import-panel">
+                <div class="dash-panel-head">
+                    <div>
+                        <h2>Import from a file</h2>
+                        <p>Upload a list of departments, teams, branches, campuses, or divisions. Names are read from the file automatically.</p>
+                    </div>
+                </div>
+                <div class="dropzone dir-drop" id="unitDrop">
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/></svg>
+                    <p><strong>Drop a CSV or Excel file</strong><br><span>Use a Name column, or one name per row. Optional Type and Parent columns are recognized.</span></p>
+                    <button type="button" class="btn-browse" id="unitBrowse">Choose file</button>
+                    <input id="unitFile" type="file" hidden accept=".csv,.txt,.tsv,.xlsx,.xls,.ods">
+                </div>
+                <div class="dir-import-result hidden" id="unitImportResult">
+                    <p class="dir-import-summary" id="unitImportSummary"></p>
+                    <div class="field-pair unit-import-options">
+                        <div class="form-section">
+                            <label class="form-label" for="unitImportKind">Default type when the file has no Type column</label>
+                            <select class="modern-input" id="unitImportKind">
+                                <option value="department">Department</option>
+                                <option value="team">Team</option>
+                                <option value="branch">Branch</option>
+                                <option value="campus">Campus</option>
+                                <option value="division">Division</option>
+                            </select>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="unitImportParent" id="unitImportParentLabel">Default branch / parent</label>
+                            <select class="modern-input" id="unitImportParent">
+                                <option value="0">Top of the organization</option>
+                            </select>
+                        </div>
+                    </div>
+                    <ul class="grp-sample" id="unitImportSample"></ul>
+                    <div class="form-actions">
+                        <button type="button" class="btn-ghost" id="unitImportReset">Choose another file</button>
+                        <button type="button" class="btn-primary" id="unitImportConfirm">Import units</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="departments.js?v=20261104units2"></script>
+</body>
+</html>

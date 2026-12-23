@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Audiences | Campaign Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo">
+                <img src="assets/studio-mark.svg" alt="">
+            </div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Loading Events…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="logo brand-mark"></div>
+                <h1>Target Audience</h1>
+            </div>
+            <nav class="app-nav" data-app-nav="events"></nav>
+        </header>
+
+        <div class="page-hero">
+            <p class="page-kicker" data-i18n="aud.kicker">Audiences</p>
+            <p class="page-lead" data-i18n="aud.lead">Group employees or external contacts, then choose that audience when you compose.</p>
+        </div>
+
+        <div class="glass-card">
+            <!-- <p class="field-hint">Create an event (Hackathon, Startup Pitch, and so on), then attach the people chosen for that event. Campaigns can send only to that event’s list.</p> -->
+
+            <form id="eventForm">
+                <input type="hidden" id="eventId">
+                <div class="form-section">
+                    <label for="eventName" class="form-label">Event name</label>
+                    <input type="text" id="eventName" class="modern-input" placeholder="Event name" required>
+                </div>
+                <div class="form-section">
+                    <label for="eventDescription" class="form-label">Description (optional)</label>
+                    <input type="text" id="eventDescription" class="modern-input" placeholder="Short description (optional)">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">
+                        People in this event
+                        <span class="badge" id="eventRecipientCount">0 emails</span>
+                    </label>
+                    <div class="dropzone" id="eventDropzone">
+                        <p>Drop a <strong>.csv</strong>, <strong>.txt</strong>, or <strong>Excel</strong> file. Name and Email columns are detected automatically.</p>
+                        <span>or</span>
+                        <button type="button" class="btn-browse" id="eventBrowseBtn">Browse Files</button>
+                        <input type="file" id="eventFileInput" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+                    </div>
+                    <textarea id="eventEmails" class="modern-input" rows="5" placeholder="Name, email@example.com&#10;Name-email@example.com"></textarea>
+                </div>
+                <div class="form-actions wrap-actions">
+                    <button type="button" class="btn-secondary" id="resetEventBtn">New event</button>
+                    <button type="button" class="btn-secondary hidden" id="updateEventBtn">Update event</button>
+                    <button type="submit" class="btn-primary" id="saveEventBtn">Save event</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card list-card">
+            <div class="settings-heading">
+                <h2>Saved events</h2>
+            </div>
+            <p class="field-hint">Saved events are shared. Other people using this hosted studio can see them.</p>
+            <div id="eventList" class="item-list"></div>
+        </div>
+
+        <footer class="app-footer">
+            <p>Empowering Africa's tech ecosystem. Connect. Learn. Grow.</p>
+        </footer>
+    </main>
+
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="events.js?v=20261104i18n2"></script>
+</body>
+</html>

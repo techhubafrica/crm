@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Help &amp; Support | Campaign Studio</title>
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+    <div id="toast-container"></div>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand"><div class="logo brand-mark"></div><h1>Help</h1></div>
+            <nav class="app-nav" data-app-nav="help"></nav>
+        </header>
+        <div class="studio-main">
+            <section class="dash-hero">
+                <div>
+                    <p class="page-kicker" data-i18n="help.kicker">Help &amp; support</p>
+                    <h2 class="dash-title" data-i18n="help.title">Help yourself first</h2>
+                    <p class="page-lead" data-i18n="help.lead">Guides, system status, what's new, and support access.</p>
+                    <div class="dash-meta" id="helpMeta"></div>
+                </div>
+                <div class="dash-hero-actions">
+                    <button class="btn-primary" type="button" id="helpOpenChat" data-i18n="help.ask">Ask support</button>
+                    <a class="btn-secondary" id="helpNotices" href="notifications.html">Notifications</a>
+                    <button class="btn-secondary" type="button" id="helpRefresh" data-i18n="help.refresh">Refresh</button>
+                </div>
+            </section>
+
+            <div class="dash-banner hidden" id="helpAlert" role="status"></div>
+
+            <section class="help-status glass-card dash-panel" id="helpStatus">
+                <div class="dash-panel-head">
+                    <h2 data-i18n="help.status">System status</h2>
+                    <span class="dash-panel-link" id="helpStatusOverall"></span>
+                </div>
+                <div class="help-status-grid" id="helpStatusGrid"></div>
+                <p class="field-hint" id="helpStatusNote"></p>
+            </section>
+
+            <section class="dash-split dash-split--wide">
+                <article class="glass-card dash-panel" id="gettingStarted">
+                    <div class="dash-panel-head">
+                        <h2 data-i18n="help.started">Getting started</h2>
+                        <span class="dash-panel-link" id="startedCount"></span>
+                    </div>
+                    <div class="check-grid" id="startedList"></div>
+                </article>
+                <article class="glass-card dash-panel" id="whatsNew">
+                    <div class="dash-panel-head">
+                        <h2 data-i18n="help.whatsNew">What's new</h2>
+                        <span class="dash-panel-link" data-i18n="help.updates">Product updates</span>
+                    </div>
+                    <div class="release-list" id="releaseList"></div>
+                </article>
+            </section>
+
+            <section class="glass-card dash-panel" id="guides">
+                <div class="dash-panel-head">
+                    <h2 data-i18n="help.center">Help center</h2>
+                    <span class="dash-panel-link" data-i18n="help.guides">Short guides</span>
+                </div>
+                <div class="help-articles" id="helpArticles"></div>
+            </section>
+
+            <section class="dash-split">
+                <article class="glass-card dash-panel" id="access">
+                    <div class="dash-panel-head">
+                        <h2 data-i18n="help.access">Support access</h2>
+                        <span class="dash-panel-link" id="accessState"></span>
+                    </div>
+                    <p class="field-hint" data-i18n="help.access.hint">Support never keeps a permanent key. They request scopes and a time limit. An owner or admin approves, watches, and can revoke.</p>
+                    <div id="accessPanel"></div>
+                    <div class="access-log" id="accessLog"></div>
+                </article>
+                <article class="glass-card dash-panel" id="support">
+                    <div class="dash-panel-head">
+                        <h2 data-i18n="help.contact">Contact support</h2>
+                        <span class="dash-panel-link" id="ticketState"></span>
+                    </div>
+                    <p class="field-hint" data-i18n="help.contact.hint">Write from the floating chat on any page, or open it here. Replies appear in the same thread.</p>
+                    <div id="supportPeek"></div>
+                    <div class="form-actions">
+                        <button class="btn-primary" type="button" id="helpOpenChatAlt" data-i18n="help.openChat">Open support chat</button>
+                        <a class="btn-secondary" href="status.html" target="_blank" rel="noopener" data-i18n="help.publicStatus">Public status page</a>
+                    </div>
+                </article>
+            </section>
+
+            <section class="glass-card dash-panel" id="audit" hidden>
+                <div class="dash-panel-head">
+                    <h2 data-i18n="help.audit">Organization audit log</h2>
+                    <span class="dash-panel-link" data-i18n="help.audit.who">Owners and admins</span>
+                </div>
+                <p class="field-hint" data-i18n="help.audit.hint">Sign-ins, team changes, settings, campaigns, and support visits. Passwords are never written here.</p>
+                <div class="notice-tools" id="orgAuditTools" hidden>
+                    <label class="notice-select-all"><input type="checkbox" id="orgAuditSelect"> Select</label>
+                    <button type="button" class="btn-ghost btn-small" id="orgAuditDelete" disabled>Delete</button>
+                </div>
+                <div class="access-log" id="orgAudit"></div>
+            </section>
+        </div>
+    </main>
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="help.js?v=20261201log"></script>
+</body>
+</html>

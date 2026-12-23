@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Settings | Campaign Studio</title>
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo"><img src="assets/studio-mark.svg" alt=""></div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Loading Settings…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="logo brand-mark"></div>
+                <h1>Settings</h1>
+            </div>
+            <nav class="app-nav" data-app-nav="settings"></nav>
+        </header>
+
+        <div class="page-hero">
+            <p class="page-kicker" id="setKicker" data-i18n="set.kicker">Settings</p>
+            <p class="page-lead" id="setLead" data-i18n="set.lead">Your institution's profile, how its mail is sent, and your own account.</p>
+        </div>
+
+        <div class="set-layout">
+            <nav class="set-rail" id="setRail" role="tablist" aria-label="Settings sections"></nav>
+
+            <div class="set-panels">
+                <!-- Institution profile -->
+                <section class="glass-card set-panel" id="organization" data-order="10" data-scope="manager" data-icon="building" data-label="Organization" data-i18n-label="set.tab.organization" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.profile">Organization profile</h2>
+                            <p>How your institution appears in the app, in every email footer, and to the people you write to.</p>
+                        </div>
+                    </header>
+                    <form id="orgForm" class="set-form" novalidate>
+                        <div class="set-logo-row">
+                            <button type="button" class="set-logo" id="orgLogoDrop" aria-label="Upload organization logo">
+                                <img id="orgLogoImg" alt="" hidden>
+                                <span class="set-logo-initials" id="orgLogoInitials">CS</span>
+                                <span class="set-logo-edit" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                                </span>
+                            </button>
+                            <div class="set-logo-copy">
+                                <strong>Logo and account icon</strong>
+                                <p>Shown in the sidebar and at the top of every email. Square PNG or JPG, at least 240 px. Drop a file here or click the circle.</p>
+                                <div class="set-inline-actions">
+                                    <button type="button" class="btn-secondary btn-small" id="orgLogoPick">Upload logo</button>
+                                    <button type="button" class="btn-ghost btn-small" id="orgLogoRemove">Remove</button>
+                                </div>
+                                <input type="file" id="orgLogoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                            </div>
+                        </div>
+                        <div class="set-grid">
+                            <label class="set-field set-span-2">
+                                <span>Organization name</span>
+                                <input class="modern-input" id="orgName" maxlength="200" required>
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>Tagline <em>optional</em></span>
+                                <input class="modern-input" id="orgTagline" maxlength="160" placeholder="One line about what you do">
+                            </label>
+                            <label class="set-field">
+                                <span>Organization type</span>
+                                <select class="modern-input" id="orgType">
+                                    <option value="">Not specified</option>
+                                    <option value="company">Company</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="campus">Campus / university</option>
+                                    <option value="ngo">NGO / nonprofit</option>
+                                    <option value="government">Government</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>Description <em>optional</em></span>
+                                <textarea class="modern-input" id="orgDescription" rows="2" maxlength="500" placeholder="What this organization does"></textarea>
+                            </label>
+                            <label class="set-field">
+                                <span>Website</span>
+                                <input class="modern-input" id="orgWebsite" inputmode="url" placeholder="https://yourorganization.org">
+                            </label>
+                            <label class="set-field">
+                                <span>Public contact email</span>
+                                <input class="modern-input" id="orgContact" type="email" placeholder="hello@yourorganization.org">
+                            </label>
+                            <label class="set-field">
+                                <span>Phone</span>
+                                <input class="modern-input" id="orgPhone" inputmode="tel" placeholder="+233 20 000 0000">
+                            </label>
+                            <label class="set-field">
+                                <span>Country</span>
+                                <input class="modern-input" id="orgCountry" maxlength="80" placeholder="Ghana">
+                            </label>
+                            <label class="set-field">
+                                <span>Time zone</span>
+                                <select class="modern-input" id="orgTimezone"></select>
+                            </label>
+                            <label class="set-field">
+                                <span>Workspace language</span>
+                                <select class="modern-input" id="orgLocale">
+                                    <option value="en">English</option>
+                                    <option value="fr">Français</option>
+                                    <option value="es">Español</option>
+                                    <option value="pt">Português</option>
+                                    <option value="ar">العربية</option>
+                                </select>
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>Postal address</span>
+                                <textarea class="modern-input" id="orgAddress" rows="2" maxlength="400" placeholder="Street, city, country"></textarea>
+                                <small>Printed in every email footer. Anti-spam laws in most countries require it.</small>
+                            </label>
+                            <div class="set-field">
+                                <span>Brand colour</span>
+                                <div class="set-color">
+                                    <input type="color" id="orgColor" value="#d76909" aria-label="Brand colour">
+                                    <code id="orgColorCode">#d76909</code>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary" id="orgSave">Save organization</button>
+                            <span class="set-saved" id="orgSaved" hidden>Saved</span>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Sender identity and delivery -->
+                <section class="glass-card set-panel" id="sender" data-order="40" data-scope="manager" data-icon="send" data-label="Email &amp; sending" data-i18n-label="set.tab.sender" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.sender">Sender identity</h2>
+                            <p>Sent-from can be a Gmail address or an email on your organization’s domain. Delivery adjusts to match.</p>
+                        </div>
+                        <span class="badge" id="senderBadge">Checking…</span>
+                    </header>
+
+                    <div class="inbox-preview" aria-live="polite">
+                        <span class="inbox-avatar" id="pvAvatar">S</span>
+                        <div class="inbox-lines">
+                            <p class="inbox-from"><strong id="pvName">Sender</strong> <span id="pvAddress">&lt;address&gt;</span></p>
+                            <p class="inbox-subject">Your next campaign <span>— this is how your name looks in an inbox</span></p>
+                            <p class="inbox-via" id="pvVia" hidden></p>
+                        </div>
+                        <span class="inbox-time">now</span>
+                    </div>
+
+                    <aside class="send-path-note" id="sendPathNote" aria-live="polite">
+                        <strong id="sendPathTitle">Gmail or your domain</strong>
+                        <p id="sendPathBody">Enter the address recipients should see as Sent-from — for example you@gmail.com, or news@yourorganization.org if you have your own email domain.</p>
+                    </aside>
+
+                    <form id="senderForm" class="set-form" novalidate>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Sender name</span>
+                                <input class="modern-input" id="sdName" maxlength="120" required>
+                                <small>Shown as the display name in the recipient’s inbox.</small>
+                            </label>
+                            <label class="set-field">
+                                <span>Reply-To email</span>
+                                <input class="modern-input" id="sdReply" type="email" placeholder="you@gmail.com or team@your.org" required>
+                                <small>Required. Recipient email-client replies go here. The in-message “Send a response” link also saves replies in the Responses tab.</small>
+                            </label>
+                            <label class="set-field" id="sdFromField">
+                                <span>Sent-from email</span>
+                                <input class="modern-input" id="sdFrom" type="email" placeholder="you@gmail.com or news@yourorganization.org">
+                                <small id="sdFromHint">Gmail (or similar) works, or an address on your organization’s domain.</small>
+                            </label>
+                            <label class="set-field" id="sdNoreplyField" hidden>
+                                <span>No-reply address <em>optional</em></span>
+                                <input class="modern-input" id="sdNoreply" type="email" placeholder="noreply@yourorganization.org">
+                                <small>Only if you own the domain and want a separate no-reply From. Skip for Gmail.</small>
+                            </label>
+                        </div>
+
+                        <fieldset class="delivery-modes" id="deliveryModes" data-when="shared own">
+                            <legend>How your mail is delivered</legend>
+                            <label class="mode-card">
+                                <input type="radio" name="deliveryMode" value="shared">
+                                <span class="mode-body">
+                                    <span class="mode-icon" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4Z"></path></svg>
+                                    </span>
+                                    <strong>Shared sender</strong>
+                                    <span>No mail server needed. Mail leaves through the platform under your name; replies go to Reply-To. To show Gmail or your domain as Sent-from, use Your own mail server.</span>
+                                    <em class="mode-tag">Platform mailer</em>
+                                </span>
+                            </label>
+                            <label class="mode-card">
+                                <input type="radio" name="deliveryMode" value="own">
+                                <span class="mode-body">
+                                    <span class="mode-icon" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"></rect><rect x="2" y="13" width="20" height="8" rx="2"></rect><path d="M6 7h.01M6 17h.01"></path></svg>
+                                    </span>
+                                    <strong>Your own mail server</strong>
+                                    <span>Required to send as Gmail, or from your own domain via Google Workspace, Microsoft 365, webmail, Brevo, or Mailgun.</span>
+                                    <em class="mode-tag" id="ownTag">Not connected</em>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <label class="switch-row set-relay-toggle" for="sdRelayAllowed" id="relayAllowedRow" hidden>
+                            <span class="switch">
+                                <input type="checkbox" id="sdRelayAllowed">
+                                <span class="switch-ui" aria-hidden="true"></span>
+                            </span>
+                            <span class="switch-copy">
+                                <strong>Allow this institution to use the shared sender</strong>
+                                <span>Platform admin only. Turn off to require their own mail server.</span>
+                            </span>
+                        </label>
+
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary" id="senderSave">Save sender</button>
+                            <span class="set-saved" id="senderSaved" hidden>Saved</span>
+                        </div>
+                    </form>
+
+                    <div class="smtp-box" id="smtpBox" hidden>
+                        <header>
+                            <h3 id="smtpTitle">Connect your mail server</h3>
+                            <span class="badge" id="smtpBadge">Not connected</span>
+                        </header>
+                        <p class="setup-help" id="smtpHelp">Choose one provider below. Campaign Studio verifies the login against the server, then stores the password only on the server — never in the browser.</p>
+                        <div class="smtp-provider-cards" id="smtpPresets" role="radiogroup" aria-label="Mail provider">
+                            <button type="button" class="smtp-provider" data-provider="webmail" data-host="" data-port="587" data-enc="tls" aria-pressed="false">
+                                <strong>SMTP webmail</strong>
+                                <span>cPanel, Roundcube, or any host’s SMTP (smtp.yourdomain.com).</span>
+                            </button>
+                            <button type="button" class="smtp-provider" data-provider="google" data-host="smtp.gmail.com" data-port="587" data-enc="tls" aria-pressed="false">
+                                <strong>Gmail / Google</strong>
+                                <span>smtp.gmail.com · free Gmail or Google Workspace. Use an App Password if 2-Step is on.</span>
+                            </button>
+                            <button type="button" class="smtp-provider" data-provider="microsoft" data-host="smtp.office365.com" data-port="587" data-enc="tls" aria-pressed="false">
+                                <strong>Microsoft 365</strong>
+                                <span>smtp.office365.com · Outlook.com or a work mailbox on your domain.</span>
+                            </button>
+                        </div>
+                        <p class="field-hint smtp-provider-hint" id="smtpProviderHint">Pick a provider to fill in the server details, then enter your username and password.</p>
+                        <details class="smtp-more-providers">
+                            <summary>Other providers</summary>
+                            <div class="smtp-presets" id="smtpOtherPresets" role="group" aria-label="Other SMTP providers">
+                                <button type="button" data-provider="brevo" data-host="smtp-relay.brevo.com" data-port="587" data-enc="tls">Brevo</button>
+                                <button type="button" data-provider="mailgun" data-host="smtp.mailgun.org" data-port="587" data-enc="tls">Mailgun</button>
+                                <button type="button" data-provider="zoho" data-host="smtp.zoho.com" data-port="465" data-enc="ssl">Zoho</button>
+                            </div>
+                        </details>
+                        <form id="smtpForm" class="set-form" novalidate autocomplete="off">
+                            <input type="hidden" id="smtpProvider" value="">
+                            <div class="set-grid set-grid-4">
+                                <label class="set-field set-span-2">
+                                    <span>SMTP host</span>
+                                    <input class="modern-input" id="smtpHost" placeholder="smtp.yourdomain.com">
+                                </label>
+                                <label class="set-field">
+                                    <span>Port</span>
+                                    <input class="modern-input" id="smtpPort" inputmode="numeric" value="587">
+                                </label>
+                                <label class="set-field">
+                                    <span>Security</span>
+                                    <select class="modern-input" id="smtpEnc">
+                                        <option value="tls">STARTTLS</option>
+                                        <option value="ssl">SSL/TLS</option>
+                                    </select>
+                                </label>
+                                <label class="set-field set-span-2">
+                                    <span>Username</span>
+                                    <input class="modern-input" id="smtpUser" autocomplete="off" placeholder="Usually your full email address">
+                                </label>
+                                <div class="set-field set-span-2">
+                                    <span>Password or SMTP key</span>
+                                    <div class="password-wrap">
+                                        <input type="password" id="smtpPass" class="modern-input" autocomplete="new-password" placeholder="App password or SMTP key">
+                                        <button type="button" class="login-eye" data-toggle-password="smtpPass" aria-label="Show password">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </button>
+                                    </div>
+                                    <small id="smtpPassHint">Leave blank to keep the password already saved.</small>
+                                </div>
+                            </div>
+                            <div class="set-actions">
+                                <button type="submit" class="btn-primary" id="smtpSave">Check and connect</button>
+                                <button type="button" class="btn-ghost" id="smtpDisconnect" hidden>Disconnect</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="set-security" id="domainAuthBox" hidden>
+                        <h3>Sending domain</h3>
+                        <p class="field-hint">Only for a domain the organization owns. Skip this when Sent-from is Gmail — connect that mailbox under Your own mail server instead. Full publish steps are also under Domain in the left rail.</p>
+                        <form id="orgDomainForm" class="set-form">
+                            <div class="set-grid">
+                                <label class="set-field set-span-2">
+                                    <span>Domain</span>
+                                    <input class="modern-input" id="orgDomain" placeholder="example.org" required>
+                                </label>
+                            </div>
+                            <div class="set-actions">
+                                <button type="submit" class="btn-secondary">Check DNS</button>
+                            </div>
+                        </form>
+                        <div id="orgDomainResult" class="domain-auth"></div>
+                    </div>
+
+                    <div class="test-strip">
+                        <div>
+                            <strong>Send yourself a test</strong>
+                            <p>Uses exactly the sender and delivery settings above.</p>
+                        </div>
+                        <input class="modern-input" id="testTo" type="email" placeholder="you@example.com">
+                        <button type="button" class="btn-secondary" id="testSend">Send test</button>
+                    </div>
+                </section>
+
+                <!-- Domain authentication -->
+                <section class="glass-card set-panel" id="domains" data-order="50" data-scope="manager" data-icon="globe" data-label="Domain" data-i18n-label="set.tab.domains" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.domain">Domain and deliverability</h2>
+                            <p>Only needed when the organization owns a domain. Skip if Sent-from is Gmail or another free inbox.</p>
+                        </div>
+                    </header>
+                    <aside class="send-path-note is-optional" id="domainSkipNote">
+                        <strong>Sending from Gmail?</strong>
+                        <p>Skip DNS here. Connect Gmail under <a href="#sender">Email &amp; sending → Your own mail server</a>. Domain auth is only when the organization owns a domain (for example yourorganization.org).</p>
+                    </aside>
+                    <p class="field-hint">If the organization owns a domain, enter it below. We generate the DNS records, walk you through publishing them at your DNS host, then check whether they are live.</p>
+                    <div class="set-domain-row">
+                        <input class="modern-input" id="domainName" placeholder="yourorganization.org" autocomplete="off">
+                        <button type="button" class="btn-primary" id="domainBuild">Generate DNS records</button>
+                    </div>
+                    <div id="domainSetup" hidden>
+                        <div class="dns-table" id="domainRecords"></div>
+                        <div class="dns-guide" id="domainGuide" aria-live="polite"></div>
+                        <div class="dns-verify">
+                            <div>
+                                <strong>Check the records</strong>
+                                <p>After you save them at your DNS host, verify from here. Green means this server can see the public record.</p>
+                            </div>
+                            <button type="button" class="btn-secondary" id="domainVerify">Check DNS now</button>
+                        </div>
+                        <div id="domainVerifyResult" class="domain-auth"></div>
+                    </div>
+                    <div class="set-tips">
+                        <div class="set-tip">
+                            <strong>Gmail as Sent-from</strong>
+                            <p>Connect smtp.gmail.com with that Gmail login. Domain DNS does not apply to gmail.com.</p>
+                        </div>
+                        <div class="set-tip">
+                            <strong>Warm up new domains</strong>
+                            <p>Use batch send on Compose for the first few campaigns so volume rises gradually.</p>
+                        </div>
+                        <div class="set-tip">
+                            <strong>Logo in the inbox (BIMI)</strong>
+                            <p>The round picture in Gmail comes from BIMI, not the email body. It needs DMARC set to quarantine or reject, a square SVG logo, and often a Verified Mark Certificate.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Platform relay (platform admin only) -->
+                <section class="glass-card set-panel" id="relay" data-order="200" data-scope="platform" data-icon="server" data-label="Platform mail relay" data-i18n-label="set.tab.relay" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.relay">Platform mail relay</h2>
+                            <p>The shared mailer institutions use until they connect their own server. Credentials stay on the server.</p>
+                        </div>
+                        <span class="badge" id="relayBadge">Checking…</span>
+                    </header>
+                    <form id="relayForm" class="set-form" novalidate autocomplete="off">
+                        <div class="set-grid set-grid-4">
+                            <label class="set-field set-span-2">
+                                <span>SMTP host</span>
+                                <input class="modern-input" id="relayHost" value="smtp-relay.brevo.com">
+                            </label>
+                            <label class="set-field">
+                                <span>Port</span>
+                                <input class="modern-input" id="relayPort" inputmode="numeric" value="587">
+                            </label>
+                            <label class="set-field">
+                                <span>Security</span>
+                                <select class="modern-input" id="relayEnc">
+                                    <option value="tls">STARTTLS</option>
+                                    <option value="ssl">SSL/TLS</option>
+                                </select>
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>SMTP login</span>
+                                <input class="modern-input" id="relayUser" placeholder="123abc@smtp-brevo.com">
+                            </label>
+                            <div class="set-field set-span-2">
+                                <span>SMTP key</span>
+                                <div class="password-wrap">
+                                    <input type="password" id="relayPass" class="modern-input" autocomplete="new-password" placeholder="Leave blank to keep the saved key">
+                                    <button type="button" class="login-eye" data-toggle-password="relayPass" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary">Check and save relay</button>
+                        </div>
+                    </form>
+                    <form id="relaySenderForm" class="set-form set-sub" novalidate>
+                        <h3>Shared sender address</h3>
+                        <p class="setup-help">Institutions on the shared sender send from this verified address with their own name, and replies go to them. Authenticate this domain in Brevo (Senders, domains &amp; IPs → Domains) so recipients do not see a <code>*.brevosend.com</code> From.</p>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Relay From address</span>
+                                <input class="modern-input" id="relayFrom" type="email" placeholder="mailer@yourplatform.com">
+                            </label>
+                            <label class="set-field">
+                                <span>Relay no-reply address</span>
+                                <input class="modern-input" id="relayNoreply" type="email" placeholder="noreply@yourplatform.com">
+                            </label>
+                        </div>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-secondary">Save shared sender</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Open tracking (platform admin only) -->
+                <section class="glass-card set-panel" id="tracking" data-order="210" data-scope="platform" data-icon="pulse" data-label="Open tracking" data-i18n-label="set.tab.track" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.track">Open and click tracking</h2>
+                            <p>A tiny image and wrapped links report opens and clicks for every institution. It must be a public https address.</p>
+                        </div>
+                        <span class="badge" id="openTrackStatus">Off</span>
+                    </header>
+                    <form id="openTrackForm" class="set-form">
+                        <label class="set-field">
+                            <span>Tracking script URL</span>
+                            <input type="url" id="openTrackUrl" class="modern-input" placeholder="https://yourplatform.com/campaign/track.php">
+                        </label>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary">Save tracking</button>
+                            <button type="button" class="btn-ghost" id="useThisSiteTrackBtn">Use this server's track.php</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Team and billing shortcuts -->
+                <section class="glass-card set-panel" id="team" data-order="20" data-scope="institution" data-icon="team" data-label="Team &amp; access" data-i18n-label="set.tab.teamAccess" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.team">Team and access</h2>
+                            <p>Members, invitations, roles, departments, and who can use this workspace.</p>
+                        </div>
+                    </header>
+                    <div class="set-links">
+                        <a class="set-link-card" href="team.html">
+                            <strong>Members &amp; invitations</strong>
+                            <span>Invite people, change roles, turn accounts off, and sign people out.</span>
+                        </a>
+                        <a class="set-link-card" href="team.html#roles">
+                            <strong>Roles &amp; permissions</strong>
+                            <span>Owner, Admin, and Member. Owners can also manage billing.</span>
+                        </a>
+                        <a class="set-link-card" href="departments.html">
+                            <strong>Departments</strong>
+                            <span>Structure the directory and who belongs where.</span>
+                        </a>
+                        <a class="set-link-card" href="settings.html#security">
+                            <strong>Access control</strong>
+                            <span>Sessions, 2FA, and sign-out of every device.</span>
+                        </a>
+                    </div>
+                    <ul class="role-legend">
+                        <li><b>Owner</b> Everything in this institution, including billing, sending, and admins.</li>
+                        <li><b>Admin</b> Runs the workspace and manages members.</li>
+                        <li><b>Member</b> Inbox, Compose, and the directory.</li>
+                    </ul>
+                </section>
+
+                <!-- Personal profile -->
+                <section class="glass-card set-panel" id="contacts" data-order="60" data-scope="manager" data-icon="user" data-label="Contacts &amp; directory" data-i18n-label="set.tab.contacts" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Contacts and directory</h2>
+                            <p>Employee fields, external contacts, import, and how duplicates are handled.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <div class="set-grid">
+                            <label class="switch-row set-span-2"><input type="checkbox" name="employeeIdField"><span class="switch-copy"><strong>Employee ID field</strong><span>Show an employee ID on internal directory records.</span></span></label>
+                            <label class="set-field">
+                                <span>Duplicate handling</span>
+                                <select class="modern-input" name="duplicateHandling">
+                                    <option value="skip">Skip existing emails</option>
+                                    <option value="update">Update existing records</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save directory settings</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                    <div class="set-links">
+                        <a class="set-link-card" href="people.html"><strong>Employee directory</strong><span>People, job titles, departments, and custom fields.</span></a>
+                        <a class="set-link-card" href="people.html#contacts"><strong>External contacts</strong><span>Import, export, and contact fields.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="audiences" data-order="70" data-scope="manager" data-icon="pulse" data-label="Audiences" data-i18n-label="set.tab.audiences" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Audience settings</h2>
+                            <p>Default groups, tags, and how people are segmented for campaigns.</p>
+                        </div>
+                    </header>
+                    <div class="set-links">
+                        <a class="set-link-card" href="events.html"><strong>Audiences and segments</strong><span>Default audiences, grouping, and tags.</span></a>
+                        <a class="set-link-card" href="people.html"><strong>Directory</strong><span>The people those audiences are built from.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="campaigns" data-order="80" data-scope="manager" data-icon="send" data-label="Campaigns" data-i18n-label="set.tab.campaigns" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Campaign defaults</h2>
+                            <p>Approval, sending preferences, and which tracking this institution uses.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <fieldset class="set-cluster">
+                            <h3>Sending</h3>
+                            <div class="set-grid">
+                                <label class="switch-row set-span-2"><input type="checkbox" name="campaignApproval"><span class="switch-copy"><strong>Campaign approval</strong><span>Require an owner or admin before a campaign sends.</span></span></label>
+                                <label class="switch-row set-span-2"><input type="checkbox" name="internalMail"><span class="switch-copy"><strong>Internal mail</strong><span>Allow sending to the employee directory.</span></span></label>
+                                <label class="switch-row set-span-2"><input type="checkbox" name="externalMail"><span class="switch-copy"><strong>External mail</strong><span>Allow sending to outside contacts.</span></span></label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="set-sub">
+                            <h3>Tracking</h3>
+                            <div class="set-grid">
+                                <label class="switch-row set-span-2"><input type="checkbox" name="openTracking"><span class="switch-copy"><strong>Open tracking</strong></span></label>
+                                <label class="switch-row set-span-2"><input type="checkbox" name="clickTracking"><span class="switch-copy"><strong>Click tracking</strong></span></label>
+                                <label class="switch-row set-span-2"><input type="checkbox" name="replyTracking"><span class="switch-copy"><strong>Reply tracking</strong></span></label>
+                                <label class="switch-row set-span-2"><input type="checkbox" name="deliveryTracking"><span class="switch-copy"><strong>Delivery tracking</strong></span></label>
+                            </div>
+                        </fieldset>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save campaign settings</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                    <div class="set-links">
+                        <a class="set-link-card" href="index.html"><strong>Compose</strong><span>Default sender and audience come from Email &amp; sending.</span></a>
+                        <a class="set-link-card" href="templates.html"><strong>Templates</strong><span>Pick a default layout for new campaigns.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="branding" data-order="90" data-scope="manager" data-icon="building" data-label="Templates &amp; branding" data-i18n-label="set.tab.branding" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Templates and branding</h2>
+                            <p>Logo, colours, footer, and signature used across this organization's mail.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Secondary colour</span>
+                                <input class="modern-input" name="brandSecondary" placeholder="#028043" maxlength="7">
+                            </label>
+                            <label class="set-field">
+                                <span>Font</span>
+                                <select class="modern-input" name="brandFont">
+                                    <option value="Inter">Inter</option>
+                                    <option value="Outfit">Outfit</option>
+                                    <option value="Georgia">Georgia</option>
+                                    <option value="system">System</option>
+                                </select>
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>Email footer</span>
+                                <input class="modern-input" name="footerText" maxlength="240" placeholder="Short line under every email">
+                            </label>
+                            <label class="set-field">
+                                <span>Twitter / X</span>
+                                <input class="modern-input" name="socialTwitter" maxlength="120" placeholder="https://x.com/yourorg">
+                            </label>
+                            <label class="set-field">
+                                <span>LinkedIn</span>
+                                <input class="modern-input" name="socialLinkedin" maxlength="120" placeholder="https://linkedin.com/company/…">
+                            </label>
+                            <label class="set-field set-span-2">
+                                <span>Default signature</span>
+                                <textarea class="modern-input" name="signature" rows="3" maxlength="600" placeholder="Name, title, and a short sign-off"></textarea>
+                            </label>
+                        </div>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save branding</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                    <p class="field-hint">Primary colour and logo are saved on Organization. Templates live on the Templates page.</p>
+                    <div class="set-links">
+                        <a class="set-link-card" href="settings.html#organization"><strong>Logo and primary colour</strong><span>Organization profile.</span></a>
+                        <a class="set-link-card" href="templates.html"><strong>Email templates</strong><span>Layouts this organization can send.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="notify" data-order="100" data-scope="manager" data-icon="pulse" data-label="Notifications" data-i18n-label="set.tab.notify" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Notifications</h2>
+                            <p>Choose what this organization's users receive.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <div class="set-grid">
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyCampaignDone"><span class="switch-copy"><strong>Campaign completion</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyCampaignFail"><span class="switch-copy"><strong>Campaign failure</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyBounces"><span class="switch-copy"><strong>Bounce alerts</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyReplies"><span class="switch-copy"><strong>Reply notifications</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifySupport"><span class="switch-copy"><strong>Support notifications</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyBilling"><span class="switch-copy"><strong>Subscription notifications</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifySecurity"><span class="switch-copy"><strong>Security notifications</strong></span></label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="notifyTeam"><span class="switch-copy"><strong>Team notifications</strong></span></label>
+                        </div>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save notifications</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                </section>
+
+                <section class="glass-card set-panel" id="reports" data-order="110" data-scope="manager" data-icon="pulse" data-label="Reports &amp; analytics" data-i18n-label="set.tab.reports" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Reports and analytics</h2>
+                            <p>Default reporting period, scheduled reports, and how long stats are kept.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Default reporting period</span>
+                                <select class="modern-input" name="reportPeriod">
+                                    <option value="7d">Last 7 days</option>
+                                    <option value="30d">Last 30 days</option>
+                                    <option value="90d">Last 90 days</option>
+                                </select>
+                            </label>
+                            <label class="set-field">
+                                <span>Report recipient</span>
+                                <input class="modern-input" name="reportEmail" type="email" placeholder="owner@yourorganization.org">
+                            </label>
+                            <label class="switch-row set-span-2"><input type="checkbox" name="scheduledReports"><span class="switch-copy"><strong>Send a monthly email report to the owner</strong></span></label>
+                            <label class="set-field">
+                                <span>Data retention (days)</span>
+                                <input class="modern-input" name="dataRetentionDays" type="number" min="30" max="2555">
+                            </label>
+                        </div>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save report settings</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                    <div class="set-links">
+                        <a class="set-link-card" href="insights.html"><strong>Reports</strong><span>Opens, clicks, and delivery for this institution.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="billing" data-order="120" data-scope="institution" data-icon="team" data-label="Subscription &amp; billing" data-i18n-label="set.tab.billing" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Subscription and billing</h2>
+                            <p>Current plan, usage, and renewal.</p>
+                        </div>
+                    </header>
+                    <div class="set-links">
+                        <a class="set-link-card" href="billing.html"><strong>Plan, usage, and invoices</strong><span>Limits, plan changes, and billing history.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="privacy" data-order="130" data-scope="manager" data-icon="lock" data-label="Data &amp; privacy" data-i18n-label="set.tab.privacy" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Data and privacy</h2>
+                            <p>Export this organization's data, or ask for it to be deleted.</p>
+                        </div>
+                    </header>
+                    <form class="set-form" data-pref-form>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Data retention (days)</span>
+                                <input class="modern-input" name="dataRetentionDays" type="number" min="30" max="2555">
+                            </label>
+                        </div>
+                        <div class="set-actions"><button class="btn-primary" type="submit">Save retention</button><span class="set-saved" hidden>Saved</span></div>
+                    </form>
+                    <div class="set-links">
+                        <a class="set-link-card" href="recovery.html"><strong>Data export</strong><span>Contacts, campaigns, and organization records.</span></a>
+                    </div>
+                    <p class="field-hint">Account or organization deletion is handled with the platform admin. Exports never include passwords.</p>
+                </section>
+
+                <section class="glass-card set-panel" id="integrations" data-order="140" data-scope="manager" data-icon="server" data-label="Integrations" data-i18n-label="set.tab.integrations" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Integrations</h2>
+                            <p>Google Workspace, Microsoft 365, and the mail server this institution sends through.</p>
+                        </div>
+                    </header>
+                    <div class="set-links">
+                        <a class="set-link-card" href="settings.html#sender"><strong>Mail servers</strong><span>Google Workspace, Microsoft 365, Brevo, Mailgun, or any SMTP service.</span></a>
+                        <a class="set-link-card" href="settings.html#security"><strong>Google sign-in</strong><span>If the platform has enabled it, people can sign in with Google.</span></a>
+                    </div>
+                    <p class="field-hint">CRM, webhooks, and other apps can be connected here when they are offered on your plan.</p>
+                </section>
+
+                <section class="glass-card set-panel" id="api" data-order="150" data-scope="manager" data-icon="server" data-label="API &amp; developer" data-i18n-label="set.tab.api" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>API and developer</h2>
+                            <p>Keys and webhooks for this organization, when API access is on the plan.</p>
+                        </div>
+                    </header>
+                    <p class="field-hint">API keys are issued by the platform. Ask Campaign Studio if your plan includes API access.</p>
+                </section>
+
+                <section class="glass-card set-panel" id="org-support" data-order="160" data-scope="institution" data-icon="user" data-label="Support" data-i18n-label="set.tab.support" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2>Support</h2>
+                            <p>Help yourself first, then ask the assistant or a human specialist. Temporary workspace access is always approved by you.</p>
+                        </div>
+                    </header>
+                    <div class="set-links">
+                        <a class="set-link-card" href="help.html"><strong>Help &amp; support center</strong><span>Guides, status, what's new, audit log, and support access.</span></a>
+                        <a class="set-link-card" href="help.html#support"><strong>Contact support</strong><span>Open the chat thread with Campaign Studio.</span></a>
+                        <a class="set-link-card" href="help.html#access"><strong>Support access</strong><span>Approve, watch, or revoke a timed support session.</span></a>
+                        <a class="set-link-card" href="status.html"><strong>System status</strong><span>See whether sending, tracking, and inbox are operational.</span></a>
+                    </div>
+                </section>
+
+                <section class="glass-card set-panel" id="profile" data-order="170" data-scope="all" data-icon="user" data-label="Your profile" data-i18n-label="set.tab.you" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.you">Your profile</h2>
+                            <p>Only you can change these. They follow you on every device.</p>
+                        </div>
+                    </header>
+                    <form id="profileForm" class="set-form" novalidate>
+                        <div class="set-logo-row">
+                            <button type="button" class="set-logo is-round" id="avatarDrop" aria-label="Upload your picture">
+                                <img id="avatarImg" alt="" hidden>
+                                <span class="set-logo-initials" id="avatarInitials">U</span>
+                                <span class="set-logo-edit" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                                </span>
+                            </button>
+                            <div class="set-logo-copy">
+                                <strong>Profile picture</strong>
+                                <p>Shown next to your name in the sidebar and team list.</p>
+                                <div class="set-inline-actions">
+                                    <button type="button" class="btn-secondary btn-small" id="avatarPick">Upload picture</button>
+                                    <button type="button" class="btn-ghost btn-small" id="avatarRemove">Remove</button>
+                                </div>
+                                <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                            </div>
+                        </div>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Display name</span>
+                                <input class="modern-input" id="meName" maxlength="160" placeholder="Your name">
+                            </label>
+                            <label class="set-field">
+                                <span>Language</span>
+                                <select class="modern-input" id="meLocale">
+                                    <option value="en">English</option>
+                                    <option value="fr">Français</option>
+                                    <option value="es">Español</option>
+                                    <option value="pt">Português</option>
+                                    <option value="ar">العربية</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary">Save profile</button>
+                            <span class="set-saved" id="profileSaved" hidden>Saved</span>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Sign-in and password -->
+                <section class="glass-card set-panel" id="security" data-order="30" data-scope="all" data-icon="lock" data-label="Security" data-i18n-label="set.tab.security" hidden>
+                    <header class="set-head">
+                        <div>
+                            <h2 data-i18n="set.password">Sign-in and password</h2>
+                            <p>Change the email you sign in with or your password. Confirm with your current password.</p>
+                        </div>
+                    </header>
+                    <form id="loginSettingsForm" class="set-form">
+                        <div class="set-grid">
+                            <label class="set-field set-span-2">
+                                <span>Sign-in email</span>
+                                <input type="email" id="workspaceEmail" class="modern-input" autocomplete="username" required>
+                            </label>
+                            <div class="set-field set-span-2">
+                                <span>Current password</span>
+                                <div class="password-wrap">
+                                    <input type="password" id="currentPassword" class="modern-input" autocomplete="current-password" required>
+                                    <button type="button" class="login-eye" data-toggle-password="currentPassword" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="set-field">
+                                <span>New password</span>
+                                <div class="password-wrap">
+                                    <input type="password" id="newPassword" class="modern-input" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+                                    <button type="button" class="login-eye" data-toggle-password="newPassword" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
+                                <div class="pw-meter" aria-hidden="true"><span id="pwMeter"></span></div>
+                            </div>
+                            <div class="set-field">
+                                <span>Confirm new password</span>
+                                <div class="password-wrap">
+                                    <input type="password" id="confirmPassword" class="modern-input" autocomplete="new-password">
+                                    <button type="button" class="login-eye" data-toggle-password="confirmPassword" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary" id="saveLoginBtn">Update sign-in</button>
+                        </div>
+                    </form>
+
+                    <div class="set-security" id="twoFactorBox">
+                        <div class="tfa-head">
+                            <div>
+                                <h3>Two-factor authentication</h3>
+                                <p class="field-hint" id="twoFactorState">Add an authenticator app so a password alone cannot open this account.</p>
+                            </div>
+                            <span class="tfa-badge" id="twoFactorBadge" data-state="off">Off</span>
+                        </div>
+
+                        <div class="tfa-setup" id="twoFactorSetup" hidden>
+                            <div class="tfa-setup-grid">
+                                <div class="tfa-qr-card">
+                                    <div class="tfa-qr" id="twoFactorQr" role="img" aria-label="QR code for authenticator app"></div>
+                                    <p class="tfa-qr-caption">Scan with Google Authenticator, Authy, or 1Password</p>
+                                </div>
+                                <div class="tfa-setup-copy">
+                                    <ol class="tfa-steps">
+                                        <li>Open your authenticator app and choose add account.</li>
+                                        <li>Scan the QR code, or enter the key below by hand.</li>
+                                        <li>Type the 6-digit code the app shows to finish.</li>
+                                    </ol>
+                                    <div class="tfa-manual">
+                                        <span class="tfa-manual-label">Can't scan? Enter this key</span>
+                                        <div class="tfa-secret-row">
+                                            <code id="twoFactorSecret" class="tfa-secret"></code>
+                                            <button type="button" class="btn-secondary btn-small" id="twoFactorCopy" aria-label="Copy secret key">Copy</button>
+                                        </div>
+                                    </div>
+                                    <label class="set-field">
+                                        <span>Device name</span>
+                                        <input class="modern-input" id="twoFactorDeviceInput" maxlength="80" placeholder="e.g. iPhone, Pixel 8, Chrome on Windows" autocomplete="off">
+                                        <em class="field-hint">Detected from this browser. Change it if the authenticator is on another phone.</em>
+                                    </label>
+                                    <label class="set-field tfa-code-field">
+                                        <span>Authenticator code</span>
+                                        <input class="modern-input tfa-code-input" id="twoFactorCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" spellcheck="false">
+                                    </label>
+                                    <div class="set-actions tfa-setup-actions">
+                                        <button type="button" class="btn-primary" id="twoFactorConfirm">Confirm and turn on</button>
+                                        <button type="button" class="btn-ghost" id="twoFactorCancel">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tfa-device" id="twoFactorDevice" hidden>
+                            <div class="tfa-device-icon" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>
+                            </div>
+                            <div class="tfa-device-copy">
+                                <strong id="twoFactorDeviceName">Authenticator app</strong>
+                                <span id="twoFactorDeviceMeta">Connected</span>
+                            </div>
+                            <button type="button" class="btn-secondary btn-small" id="twoFactorRename">Rename</button>
+                        </div>
+
+                        <div class="set-actions tfa-idle-actions" id="twoFactorIdle">
+                            <button type="button" class="btn-secondary" id="twoFactorBegin">Set up 2FA</button>
+                            <button type="button" class="btn-ghost" id="twoFactorDisable" hidden>Turn 2FA off</button>
+                        </div>
+                    </div>
+
+                    <div class="set-security">
+                        <h3>Sessions</h3>
+                        <p class="field-hint">Browsers signed into Campaign Studio on this account. Your authenticator app is listed under Two-factor authentication above.</p>
+                        <div id="sessionList" class="access-log"></div>
+                        <div class="set-actions">
+                            <button type="button" class="btn-secondary" id="sessionRevokeAll">Sign out other devices</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <p>Campaign Studio · Mail in, mail out, one directory.</p>
+        </footer>
+    </main>
+
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="qrcode.min.js?v=20261104tfa"></script>
+    <script src="settings.js?v=20261124tha5"></script>
+</body>
+</html>

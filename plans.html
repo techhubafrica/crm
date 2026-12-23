@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Plans | Campaign Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+</head>
+<body class="public-page plan-page is-app-loading">
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo"><img src="assets/tha-logo.png" alt="Tech Hub Africa"></div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Opening plans…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+    <div class="land-nav-wrap">
+        <header class="land-nav">
+            <a class="public-brand" href="home.html">
+                <img src="assets/tha-logo.png" alt="Tech Hub Africa">
+                <span>Campaign Studio</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+            <nav class="public-links">
+                <a href="home.html#engines">Product</a>
+                <a href="home.html#security">Security</a>
+                <a href="plans.html" aria-current="page">Pricing</a>
+                <a href="login.html">Sign in</a>
+                <a class="btn-primary public-cta" href="login.html#create">Start free trial</a>
+            </nav>
+        </header>
+    </div>
+    <main class="plan-shell">
+        <header class="plan-intro">
+            <p class="page-kicker">Pricing</p>
+            <h1>Free, Starter, Growth, Enterprise, and Government.</h1>
+            <p class="public-lead">Growth is the plan most teams should use. Every plan starts with a 14-day free trial and 500 sends. No card is needed.</p>
+        </header>
+        <div class="plan-grid" id="planList"></div>
+    </main>
+    <footer class="site-foot">
+        <div class="site-foot-grid">
+            <div>
+                <a class="public-brand" href="home.html"><img src="assets/tha-logo.png" alt="Tech Hub Africa"><span>Campaign Studio</span></a>
+                <p>Mail for employees and external contacts, kept apart for each institution.</p>
+            </div>
+            <div>
+                <h3>Product</h3>
+                <a href="home.html#engines">Directory and contacts</a>
+                <a href="home.html#security">Security</a>
+                <a href="plans.html">Plans</a>
+                <a href="docs.html">API notes</a>
+            </div>
+            <div>
+                <h3>Studio</h3>
+                <a href="login.html">Sign in</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="status.html">Status</a>
+                <a href="mailto:events@techhubafrica.org">Contact</a>
+            </div>
+        </div>
+        <p class="site-foot-copy">Campaign Studio for institutions in every time zone.</p>
+    </footer>
+    <script>
+        const plans = [
+            ['free', 'Free', '$0', '3 seats · 500 contacts', '500 sends on the trial', ''],
+            ['starter', 'Nkabom Starter', '$49', 'Pipelines, surveys, WhatsApp and SMS logging', '2,000 sends / month', ''],
+            ['institution', 'Nkabom Growth', '$120', 'Automation, events, payments, and the assistant', '8,000 sends / month', 'Most teams'],
+            ['campus', 'Nkabom Enterprise', '$240', 'Multi-branch, advanced security, and API access', '20,000 sends / month', ''],
+            ['global', 'Government', '$960', 'Universities, government, and large networks', '100,000 sends / month', '']
+        ];
+        const host = document.getElementById('planList');
+        plans.forEach(([id, name, price, sends, blurb, badge]) => {
+            const card = document.createElement('a');
+            card.className = 'plan-card' + (badge ? ' is-featured' : '');
+            card.href = 'login.html#create';
+            card.innerHTML = '<span class="plan-badge"></span><h3></h3><strong></strong><p class="plan-sends"></p><p class="plan-blurb"></p><span class="plan-go">Create an account</span>';
+            const badgeEl = card.querySelector('.plan-badge');
+            if (badge) badgeEl.textContent = badge;
+            else badgeEl.remove();
+            card.querySelector('h3').textContent = name;
+            card.querySelector('strong').textContent = price + ' / year';
+            card.querySelector('.plan-sends').textContent = sends;
+            card.querySelector('.plan-blurb').textContent = blurb;
+            host.appendChild(card);
+        });
+    </script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="config.js?v=20261104view"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+</body>
+</html>

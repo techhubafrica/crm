@@ -1,0 +1,47 @@
+<IfModule mod_php.c>
+  AddHandler application/x-httpd-php .php
+</IfModule>
+<IfModule mod_php8.c>
+  AddHandler application/x-httpd-php .php
+</IfModule>
+
+Options -Indexes
+
+# Database dumps, shell scripts, and dotfiles never leave the server.
+RedirectMatch 404 ^/bulk-email-sender/(mysql|vendor)(/.*)?$
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (^|/)(mysql|vendor)(/|$) - [R=404,L]
+  # Short addresses: /bulk-email-sender/admin, /admin-login, /login, /dashboard.
+  RewriteCond %{REQUEST_URI} ^(.*/)(admin|admin-login|login|dashboard)/?$
+  RewriteRule ^(admin|admin-login|login|dashboard)/?$ %1%2.html [R=302,L]
+</IfModule>
+<FilesMatch "(\.(sql|sh|bak|log|ini|md|lock)|^\..*|^track\.public\.url)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Shared lists, open-tracking data, and SMTP secrets are not public files.
+<FilesMatch "^(library|opens|brevo\.secrets)\.json$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<FilesMatch "^(db|mailer|tenant|brevo\.config|db\.config|google\.config)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

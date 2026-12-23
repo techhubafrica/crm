@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>USSD | Nkabom</title>
+    <link rel="stylesheet" href="style.css?v=20261130nk">
+    <link rel="stylesheet" href="nkabom.css?v=20261130nk">
+</head>
+<body class="public-page">
+<main class="nk-phone" id="phone">
+    <h1>Nkabom</h1>
+    <p>For contacts without a smartphone. Use the organization code from the workspace slug.</p>
+    <form id="ussd" class="nk-form">
+        <input class="modern-input" id="org" placeholder="Organization code" required>
+        <input class="modern-input" id="identity" placeholder="Email or phone on file" required>
+        <input class="modern-input" id="choice" placeholder="1, 2 your note, or 3">
+        <button class="btn-primary" type="submit">Dial</button>
+    </form>
+    <ul id="screen"></ul>
+</main>
+<script>
+document.getElementById('ussd').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const response = await fetch('ussd.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            org: document.getElementById('org').value.trim(),
+            identity: document.getElementById('identity').value.trim(),
+            choice: document.getElementById('choice').value.trim()
+        })
+    });
+    const data = await response.json();
+    const screen = document.getElementById('screen');
+    screen.innerHTML = '';
+    const title = document.createElement('li');
+    title.textContent = data.screen || 'Nkabom';
+    screen.appendChild(title);
+    (data.lines || []).forEach((line) => {
+        const item = document.createElement('li');
+        item.textContent = line;
+        screen.appendChild(item);
+    });
+});
+</script>
+</body>
+</html>

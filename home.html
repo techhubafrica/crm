@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Campaign Studio | For institutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="land.css?v=20261124tha16">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+</head>
+<body class="public-page landing is-app-loading">
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo"><img src="assets/tha-logo.png" alt="Tech Hub Africa"></div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Opening Campaign Studio…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+
+    <div class="hx-ticker" aria-hidden="true">
+        <div class="hx-ticker-track">
+            <div class="hx-ticker-set">
+                <span data-i18n="land.tick.trial">14-day free trial</span><i>+</i>
+                <span data-i18n="land.tick.card">No card needed</span><i>+</i>
+                <span data-i18n="land.tick.isolated">Each institution stays isolated</span><i>+</i>
+                <span data-i18n="land.tick.chat">Platform team on chat</span><i>+</i>
+                <span data-i18n="land.tick.auth">SPF, DKIM, and DMARC</span><i>+</i>
+            </div>
+        </div>
+    </div>
+
+    <div class="land-nav-wrap">
+        <header class="land-nav">
+            <a class="public-brand" href="home.html">
+                <img src="assets/tha-logo.png" alt="Tech Hub Africa">
+                <span>Campaign Studio</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+            <nav class="public-links">
+                <div class="hx-nav-main">
+                    <a href="#plans" data-i18n="land.nav.pricing">Pricing</a>
+                    <div class="hx-drop">
+                        <button type="button" data-i18n="land.nav.product">Product</button>
+                        <div class="hx-menu">
+                            <a href="#audiences"><strong data-i18n="land.nav.audiences">Two audiences</strong><span data-i18n="land.nav.audiencesHint">Employees and external contacts</span></a>
+                            <a href="#control"><strong data-i18n="land.nav.composer">Composer and templates</strong><span data-i18n="land.nav.composerHint">Write, save, and send again</span></a>
+                            <a href="#replies"><strong data-i18n="land.nav.replies">Replies</strong><span data-i18n="land.nav.repliesHint">Threads come back to the team</span></a>
+                            <a href="#explore"><strong data-i18n="land.nav.insights">Insights</strong><span data-i18n="land.nav.insightsHint">Opens, clicks, and bounces</span></a>
+                        </div>
+                    </div>
+                    <div class="hx-drop">
+                        <button type="button" data-i18n="land.nav.solutions">Solutions</button>
+                        <div class="hx-menu">
+                            <a href="#audiences"><strong data-i18n="land.nav.employees">Employees</strong><span data-i18n="land.nav.employeesHint">Mail inside the institution</span></a>
+                            <a href="#audiences"><strong data-i18n="land.nav.external">External contacts</strong><span data-i18n="land.nav.externalHint">Clients, partners, and leads</span></a>
+                            <a href="login.html#create"><strong data-i18n="land.nav.trial">Free trial</strong><span data-i18n="land.nav.trialHint">14 days and 500 sends</span></a>
+                        </div>
+                    </div>
+                    <div class="hx-drop">
+                        <button type="button" data-i18n="land.nav.developers">Developers</button>
+                        <div class="hx-menu">
+                            <a href="docs.html"><strong data-i18n="land.nav.docs">API notes</strong><span data-i18n="land.nav.docsHint">How sends and the library work</span></a>
+                            <a href="status.html"><strong data-i18n="land.nav.status">Status</strong><span data-i18n="land.nav.statusHint">Whether the studio is up</span></a>
+                        </div>
+                    </div>
+                    <div class="hx-drop">
+                        <button type="button" data-i18n="land.nav.resources">Resources</button>
+                        <div class="hx-menu">
+                            <a href="#begin"><strong data-i18n="land.nav.begin">Get started</strong><span data-i18n="land.nav.beginHint">From account to first letter</span></a>
+                            <a href="#questions"><strong data-i18n="land.nav.questions">Questions</strong><span data-i18n="land.nav.questionsHint">Trial, domain, and plans</span></a>
+                            <a href="privacy.html"><strong data-i18n="land.nav.privacy">Privacy</strong><span data-i18n="land.nav.privacyHint">How tenant data is kept</span></a>
+                            <a href="mailto:events@techhubafrica.org"><strong data-i18n="land.nav.contact">Contact</strong><span data-i18n="land.nav.contactHint">Write to the studio</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="hx-nav-tools">
+                    <a class="hx-agent" id="hxHelp" href="#assist">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"></path><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"></path></svg>
+                        <span data-i18n="land.help">Help</span>
+                    </a>
+                    <div class="hx-drop hx-lang" data-i18n-skip>
+                        <button type="button" id="hxLangBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+                            <span id="hxLangFlag" aria-hidden="true">🇬🇧</span>
+                            <span id="hxLangCode">EN</span>
+                        </button>
+                        <div class="hx-menu" id="hxLangMenu" role="listbox">
+                            <button type="button" data-locale="en" role="option"><span aria-hidden="true">🇬🇧</span> English</button>
+                            <button type="button" data-locale="fr" role="option"><span aria-hidden="true">🇫🇷</span> Français</button>
+                            <button type="button" data-locale="es" role="option"><span aria-hidden="true">🇪🇸</span> Español</button>
+                            <button type="button" data-locale="pt" role="option"><span aria-hidden="true">🇵🇹</span> Português</button>
+                            <button type="button" data-locale="ar" role="option"><span aria-hidden="true">🇸🇦</span> العربية</button>
+                        </div>
+                    </div>
+                    <a class="hx-open" id="hxAccount" href="login.html" data-i18n-aria="land.account" aria-label="Account">
+                        <span data-i18n="land.openStudio">Open studio</span>
+                    </a>
+                </div>
+            </nav>
+        </header>
+    </div>
+
+    <main>
+        <div class="hx-pin">
+        <section class="hx-hero" aria-label="Campaign Studio">
+            <div class="hx-hero-copy">
+                <p class="hx-eyebrow" data-i18n="land.heroEyebrow">For every institution</p>
+                <h1><span data-i18n="land.heroBefore">Mail for your</span> <em data-i18n="land.heroAccent">entire institution.</em></h1>
+                <p class="hx-lead" data-i18n="land.heroLead">Employees and external contacts, one workspace, kept apart from every other organization.</p>
+                <a class="hx-btn" href="login.html#create">Start free trial</a>
+            </div>
+            <div class="hx-workspace">
+                <aside class="hx-rail">
+                    <div class="hx-rail-org">
+                        <span class="hx-rail-mark" aria-hidden="true">HC</span>
+                        <div>
+                            <strong>Harbor College</strong>
+                            <span data-i18n="land.stageWorkspace">Private workspace</span>
+                        </div>
+                    </div>
+                    <form class="hx-search" id="hxSearch" role="search" autocomplete="off">
+                        <svg class="hx-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l5 5"></path></svg>
+                        <label class="sr-only" for="hxQuery" data-i18n="land.search">Search</label>
+                        <input id="hxQuery" type="search" name="q" data-i18n-placeholder="land.searchPlaceholder" placeholder="Search the studio" autocomplete="off">
+                        <div class="hx-results" id="hxResults" hidden></div>
+                    </form>
+                    <nav class="hx-rail-nav">
+                        <a class="is-on" href="#explore" data-i18n="land.stageOverview">Overview</a>
+                        <a href="#audiences" data-i18n="land.nav.audiences">Two audiences</a>
+                        <a href="#control" data-i18n="land.nav.composer">Composer and templates</a>
+                        <a href="#replies" data-i18n="land.nav.replies">Replies</a>
+                        <a href="#explore" data-i18n="land.nav.insights">Insights</a>
+                    </nav>
+                </aside>
+                <article class="hx-board" aria-hidden="true">
+                    <header class="hx-board-top">
+                        <span class="hx-board-avatar">HC</span>
+                        <div>
+                            <small data-i18n="land.stageOwner">Institution</small>
+                            <strong>Harbor College</strong>
+                        </div>
+                    </header>
+                    <p class="hx-board-kicker" data-i18n="land.stageMonth">This month</p>
+                    <p class="hx-board-figure">2,480 <small data-i18n="land.stageSends">Sends</small></p>
+                    <ul class="hx-board-split">
+                        <li><i class="is-staff"></i><b>1,120</b><span data-i18n="land.nav.employees">Employees</span></li>
+                        <li><i class="is-out"></i><b>860</b><span data-i18n="land.nav.external">External contacts</span></li>
+                        <li><i class="is-reply"></i><b>24</b><span data-i18n="land.nav.replies">Replies</span></li>
+                    </ul>
+                    <div class="hx-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                </article>
+            </div>
+            <aside class="hx-insight" aria-hidden="true">
+                <span data-i18n="land.stageOpens">Opens</span>
+                <strong>68%</strong>
+                <p data-i18n="land.stageSubject">Staff briefing for this term</p>
+            </aside>
+            <a class="hx-cue" href="#plans" data-i18n="land.scrollCue">Scroll to explore</a>
+        </section>
+        </div>
+
+        <section class="hx-section" id="nkabom">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>Five parts of one relationship.</h2>
+                    <p class="hx-intro">Know the person, reach them where they already are, listen, get paid, and ask what to do next.</p>
+                </div>
+                <div class="hx-offers">
+                    <a class="hx-offer" href="login.html"><div><h3>Know</h3><p>One timeline for WhatsApp, calls, email, payments, surveys, and visits.</p></div></a>
+                    <a class="hx-offer" href="login.html"><div><h3>Reach</h3><p>Email, SMS, WhatsApp, and voice from one builder, with journeys for reminders and renewals.</p></div></a>
+                    <a class="hx-offer" href="login.html"><div><h3>Listen</h3><p>Surveys in English, Twi, Ga, Ewe, and French. A low score becomes a task.</p></div></a>
+                    <a class="hx-offer" href="login.html"><div><h3>Get paid</h3><p>Invoices and Mobile Money stay on the contact and the campaign.</p></div></a>
+                    <a class="hx-offer" href="login.html"><div><h3>Grow</h3><p>Ask who has not paid, who is leaving, and what to write next.</p></div></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section hx-darkband" id="plans">
+            <div class="hx-wrap hx-center">
+                <h2>Free, Starter, Growth, Enterprise, and Government.</h2>
+                <p class="hx-intro">Every workspace starts with 14 days and 500 sends. Growth is the plan most teams should use: automation, events, payments, and the assistant.</p>
+                <div class="hx-tabs" role="tablist">
+                    <button type="button" data-hx-tab="cards" aria-selected="true">Plans</button>
+                    <button type="button" data-hx-tab="table" aria-selected="false">Compare</button>
+                </div>
+                <div data-hx-panel="cards">
+                    <div class="hx-plans">
+                        <a class="hx-plan" href="login.html#create">
+                            <em>Starter</em>
+                            <h3>Nkabom Starter</h3>
+                            <strong>$49 <small>/ year</small></strong>
+                            <ul>
+                                <li>25 seats</li>
+                                <li>2,000 external contacts</li>
+                                <li>2,000 sends / month</li>
+                            </ul>
+                            <span class="hx-btn">Create an account</span>
+                        </a>
+                        <a class="hx-plan is-hot" href="login.html#create">
+                            <em>Most teams</em>
+                            <h3>Nkabom Growth</h3>
+                            <strong>$120 <small>/ year</small></strong>
+                            <ul>
+                                <li>100 seats</li>
+                                <li>8,000 external contacts</li>
+                                <li>8,000 sends / month</li>
+                            </ul>
+                            <span class="hx-btn">Create an account</span>
+                        </a>
+                        <a class="hx-plan" href="login.html#create">
+                            <em>Enterprise</em>
+                            <h3>Nkabom Enterprise</h3>
+                            <strong>$240 <small>/ year</small></strong>
+                            <ul>
+                                <li>400 seats</li>
+                                <li>20,000 external contacts</li>
+                                <li>20,000 sends / month</li>
+                            </ul>
+                            <span class="hx-btn">Create an account</span>
+                        </a>
+                        <a class="hx-plan" href="login.html#create">
+                            <em>Government</em>
+                            <h3>Government</h3>
+                            <strong>$960 <small>/ year</small></strong>
+                            <ul>
+                                <li>Network seats</li>
+                                <li>100,000 external contacts</li>
+                                <li>100,000 sends / month</li>
+                            </ul>
+                            <span class="hx-btn">Create an account</span>
+                        </a>
+                    </div>
+                </div>
+                <div data-hx-panel="table" hidden>
+                    <div class="hx-table-wrap">
+                        <table class="hx-table">
+                            <thead>
+                                <tr><th></th><th>Starter</th><th>Growth</th><th>Enterprise</th><th>Government</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>Yearly price</th><td>$49</td><td>$120</td><td>$240</td><td>$960</td></tr>
+                                <tr><th>Seats</th><td>25</td><td>100</td><td>400</td><td>Network</td></tr>
+                                <tr><th>External contacts</th><td>2,000</td><td>8,000</td><td>20,000</td><td>100,000</td></tr>
+                                <tr><th>Sends / month</th><td>2,000</td><td>8,000</td><td>20,000</td><td>100,000</td></tr>
+                                <tr><th>Own domain</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                                <tr><th>Platform chat</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                                <tr><th>Timeline and pipelines</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                                <tr><th>Journeys, events, payments</th><td></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                                <tr><th>Assistant and live dashboards</th><td></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                                <tr><th>Multi-branch, API, onboarding</th><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="hx-fine">Prices are the yearly total. A 14-day trial and 500 sends come first, with no card. The platform admin activates the paid term.</p>
+            </div>
+        </section>
+
+        <section class="hx-section" id="explore">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>Explore the rest of the studio.</h2>
+                    <p class="hx-intro">The same jobs an institution does after the account is open: people, mail, replies, and the record of what happened.</p>
+                </div>
+                <div class="hx-offers">
+                    <a class="hx-offer" href="#audiences">
+                        <div class="hx-offer-art one"></div>
+                        <div>
+                            <h3>Directory</h3>
+                            <p>Employees in one list. External contacts in another. Imports stay inside the institution.</p>
+                            <b>See the two lists</b>
+                        </div>
+                    </a>
+                    <a class="hx-offer" href="#control">
+                        <div class="hx-offer-art two"></div>
+                        <div>
+                            <h3>Composer</h3>
+                            <p>Write an internal note or an external letter, then keep a template for the next one.</p>
+                            <b>See the composer</b>
+                        </div>
+                    </a>
+                    <a class="hx-offer" href="#replies">
+                        <div class="hx-offer-art three"></div>
+                        <div>
+                            <h3>Replies</h3>
+                            <p>Answers come back to the team that sent the mail, in one thread list.</p>
+                            <b>See replies</b>
+                        </div>
+                    </a>
+                    <a class="hx-offer" href="#plans">
+                        <div class="hx-offer-art four"></div>
+                        <div>
+                            <h3>Plans and quota</h3>
+                            <p>Seats, contacts, and the monthly send allowance sit on the plan the institution chose.</p>
+                            <b>Compare plans</b>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section hx-enquiry" id="assist">
+            <div class="hx-wrap hx-enquiry-grid">
+                <div>
+                    <p class="hx-kicker">Platform team</p>
+                    <h2>Tell the platform team what you need.</h2>
+                    <p class="hx-intro">After you sign in, a chat on the workspace reaches the people who run the whole system. Use it when a domain, an import, or a plan gets stuck.</p>
+                    <div class="hx-chips">
+                        <button type="button" data-ask="Authenticate our sending domain">Authenticate our domain</button>
+                        <button type="button" data-ask="Import the employee directory">Import employees</button>
+                        <button type="button" data-ask="Raise this month's send allowance">Raise the allowance</button>
+                        <button type="button" data-ask="Explain a bounce">Explain a bounce</button>
+                    </div>
+                </div>
+                <form id="hxAsk" class="hx-enquiry-card">
+                    <div class="hx-chat-head">
+                        <span class="hx-chat-mark">PT</span>
+                        <div>
+                            <strong>Platform team</strong>
+                            <em>Replies in this workspace</em>
+                        </div>
+                        <span class="hx-chat-live">Online</span>
+                    </div>
+                    <div class="hx-chat-thread" aria-hidden="true">
+                        <p class="hx-chat-out">Can we authenticate harbor.edu before the next send?</p>
+                        <p class="hx-chat-in"><b>Platform team</b> SPF, DKIM, and DMARC are in Settings. I can open the workspace if a record does not match.</p>
+                    </div>
+                    <label class="sr-only" for="hxAskInput">What do you need help with?</label>
+                    <div class="hx-chat-compose">
+                        <input id="hxAskInput" type="text" maxlength="200" placeholder="What do you need help with?">
+                        <button class="hx-btn" type="submit">Continue</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="hx-section" id="audiences">
+            <div class="hx-wrap">
+                <div class="hx-split">
+                    <div>
+                        <p class="hx-kicker">Two audiences</p>
+                        <h2>One platform, two kinds of mail.</h2>
+                        <p class="hx-intro">Internal mail stays with employees. External mail goes to clients, leads, and partners, with an unsubscribe path.</p>
+                        <ul class="hx-list">
+                            <li>Import an org chart and write to a department.</li>
+                            <li>Keep external people in their own list.</li>
+                            <li>Hard bounces and unsubscribes stay out of the next send.</li>
+                        </ul>
+                    </div>
+                    <article class="hx-mock hx-two" aria-hidden="true">
+                        <header>
+                            <strong>Harbor College</strong>
+                            <span class="hx-pill">Kept apart</span>
+                        </header>
+                        <div class="hx-two-cols">
+                            <div class="hx-two-col is-staff">
+                                <p><b>Employees</b><span>Internal</span></p>
+                                <ul class="hx-people">
+                                    <li><i>AM</i><span>Ada Mensah</span><em>Faculty</em></li>
+                                    <li><i>KN</i><span>Kojo Nyarko</span><em>Registry</em></li>
+                                    <li><i>SB</i><span>Sara Boateng</span><em>Finance</em></li>
+                                </ul>
+                            </div>
+                            <div class="hx-two-col is-external">
+                                <p><b>External</b><span>Outside</span></p>
+                                <ul class="hx-people">
+                                    <li><i>LO</i><span>Luis Ortega</span><em>Partner</em></li>
+                                    <li><i>AD</i><span>Amina Diallo</span><em>Lead</em></li>
+                                    <li><i>RM</i><span>Ravi Mehta</span><em>Client</em></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div id="control">
+                    <div class="hx-center">
+                        <p class="hx-kicker">Hands on</p>
+                        <h2>You write. The studio keeps the record.</h2>
+                        <p class="hx-intro">Compose the letter, save a template, and see opens, clicks, replies, and bounces for that institution only.</p>
+                    </div>
+                    <div class="hx-trio">
+                        <article>
+                            <div class="hx-mini" aria-hidden="true">
+                                <strong>Staff briefing</strong>
+                                <span>Dear Ada, the term note is ready for staff.</span>
+                                <em>Send</em>
+                            </div>
+                            <h3>Compose</h3>
+                            <p>Internal updates and external letters start in the same composer.</p>
+                        </article>
+                        <article>
+                            <div class="hx-mini hx-mini-templates" aria-hidden="true">
+                                <p><b>Term briefing</b><span>Saved</span></p>
+                                <p><b>Partner update</b><span>Saved</span></p>
+                            </div>
+                            <h3>Templates</h3>
+                            <p>Save the letter once. The next send starts from that copy.</p>
+                        </article>
+                        <article>
+                            <ul class="hx-mini hx-mini-team" aria-hidden="true">
+                                <li><i>AM</i><span>Ada Mensah</span><em>Owner</em></li>
+                                <li><i>KN</i><span>Kojo Nyarko</span><em>Editor</em></li>
+                            </ul>
+                            <h3>Team</h3>
+                            <p>Add people, set roles, and turn an account off.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section hx-soft" id="replies">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>Bring people back with the mail you already send.</h2>
+                    <p class="hx-intro">Replies land with the team that owns them. Insights show what was opened, clicked, and bounced.</p>
+                </div>
+                <div class="hx-pair">
+                    <article>
+                        <p class="hx-kicker">Inbox</p>
+                        <h3>Replies stay with the sender</h3>
+                        <p>A shared thread list keeps the answer next to the letter, instead of scattering it across personal inboxes.</p>
+                        <ul class="hx-threads" aria-hidden="true">
+                            <li><i></i><span><b>Ada Mensah</b><em>We can join Thursday.</em></span><time>09:14</time></li>
+                            <li><i></i><span><b>Luis Ortega</b><em>Please send the partner list.</em></span><time>Yesterday</time></li>
+                            <li><i></i><span><b>Amina Diallo</b><em>Sharing this with the dean.</em></span><time>Mon</time></li>
+                        </ul>
+                    </article>
+                    <article>
+                        <p class="hx-kicker">Record</p>
+                        <h3>Opens, clicks, and bounces</h3>
+                        <p>Each institution sees its own history. Nothing from one workspace appears in another.</p>
+                        <div class="hx-record" aria-hidden="true">
+                            <div class="hx-chart hx-chart-ring"><b>68%</b></div>
+                            <ul>
+                                <li><b>68%</b><span>Opened</span></li>
+                                <li><b>14%</b><span>Clicked</span></li>
+                                <li><b>24</b><span>Replies</span></li>
+                            </ul>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section hx-darkband" id="security">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>The platform team, on every workspace.</h2>
+                    <p class="hx-intro">Institution admins run their own account. The platform team runs the system: plans, security, and a chat when someone is stuck.</p>
+                </div>
+                <div class="hx-help-grid">
+                    <article><span>1</span><h3>Connect</h3><p>SPF, DKIM, and DMARC are generated in Settings before an external send.</p></article>
+                    <article><span>2</span><h3>Import</h3><p>Bring in employees or external contacts. They stay on that tenant.</p></article>
+                    <article><span>3</span><h3>Fix</h3><p>Bounces and unsubscribes are left out of the next send.</p></article>
+                    <article><span>4</span><h3>Manage</h3><p>Upgrade the plan, seats, and monthly allowance from billing.</p></article>
+                    <article><span>5</span><h3>Ask</h3><p>Open the on-screen chat and the platform team replies in that workspace.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section" id="begin">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>How an institution begins.</h2>
+                    <p class="hx-intro">Four steps from the first account to the first real letter.</p>
+                </div>
+                <ol class="hx-steps">
+                    <li>Create the organization account with a work email.</li>
+                    <li>Choose a plan, sign in, then authenticate the sending domain.</li>
+                    <li>Import the first employees or external contacts.</li>
+                    <li>Send a test from Settings, then the first real mail from Compose.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="hx-section hx-soft" id="more">
+            <div class="hx-wrap">
+                <div class="hx-center">
+                    <h2>More in the studio.</h2>
+                    <p class="hx-intro">The same places you will use after the account exists.</p>
+                </div>
+                <div class="hx-more">
+                    <a href="plans.html"><i>01</i><strong>Plans</strong><span>Yearly prices and allowances</span></a>
+                    <a href="docs.html"><i>02</i><strong>API notes</strong><span>How sends and the library work</span></a>
+                    <a href="privacy.html"><i>03</i><strong>Privacy</strong><span>Tenant data stays apart</span></a>
+                    <a href="status.html"><i>04</i><strong>Status</strong><span>Current studio availability</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-section" id="questions">
+            <div class="hx-wrap">
+                <h2>Questions</h2>
+                <div class="hx-faq">
+                    <details open>
+                        <summary>What is Campaign Studio?</summary>
+                        <p>It is a mailing workspace for institutions. Each institution has its own people, letters, replies, and plan. A platform admin runs the system those institutions sit on.</p>
+                    </details>
+                    <details>
+                        <summary>Who is it for?</summary>
+                        <p>An institution that needs to write to employees and to people outside the organization, without mixing that data with another institution.</p>
+                    </details>
+                    <details>
+                        <summary>Can one institution see another?</summary>
+                        <p>No. Contacts, sends, and replies stay on that tenant. A platform admin can open one workspace to help, and that does not open the others.</p>
+                    </details>
+                    <details>
+                        <summary>How does the free trial work?</summary>
+                        <p>The account starts with 14 days and 500 sends. No card is taken on this page. The platform admin activates the yearly plan when you are ready.</p>
+                    </details>
+                    <details>
+                        <summary>How do we send from our own domain?</summary>
+                        <p>Settings generates the SPF, DKIM, and DMARC records. External mail waits until that domain can authenticate.</p>
+                    </details>
+                    <details>
+                        <summary>What if we get stuck?</summary>
+                        <p>Signed-in institution users have a chat on the screen. It reaches the platform team, who can also open that workspace and help directly.</p>
+                    </details>
+                    <details>
+                        <summary>Can we change the plan later?</summary>
+                        <p>Yes. Billing shows the current plan, the renewal, and the monthly allowance. A larger plan is requested there and activated by a platform admin.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="hx-close">
+            <h2>Your institution’s mail, in one workspace.</h2>
+            <p>Create the account, pick a plan, and sign in. The workspace opens after that.</p>
+            <a class="hx-btn hx-btn-light" href="login.html#create">Start free trial</a>
+        </section>
+    </main>
+
+    <footer class="hx-foot">
+        <div class="hx-wrap hx-foot-grid">
+            <div>
+                <a class="public-brand" href="home.html"><img src="assets/tha-logo.png" alt="Tech Hub Africa"><span>Campaign Studio</span></a>
+                <p>Mail for employees and external contacts, kept apart for each institution.</p>
+                <a class="hx-open" href="login.html"><span data-i18n="land.openStudio">Open studio</span></a>
+            </div>
+            <div>
+                <h3>Product</h3>
+                <a href="#audiences">Directory</a>
+                <a href="#control">Composer</a>
+                <a href="#replies">Replies</a>
+                <a href="#plans">Pricing</a>
+            </div>
+            <div>
+                <h3>Studio</h3>
+                <a href="login.html">Log in</a>
+                <a href="login.html#create">Start free trial</a>
+                <a href="docs.html">API notes</a>
+                <a href="status.html">Status</a>
+            </div>
+            <div>
+                <h3>Trust</h3>
+                <a href="#security">Security</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="mailto:events@techhubafrica.org">Contact</a>
+            </div>
+            <div>
+                <h3>Account</h3>
+                <a href="login.html">Institution sign-in</a>
+                <a href="admin-login.html">Platform admin</a>
+                <a href="plans.html">All plans</a>
+            </div>
+        </div>
+        <div class="hx-wrap hx-legal">
+            <p>Campaign Studio for institutions in every time zone.</p>
+            <nav>
+                <a href="privacy.html">Privacy</a>
+                <a href="status.html">Status</a>
+                <a href="docs.html">API notes</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="config.js?v=20261104view"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261124tha8"></script>
+    <script>
+        document.querySelectorAll('[data-hx-tab]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-hx-tab');
+                document.querySelectorAll('[data-hx-tab]').forEach((item) => {
+                    item.setAttribute('aria-selected', item === button ? 'true' : 'false');
+                });
+                document.querySelectorAll('[data-hx-panel]').forEach((panel) => {
+                    panel.hidden = panel.getAttribute('data-hx-panel') !== id;
+                });
+            });
+        });
+        const askForm = document.getElementById('hxAsk');
+        const askInput = document.getElementById('hxAskInput');
+        document.querySelectorAll('[data-ask]').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('[data-ask]').forEach((item) => item.classList.toggle('is-on', item === chip));
+                askInput.value = chip.getAttribute('data-ask');
+                askInput.focus();
+            });
+        });
+        function goCreate(email) {
+            const query = email ? '?email=' + encodeURIComponent(email) : '';
+            window.location.href = 'login.html' + query + '#create';
+        }
+        const LOCALES = typeof studioLocaleList === 'function' ? studioLocaleList() : [
+            { code: 'en', name: 'English', flag: '🇬🇧' },
+            { code: 'fr', name: 'Français', flag: '🇫🇷' },
+            { code: 'es', name: 'Español', flag: '🇪🇸' },
+            { code: 'pt', name: 'Português', flag: '🇵🇹' },
+            { code: 'ar', name: 'العربية', flag: '🇸🇦' }
+        ];
+        const langMenu = document.getElementById('hxLangMenu');
+        if (langMenu) {
+            langMenu.innerHTML = LOCALES.map((locale) => '<button type="button" data-locale="' + locale.code + '" role="option"><span aria-hidden="true">' + locale.flag + '</span> ' + locale.name + '</button>').join('');
+        }
+        const HX_FIND = [
+            { key: 'land.nav.pricing', hint: 'land.searchNote', href: '#plans', words: 'pricing price plan plans starter institution campus global tarif precio preço أسعار' },
+            { key: 'land.nav.security', hint: 'land.tick.auth', href: '#security', words: 'security domain spf dkim dmarc sécurité seguridad segurança الأمان' },
+            { key: 'land.nav.audiences', hint: 'land.nav.audiencesHint', href: '#audiences', words: 'directory employees contacts audience annuaire directorio diretório دليل موظف' },
+            { key: 'land.nav.composer', hint: 'land.nav.composerHint', href: '#control', words: 'compose composer template templates rédiger plantilla modelo قالب' },
+            { key: 'land.nav.replies', hint: 'land.nav.repliesHint', href: '#replies', words: 'reply replies inbox réponse respuesta resposta رد' },
+            { key: 'land.help', hint: 'land.tick.chat', href: '#assist', words: 'help chat support aide ayuda ajuda مساعدة' },
+            { key: 'land.nav.questions', hint: 'land.nav.questionsHint', href: '#questions', words: 'faq question questions trial' },
+            { key: 'land.nav.docs', hint: 'land.nav.docsHint', href: 'docs.html', words: 'api docs developer documentation' },
+            { key: 'land.nav.status', hint: 'land.nav.statusHint', href: 'status.html', words: 'status uptime état estado' },
+            { key: 'land.nav.privacy', hint: 'land.nav.privacyHint', href: 'privacy.html', words: 'privacy confidentialité privacidad privacidade خصوصية' },
+            { key: 'land.heroTrial', hint: 'land.nav.trialHint', href: 'login.html#create', words: 'trial signup sign up account créer cuenta conta تجربة' },
+            { key: 'land.account', hint: 'land.dashboard', href: 'login.html', words: 'login log in sign in compte cuenta conta حساب' }
+        ];
+        const searchForm = document.getElementById('hxSearch');
+        const searchInput = document.getElementById('hxQuery');
+        const searchResults = document.getElementById('hxResults');
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        function searchLabel(item) {
+            return typeof t === 'function' ? t(item.key) : item.key;
+        }
+        function searchHint(item) {
+            return typeof t === 'function' ? t(item.hint) : '';
+        }
+        function fold(value) {
+            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+        function matchingHits(query) {
+            const needle = fold(query.trim());
+            if (!needle) return HX_FIND.slice(0, 5);
+            return HX_FIND.filter((item) => {
+                const hay = fold(item.words + ' ' + searchLabel(item) + ' ' + searchHint(item));
+                return needle.split(/\s+/).every((part) => hay.includes(part));
+            });
+        }
+        function paintResults(query) {
+            const email = emailPattern.test(query.trim());
+            const hits = email ? [] : matchingHits(query);
+            searchResults.textContent = '';
+            if (email) {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'hx-hit';
+                row.textContent = (typeof t === 'function' ? t('land.searchEmail') : 'Start a trial with this email');
+                row.addEventListener('click', () => goCreate(query.trim()));
+                searchResults.appendChild(row);
+            } else if (!hits.length) {
+                const empty = document.createElement('p');
+                empty.className = 'hx-hit-empty';
+                empty.textContent = typeof t === 'function' ? t('land.searchEmpty') : 'Nothing matches that.';
+                searchResults.appendChild(empty);
+            } else {
+                hits.forEach((item) => {
+                    const row = document.createElement('a');
+                    row.className = 'hx-hit';
+                    row.href = item.href;
+                    const title = document.createElement('strong');
+                    title.textContent = searchLabel(item);
+                    const hint = document.createElement('span');
+                    hint.textContent = searchHint(item);
+                    row.append(title, hint);
+                    searchResults.appendChild(row);
+                });
+            }
+            searchResults.hidden = false;
+        }
+        searchInput.addEventListener('focus', () => paintResults(searchInput.value));
+        searchInput.addEventListener('input', () => paintResults(searchInput.value));
+        searchForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const query = searchInput.value.trim();
+            if (emailPattern.test(query)) {
+                goCreate(query);
+                return;
+            }
+            const hits = matchingHits(query);
+            if (hits.length) {
+                window.location.href = hits[0].href;
+                return;
+            }
+            paintResults(query);
+        });
+        document.addEventListener('click', (event) => {
+            if (!searchForm.contains(event.target)) searchResults.hidden = true;
+        });
+        function paintLang() {
+            const code = typeof currentStudioLocale === 'function' ? currentStudioLocale() : 'en';
+            const item = LOCALES.find((locale) => locale.code === code) || LOCALES[0];
+            document.getElementById('hxLangFlag').textContent = item.flag;
+            document.getElementById('hxLangCode').textContent = item.code.toUpperCase();
+            document.querySelectorAll('[data-locale]').forEach((button) => {
+                button.setAttribute('aria-selected', button.getAttribute('data-locale') === code ? 'true' : 'false');
+            });
+            if (typeof t === 'function') {
+                document.title = t('land.title');
+                document.getElementById('hxLangBtn').setAttribute('aria-label', t('common.language'));
+            }
+        }
+        document.getElementById('hxLangBtn').addEventListener('click', (event) => {
+            event.stopPropagation();
+            const drop = event.currentTarget.parentElement;
+            const open = drop.classList.toggle('is-open');
+            event.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.getElementById('hxLangMenu').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-locale]');
+            if (!button || typeof setStudioLocale !== 'function') return;
+            setStudioLocale(button.getAttribute('data-locale'));
+            paintLang();
+            button.closest('.hx-drop').classList.remove('is-open');
+            document.getElementById('hxLangBtn').setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.hx-lang.is-open').forEach((drop) => {
+                drop.classList.remove('is-open');
+                drop.querySelector('button').setAttribute('aria-expanded', 'false');
+            });
+        });
+        document.addEventListener('tha-locale', paintLang);
+        paintLang();
+        const workspaceLoggedIn = typeof isStudioLoggedIn === 'function' && isStudioLoggedIn('workspace');
+        const workspace = typeof readStudioScopeWorkspace === 'function'
+            ? readStudioScopeWorkspace('workspace')
+            : (typeof readStudioWorkspace === 'function' ? readStudioWorkspace('workspace') : null);
+        const platform = !!(workspace && workspace.role === 'platform');
+        document.querySelectorAll('a.hx-open').forEach((account) => {
+            if (workspaceLoggedIn && !platform) {
+                account.href = typeof studioDestination === 'function' ? studioDestination('workspace') : 'dashboard.html';
+                account.setAttribute('data-i18n-aria', 'land.dashboard');
+                const accountLabel = account.querySelector('span');
+                if (accountLabel) accountLabel.setAttribute('data-i18n', 'land.dashboard');
+                if (typeof t === 'function') {
+                    account.setAttribute('aria-label', t('land.dashboard'));
+                    if (accountLabel) accountLabel.textContent = t('land.dashboard');
+                }
+            } else {
+                account.href = 'login.html';
+            }
+        });
+        askForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            try { sessionStorage.setItem('tha_support_draft', askInput.value.trim()); } catch (e) { /* ignore */ }
+            goCreate('');
+        });
+        const fitTicker = () => {
+            const ticker = document.querySelector('.hx-ticker');
+            const track = document.querySelector('.hx-ticker-track');
+            const seed = track && track.querySelector('.hx-ticker-set');
+            if (!ticker || !track || !seed) return;
+            track.replaceChildren(seed);
+            let guard = 0;
+            while (track.scrollWidth < ticker.offsetWidth && guard++ < 24) {
+                track.appendChild(seed.cloneNode(true));
+            }
+            Array.from(track.children).forEach((node) => track.appendChild(node.cloneNode(true)));
+        };
+        const fitHero = () => {
+            const ticker = document.querySelector('.hx-ticker');
+            const nav = document.querySelector('.land-nav-wrap');
+            const chrome = (ticker ? ticker.offsetHeight : 0) + (nav ? nav.offsetHeight : 0);
+            document.documentElement.style.setProperty('--hx-chrome', chrome + 'px');
+        };
+        fitTicker();
+        fitHero();
+        window.addEventListener('resize', () => { fitTicker(); fitHero(); });
+        document.addEventListener('tha-locale', () => {
+            requestAnimationFrame(() => { fitTicker(); fitHero(); });
+        });
+        const hero = document.querySelector('.hx-hero');
+        if (hero && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            hero.addEventListener('pointermove', (event) => {
+                const box = hero.getBoundingClientRect();
+                hero.style.setProperty('--mx', (((event.clientX - box.left) / box.width) - 0.5).toFixed(3));
+                hero.style.setProperty('--my', (((event.clientY - box.top) / box.height) - 0.5).toFixed(3));
+            });
+            hero.addEventListener('pointerleave', () => {
+                hero.style.setProperty('--mx', '0');
+                hero.style.setProperty('--my', '0');
+            });
+        }
+        const pin = document.querySelector('.hx-pin');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const introStarted = performance.now();
+        const paintPin = (now) => {
+            document.body.classList.toggle('is-stuck', window.scrollY > 8);
+            if (!pin) return;
+            if (reduceMotion) {
+                pin.style.setProperty('--p', '1');
+                return;
+            }
+            const elapsed = Math.min(1, ((now || performance.now()) - introStarted) / 1100);
+            const intro = 1 - Math.pow(1 - elapsed, 3);
+            const distance = Math.max(pin.offsetHeight - window.innerHeight, 1);
+            const scrollP = Math.min(Math.max(window.scrollY / distance, 0), 1);
+            pin.style.setProperty('--p', Math.max(scrollP, intro * 0.86).toFixed(3));
+            if (intro < 1) requestAnimationFrame(paintPin);
+        };
+        requestAnimationFrame(paintPin);
+        window.addEventListener('scroll', () => paintPin(performance.now()), { passive: true });
+
+        const stages = document.querySelectorAll('#plans, #explore, #assist, #audiences, #control, #replies, #security, #begin, #more, #questions, .hx-close, .hx-foot');
+        const scrubTargets = document.querySelectorAll('#plans, .hx-close');
+        const paintStages = () => {
+            scrubTargets.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                const span = Math.max(rect.height + window.innerHeight, 1);
+                const seen = window.innerHeight - rect.top;
+                el.style.setProperty('--s', Math.min(Math.max(seen / span, 0), 1).toFixed(3));
+            });
+        };
+        if (!reduceMotion) {
+            document.body.classList.add('hx-motion');
+            const reveal = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-in');
+                    reveal.unobserve(entry.target);
+                });
+            }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+            stages.forEach((el) => reveal.observe(el));
+            paintStages();
+            window.addEventListener('scroll', paintStages, { passive: true });
+            window.addEventListener('resize', paintStages);
+        }
+    </script>
+</body>
+</html>

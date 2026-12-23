@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Campaign Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="canvas.css?v=20261124tha5">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
+</head>
+<body class="is-app-loading">
+
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo">
+                <img src="assets/studio-mark.svg" alt="">
+            </div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Preparing workspace…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="logo brand-mark"></div>
+                <h1>Campaign Studio</h1>
+            </div>
+            <nav class="app-nav" data-app-nav="campaign"></nav>
+        </header>
+
+        <div class="page-hero">
+            <p class="page-kicker">Compose</p>
+            <p class="page-lead">Write the letter and watch it land in the desk beside you. Send yourself a test, hold the launch for a quieter hour, or try two subjects on the same list.</p>
+        </div>
+
+        <div class="compose-stage">
+        <div class="glass-card">
+            <form id="emailForm">
+                <section class="studio-panel">
+                    <header class="studio-panel-head">
+                        <span class="studio-step">01</span>
+                        <div>
+                            <h2>Sender identity</h2>
+                            <p>The verified mailbox and the reply address people will see.</p>
+                        </div>
+                    </header>
+
+                <div class="field-pair">
+                <div class="form-section">
+                    <label for="fromName" class="form-label">Sender name</label>
+                    <input type="text" id="fromName" class="modern-input" placeholder="Sender display name" required>
+                </div>
+
+                <div class="form-section">
+                    <label for="fromEmail" class="form-label">From email</label>
+                    <input type="email" id="fromEmail" class="modern-input" placeholder="Set in Settings" readonly aria-describedby="fromEmailHint">
+                    <p class="field-hint" id="fromEmailHint">Set by your institution's sender settings.</p>
+                </div>
+                </div>
+
+                <div class="form-section">
+                    <label class="switch-row" for="repliesEnabled">
+                        <span class="switch">
+                            <input type="checkbox" id="repliesEnabled" checked>
+                            <span class="switch-ui" aria-hidden="true"></span>
+                        </span>
+                        <span class="switch-copy">
+                            <span class="switch-title">Allow replies</span>
+                            <!-- <span class="field-hint">When on, recipients can reply to the address below. Turn it off to prefix the subject with <code>NoReply:</code> and start the message with “This inbox is not monitored…”, so the inbox list shows it is non-repliable before anyone opens it.</span> -->
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-section" id="replyToSection">
+                    <label for="senderEmail" class="form-label">Reply-To email</label>
+                    <input type="email" id="senderEmail" class="modern-input" placeholder="Reply address" required>
+                    <p class="field-hint">Replies go here. This can differ from From.</p>
+                </div>
+                </section>
+
+                <section class="studio-panel">
+                    <header class="studio-panel-head">
+                        <span class="studio-step">02</span>
+                        <div>
+                            <h2>Recipients</h2>
+                            <p>An internal audience, an external group, or a one-off list for this send.</p>
+                        </div>
+                    </header>
+
+                <div class="form-section">
+                    <label for="eventSelect" class="form-label">Target audience</label>
+                    <select id="eventSelect" class="modern-input">
+                        <option value="">One-off list (not saved to an event)</option>
+                    </select>
+                </div>
+                <div class="form-section">
+                    <label for="departmentSelect" class="form-label">Department or unit</label>
+                    <select id="departmentSelect" class="modern-input">
+                        <option value="">Do not load a department</option>
+                    </select>
+                    <p class="field-hint">Loads every active employee tagged with that department. Use this for internal mail to Finance or a campus.</p>
+                    <!-- <p class="field-hint">Choose Hackathon, Startup Pitch, or another event to load that group. Manage lists on the <a href="events.html">Events</a> page. Each address in Recipients gets its own email.</p> -->
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">
+                        Recipients
+                        <span class="badge" id="recipientCount">0 emails</span>
+                    </label>
+                    <p class="field-hint">Paste one person per line as <code>Name, email</code> or <code>Name-email</code>, or upload a spreadsheet with Name and Email columns.</p>
+
+                    <div class="dropzone" id="dropzone">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <p>Drag & drop a <strong>.csv</strong>, <strong>.txt</strong>, or <strong>Excel</strong> file here</p>
+                        <span>or</span>
+                        <button type="button" class="btn-browse" id="browseBtn">Browse Files</button>
+                        <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+                    </div>
+
+                    <textarea id="recipients" class="modern-input" rows="4" placeholder="Name, email@example.com&#10;Name-email@example.com" required></textarea>
+                        <div class="row-actions tight-actions manager-only">
+                        <button type="button" class="btn-secondary btn-small" id="savePeopleBtn">Save people to selected event</button>
+                    </div>
+                </div>
+
+                <div class="segment-panel">
+                    <div class="field-pair">
+                        <div class="form-section">
+                            <label for="segmentSelect" class="form-label">Saved segment</label>
+                            <select id="segmentSelect" class="modern-input">
+                                <option value="">All matching people</option>
+                            </select>
+                        </div>
+                        <div class="form-section">
+                            <label for="segmentGender" class="form-label">Gender</label>
+                            <input type="text" id="segmentGender" class="modern-input" placeholder="e.g. male">
+                        </div>
+                    </div>
+                    <div class="field-pair">
+                        <div class="form-section">
+                            <label for="segmentEthnicity" class="form-label">Ethnicity or heritage</label>
+                            <input type="text" id="segmentEthnicity" class="modern-input" placeholder="e.g. Latina">
+                        </div>
+                        <div class="form-section">
+                            <label for="segmentCountry" class="form-label">Country or tag</label>
+                            <input type="text" id="segmentCountry" class="modern-input" placeholder="Country, or a tag such as faculty">
+                        </div>
+                    </div>
+                    <div class="row-actions tight-actions">
+                        <button type="button" class="btn-secondary btn-small" id="applySegmentBtn">Send only this segment</button>
+                        <a class="btn-secondary btn-small" href="people.html">Edit people and segments</a>
+                    </div>
+                    <p class="field-hint">Segments use the profiles captured from spreadsheets: gender, ethnicity, language, country, city, department, and tags. People who unsubscribed or hard-bounced are left out.</p>
+                </div>
+                </section>
+
+                <section class="studio-panel">
+                    <header class="studio-panel-head">
+                        <span class="studio-step">03</span>
+                        <div>
+                            <h2>Editor</h2>
+                            <p>Plain text for an internal note, or a template and images for an external letter.</p>
+                        </div>
+                    </header>
+
+                <div class="form-section">
+                    <label for="templateSelect" class="form-label">Message template</label>
+                    <select id="templateSelect" class="modern-input">
+                        <option value="">Write a new message</option>
+                    </select>
+                    <div class="row-actions tight-actions">
+                        <button type="button" class="btn-secondary btn-small" id="applyTemplateBtn">Apply template</button>
+                        <button type="button" class="btn-secondary btn-small" id="saveTemplateBtn">Save as template</button>
+                        <button type="button" class="btn-secondary btn-small" id="updateTemplateBtn">Update template</button>
+                        <button type="button" class="btn-secondary btn-small" id="downloadTemplateBtn">Download template</button>
+                    </div>
+                    <!-- <p class="field-hint">Templates are stored in this browser. Manage them on the <a href="templates.html">Templates</a> page. <code>{{event_name}}</code> becomes the selected event name.</p> -->
+                </div>
+
+                <div class="form-section">
+                    <label for="subject" class="form-label">Subject Line</label>
+                    <input type="text" id="subject" class="modern-input" placeholder="Campaign subject" required>
+                </div>
+
+                <div class="form-section">
+                    <label for="subjectB" class="form-label">Second subject <span class="badge">Optional</span></label>
+                    <input type="text" id="subjectB" class="modern-input" placeholder="A different line for half the list">
+                    <p class="field-hint">Even rows keep the first subject. Odd rows get this one, so Sends can show which line was opened.</p>
+                    <div class="row-actions tight-actions" id="subjectSparks"></div>
+                </div>
+
+                <div class="form-section">
+                    <label for="message" class="form-label">Message Body</label>
+                    <textarea id="message" class="modern-input" rows="8" placeholder="Campaign message" required></textarea>
+                    <p class="field-hint">Each named recipient is greeted as <code>Dear Samuel Okyere</code>. You can also place <code>{{to_name}}</code> in the message yourself.</p>
+                    <label class="form-label">Flyer or image in the body</label>
+                    <div class="dropzone" id="flyerDropzone">
+                        <p>Add a flyer, poster, or photo inside the message</p>
+                        <button type="button" class="btn-browse" id="flyerBrowseBtn">Choose image</button>
+                        <input type="file" id="flyerInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+                    </div>
+                    <div id="flyerList" class="flyer-list"></div>
+                    <div id="campaignLogoPreviewWrap" class="logo-preview-wrap hidden">
+                        <img id="campaignLogoPreview" class="logo-preview" alt="Template logo preview">
+                    </div>
+                </div>
+                </section>
+
+                <section class="studio-panel">
+                    <header class="studio-panel-head">
+                        <span class="studio-step">04</span>
+                        <div>
+                            <h2>Attachments</h2>
+                            <p>Optional files, kept small enough to travel with the letter.</p>
+                        </div>
+                    </header>
+
+                <div class="form-section">
+                    <label class="form-label">
+                        Attachments
+                        <span class="badge">Optional</span>
+                    </label>
+                    <p class="field-hint">Add documents only if this campaign needs them. You can send without any files. Each file must be 2 MB or smaller.</p>
+                    <div class="dropzone" id="attachmentDropzone">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                        <p>Drag & drop files here</p>
+                        <span>or</span>
+                        <button type="button" class="btn-browse" id="attachmentBrowseBtn">Choose files</button>
+                        <input type="file" id="attachmentInput" multiple hidden>
+                    </div>
+                    <ul id="attachmentList" class="attachment-list"></ul>
+                </div>
+                </section>
+
+                <section class="studio-panel">
+                    <header class="studio-panel-head">
+                        <span class="studio-step">05</span>
+                        <div>
+                            <h2>Schedule and queue</h2>
+                            <p>Send now, or pace later batches. Pause or stop the queue while this tab stays open.</p>
+                        </div>
+                    </header>
+
+                <div class="form-section">
+                    <label class="form-label">Sending mode</label>
+                    <div class="send-mode-pills" role="radiogroup" aria-label="Sending mode">
+                        <label class="send-mode-pill">
+                            <input type="radio" name="sendMode" id="sendModeImmediate" value="immediate" checked>
+                            <span>Send now</span>
+                        </label>
+                        <label class="send-mode-pill">
+                            <input type="radio" name="sendMode" id="sendModeBatch" value="batch">
+                            <span>Batch send</span>
+                        </label>
+                    </div>
+                    <p class="field-hint">Send now and batch both move many messages at once. In batch mode, later groups stay pending until their timer. Accepted means the mail server took the message. Inbox placement still depends on your domain’s SPF, DKIM, and DMARC, a wanted list, and the unsubscribe link this studio adds. No tool can force the Primary tab.</p>
+
+                    <div class="reminder-panel">
+                        <label class="switch-row" for="holdEnabled">
+                            <span class="switch">
+                                <input type="checkbox" id="holdEnabled">
+                                <span class="switch-ui" aria-hidden="true"></span>
+                            </span>
+                            <span class="switch-copy">
+                                <span class="switch-title">Hold the launch until a time you choose</span>
+                            </span>
+                        </label>
+                        <div id="holdSettings" class="batch-settings hidden">
+                            <div class="form-section">
+                                <label for="holdUntil" class="form-label">Start at</label>
+                                <input type="datetime-local" id="holdUntil" class="modern-input">
+                                <p class="field-hint" id="holdHint">This tab stays open and starts the queue at that time. Pause and stop still work.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="batchSettings" class="batch-settings hidden">
+                        <div class="batch-fields">
+                            <div class="form-section">
+                                <label for="batchSize" class="form-label">Emails per batch</label>
+                                <input type="number" id="batchSize" class="modern-input" min="1" max="1000" step="1" value="20" placeholder="Count">
+                                <p class="field-hint" id="batchSizeHint">This is how many addresses go in each batch. You can change it after the list is loaded.</p>
+                            </div>
+                            <div class="form-section">
+                                <label for="batchInterval" class="form-label">Minutes between batches</label>
+                                <input type="number" id="batchInterval" class="modern-input" min="1" max="120" step="1" value="2" placeholder="Minutes">
+                                <p class="field-hint" id="batchIntervalHint">Wait this many minutes after a batch is sent before the next one starts. You can change this anytime before launch.</p>
+                            </div>
+                        </div>
+                        <p class="field-hint" id="batchPreview">Enter recipients and emails per batch. The list is grouped into Batch 1, Batch 2, and so on automatically. After a batch is sent, the next wait starts. Keep this tab open until every batch is done.</p>
+                        <div class="batch-groups-heading hidden" id="batchGroupsHeading">
+                            <span class="form-label">Grouped batches</span>
+                            <span class="badge" id="batchGroupCount">0 batches</span>
+                        </div>
+                        <div id="batchList" class="batch-list hidden"></div>
+                    </div>
+
+                    <div class="reminder-panel">
+                        <label class="switch-row" for="reminderEnabled">
+                            <span class="switch">
+                                <input type="checkbox" id="reminderEnabled">
+                                <span class="switch-ui" aria-hidden="true"></span>
+                            </span>
+                            <span class="switch-copy">
+                                <span class="switch-title">Send a reminder if they stay quiet</span>
+                            </span>
+                        </label>
+                        <div id="reminderSettings" class="batch-settings hidden">
+                            <div class="batch-fields">
+                                <div class="form-section">
+                                    <label for="reminderDelayValue" class="form-label" data-i18n="compose.reminder.delay">Wait after sending</label>
+                                    <div class="batch-fields" style="grid-template-columns: 1fr 1fr; gap: .65rem;">
+                                        <input type="number" id="reminderDelayValue" class="modern-input" min="1" max="20160" value="24" aria-label="Reminder delay amount">
+                                        <select id="reminderDelayUnit" class="modern-input" aria-label="Reminder delay unit">
+                                            <option value="minutes" data-i18n="compose.reminder.minutes">Minutes</option>
+                                            <option value="hours" selected data-i18n="compose.reminder.hours">Hours</option>
+                                        </select>
+                                    </div>
+                                    <input type="hidden" id="reminderHours" value="24">
+                                </div>
+                                <div class="form-section">
+                                    <label for="reminderCondition" class="form-label" data-i18n="compose.reminder.onlyIf">Only if</label>
+                                    <select id="reminderCondition" class="modern-input">
+                                        <option value="not_opened" data-i18n="compose.reminder.notOpened">They have not opened</option>
+                                        <option value="not_clicked" data-i18n="compose.reminder.notClicked">They have not clicked</option>
+                                        <option value="not_replied" data-i18n="compose.reminder.notReplied">They have not replied</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-section">
+                                <label for="reminderSubject" class="form-label">Reminder subject</label>
+                                <input type="text" id="reminderSubject" class="modern-input" placeholder="Still waiting on you">
+                            </div>
+                            <div class="form-section">
+                                <label for="reminderMessage" class="form-label">Reminder message</label>
+                                <textarea id="reminderMessage" class="modern-input" rows="3" placeholder="A short follow-up if they have not responded."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="clearBtn">Clear All</button>
+                    <button type="button" class="btn-secondary" id="sendTestBtn">Send a test to me</button>
+                    <button type="submit" class="btn-primary" id="sendBtn">
+                        <span class="btn-text">Launch Campaign</span>
+                        <span class="btn-loader hidden">
+                            <svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="31.4 31.4" /></svg>
+                            Sending...
+                        </span>
+                    </button>
+                </div>
+            </form>
+
+            <div id="progressSection" class="progress-section hidden">
+                <div class="progress-header">
+                    <span id="progressStatus">Initializing...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat success"><span id="statSuccess">0</span> Sent</div>
+                    <div class="stat failed"><span id="statFailed">0</span> Failed</div>
+                    <div class="stat pending"><span id="statPending">0</span> Pending</div>
+                    <div class="stat batches hidden" id="statBatchesWrap"><span id="statBatches">0/0</span> Batches done</div>
+                </div>
+                <div class="row-actions tight-actions hidden" id="batchProgressActions">
+                    <button type="button" class="btn-secondary btn-small" id="pauseBatchBtn">Pause</button>
+                    <button type="button" class="btn-secondary btn-small" id="stopBatchBtn">Stop campaign</button>
+                </div>
+                <ul id="failedList" class="failed-list hidden"></ul>
+            </div>
+        </div>
+
+        <aside class="letter-desk" id="letterDesk">
+            <div class="letter-desk-head">
+                <p class="page-kicker">Letter desk</p>
+                <h2>How it will land</h2>
+                <p>The first person on the list, as their inbox will show the letter.</p>
+            </div>
+            <div class="desk-switch" role="tablist" aria-label="Preview size">
+                <button type="button" class="is-on" id="deskLetter" role="tab" aria-selected="true">Letter</button>
+                <button type="button" id="deskPhone" role="tab" aria-selected="false">Phone</button>
+            </div>
+            <div class="inbox-frame" id="inboxFrame">
+                <div class="inbox-chrome" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p class="inbox-kicker">Inbox</p>
+                <p class="inbox-from" id="deskFrom">Campaign Studio</p>
+                <p class="inbox-subject" id="deskSubject">Your subject will appear here</p>
+                <p class="inbox-alt hidden" id="deskAlt"></p>
+                <div class="inbox-body" id="deskBody"></div>
+            </div>
+            <ul class="preflight" id="preflight"></ul>
+            <p class="field-hint" id="deskSample"></p>
+        </aside>
+        </div>
+
+        <footer class="app-footer">
+            <p>Campaign Studio for institutions in every time zone. <a href="home.html">About the studio</a></p>
+        </footer>
+    </main>
+
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261106i18n"></script>
+    <script src="ui.js?v=20261201sx11"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="index.js?v=20261116desk"></script>
+</body>
+</html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Admin | Campaign Studio</title>
+    <link rel="stylesheet" href="style.css?v=20261124tha">
+    <link rel="stylesheet" href="aurora.css?v=20261029s">
+    <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
+    <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
+    <link rel="stylesheet" href="canvas.css?v=20261201drop">
+    <link rel="stylesheet" href="bloom.css?v=20261124tha5">
+    <link rel="stylesheet" href="motion.css?v=20261124tha5">
+    <link rel="stylesheet" href="screens.css?v=20261124tha5">
+    <link rel="stylesheet" href="dashboard-glow.css?v=20261201drop">
+    <link rel="stylesheet" href="admin-stage.css?v=20261201google2">
+</head>
+<body class="is-app-loading is-glass-dash is-admin-console">
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="app-loader-card">
+            <div class="logo"><img src="assets/studio-mark.svg" alt=""></div>
+            <div class="app-loader-orbit" aria-hidden="true"><span></span></div>
+            <p class="app-loader-title">Campaign Studio</p>
+            <p class="app-loader-status">Opening the admin dashboard…</p>
+            <div class="app-loader-track"><span class="app-loader-fill"></span></div>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="header-brand"><div class="logo brand-mark"></div><h1>Admin</h1></div>
+            <nav class="app-nav" data-app-nav="admin"></nav>
+        </header>
+        <div class="studio-main">
+            <div class="dash-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <section class="dash-hero admin-hero">
+                <div class="dash-lights" aria-hidden="true"><span></span><span></span><span></span><i></i><i></i><i></i><i></i><i></i></div>
+                <div>
+                    <p class="dash-now" id="adminNow"></p>
+                    <p class="page-kicker">Platform admin</p>
+                    <h2 class="dash-title" id="adminTitle">Overview</h2>
+                    <p class="page-lead" id="adminLead">How the platform is doing: institutions, subscriptions, delivery, and what needs a decision.</p>
+                    <div class="dash-meta" id="adminMeta"></div>
+                </div>
+                <div class="dash-hero-actions">
+                    <button class="btn-secondary" type="button" id="adminGoActivity">Review activity</button>
+                    <button class="btn-primary" type="button" id="adminGoProvision" hidden>Provision an institution</button>
+                    <button class="btn-secondary" type="button" id="adminAddUserOpen" hidden>Add a user</button>
+                    <button class="btn-secondary" type="button" id="adminRefresh">Refresh</button>
+                </div>
+            </section>
+            <div class="admin-view" data-admin-view="overview">
+            <div class="dash-banner hidden" id="adminNoticeLive" role="status"></div>
+            <section class="dash-bento admin-bento" id="adminMetrics"></section>
+
+            <section class="glass-card dash-panel" id="adminPulsePreview">
+                <div class="dash-panel-head">
+                    <h2>Across the platform</h2>
+                    <a class="dash-panel-link" href="admin.html#activity">Open activity</a>
+                </div>
+                <div class="pulse-grid" id="adminPulsePreviewGrid"></div>
+            </section>
+
+            <section class="glass-card dash-panel" id="adminAttentionPanel">
+                <div class="dash-panel-head">
+                    <h2>Needs attention</h2>
+                    <span class="dash-panel-link" id="adminAttentionCount"></span>
+                </div>
+                <div class="attention-list" id="adminAttention"></div>
+            </section>
+
+            <section class="glass-card dash-panel" data-notice-board="preview">
+                <div class="dash-panel-head">
+                    <h2>Notifications</h2>
+                    <div class="notice-tools">
+                        <label class="notice-select-all"><input type="checkbox" data-notice-select> Select</label>
+                        <button type="button" class="btn-ghost btn-small" data-notice-delete disabled>Delete</button>
+                        <a class="dash-panel-link" data-notice-open href="admin.html#notifications">Open</a>
+                    </div>
+                </div>
+                <div class="notice-list" data-notice-list></div>
+            </section>
+
+            <section class="dash-split dash-split--wide">
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head"><h2>Growth</h2><span class="dash-panel-link">Last 6 months</span></div>
+                    <div class="growth-legend"><span class="growth-key growth-key--mail">Emails delivered</span><span class="growth-key growth-key--org">New institutions</span></div>
+                    <div class="growth-chart" id="adminGrowth" role="img" aria-label="Emails delivered and new institutions per month"></div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head"><h2>Plan mix</h2><span class="dash-panel-link" id="adminMixTotal"></span></div>
+                    <div class="plan-mix" id="adminMix"></div>
+                </article>
+            </section>
+            <section class="dash-split">
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head"><h2>Top senders this month</h2></div>
+                    <div class="signup-list" id="adminTop"></div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head"><h2>Newest sign-ups</h2></div>
+                    <div class="signup-list" id="adminSignups"></div>
+                </article>
+            </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="activity" hidden>
+                <div id="adminPulseGroups"></div>
+                <section class="dash-split dash-split--wide">
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head">
+                            <h2>Needs a look</h2>
+                            <span class="dash-panel-link" id="adminWatchCount"></span>
+                        </div>
+                        <p class="field-hint">Open signals, approvals, unpaid invoices, and field submissions from every institution.</p>
+                        <div class="log-tools">
+                            <label class="notice-select-all"><input type="checkbox" id="adminWatchSelect"> Select</label>
+                            <button type="button" class="btn-ghost btn-small" id="adminDeleteWatch" disabled>Delete</button>
+                        </div>
+                        <div class="activity-feed" id="adminWatch"></div>
+                    </article>
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head">
+                            <h2>Latest moves</h2>
+                            <span class="dash-panel-link">Newest first</span>
+                        </div>
+                        <div class="admin-filters" id="adminFeedFilters" role="tablist" aria-label="Filter activity"></div>
+                        <div class="log-tools">
+                            <label class="notice-select-all"><input type="checkbox" id="adminFeedSelect"> Select</label>
+                            <button type="button" class="btn-ghost btn-small" id="adminDeleteFeed" disabled>Delete</button>
+                        </div>
+                        <div class="activity-feed" id="adminFeed"></div>
+                    </article>
+                </section>
+                <section class="glass-card dash-panel">
+                    <div class="dash-panel-head">
+                        <h2>Institution pulse</h2>
+                        <span class="dash-panel-link" id="adminPulseCount"></span>
+                    </div>
+                    <div class="admin-tools">
+                        <input class="modern-input" id="adminPulseSearch" type="search" placeholder="Search institutions" aria-label="Search institution activity">
+                    </div>
+                    <div class="people-table-wrap">
+                        <table class="people-table admin-table">
+                            <thead>
+                                <tr><th>Institution</th><th>Programs</th><th>Registrations</th><th>Automations</th><th>Messages</th><th>Members</th><th>Signals</th><th>Invoices</th><th>Deals</th><th></th></tr>
+                            </thead>
+                            <tbody id="adminPulseOrgs"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="notifications" hidden>
+                <section class="glass-card dash-panel" data-notice-board="full">
+                    <div class="dash-panel-head">
+                        <h2 data-notice-count>Notifications</h2>
+                        <div class="notice-tools">
+                            <label class="notice-select-all"><input type="checkbox" data-notice-select> Select</label>
+                            <button type="button" class="notice-filter is-on" data-notice-filter="all">All</button>
+                            <button type="button" class="notice-filter" data-notice-filter="unread">Unread</button>
+                            <button type="button" class="btn-ghost btn-small" data-notice-read>Mark all read</button>
+                            <button type="button" class="btn-ghost btn-small" data-notice-delete disabled>Delete</button>
+                        </div>
+                    </div>
+                    <div class="notice-list" data-notice-list></div>
+                </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="institutions" hidden>
+            <section class="glass-card dash-panel" id="adminTenants">
+                <div class="dash-panel-head">
+                    <h2>Institutions</h2>
+                    <div class="dash-panel-tools">
+                        <span class="dash-panel-link" id="adminCount"></span>
+                        <label class="notice-select-all"><input type="checkbox" id="adminOrgSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="adminDeleteOrgs" disabled>Delete</button>
+                        <button type="button" class="btn-secondary btn-small" id="adminExportOrgs">Export CSV</button>
+                    </div>
+                </div>
+                <div class="admin-tools">
+                    <input class="modern-input" id="adminSearch" type="search" placeholder="Search by institution, owner email, or country" aria-label="Search institutions">
+                    <div class="admin-filters" id="adminFilters" role="tablist" aria-label="Filter by status">
+                        <button type="button" class="is-on" data-filter="all">All</button>
+                        <button type="button" data-filter="active">Active</button>
+                        <button type="button" data-filter="trialing">Trial</button>
+                        <button type="button" data-filter="unassigned">No plan</button>
+                        <button type="button" data-filter="pending">Pending</button>
+                        <button type="button" data-filter="suspended">Suspended</button>
+                        <button type="button" data-filter="expired">Expired</button>
+                    </div>
+                </div>
+                <div class="people-table-wrap">
+                    <table class="people-table admin-table">
+                        <thead>
+                            <tr><th class="row-check"></th><th>Institution</th><th>Plan</th><th>Status</th><th>Sends this month</th><th>Activity</th><th></th></tr>
+                        </thead>
+                        <tbody id="adminOrgs"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="glass-card dash-panel" id="adminOrgEdit" hidden>
+                <div class="dash-panel-head">
+                    <h2 id="adminOrgEditTitle">Manage institution</h2>
+                    <button type="button" class="btn-secondary btn-small" id="adminOrgEditClose">Close</button>
+                </div>
+                <div class="dash-banner is-info hidden" id="adminOrgRequest" role="status"></div>
+                <div class="manage-grid">
+                    <form id="adminOrgEditForm" class="manage-block">
+                        <h3>Profile</h3>
+                        <input type="hidden" id="editOrgId">
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="editOrgName">Institution name</label><input class="modern-input" id="editOrgName" required maxlength="200"></div>
+                            <div class="form-section"><label class="form-label" for="editOrgCountry">Country</label><input class="modern-input" id="editOrgCountry" maxlength="80"></div>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="editOrgSeats">Seats</label><input class="modern-input" id="editOrgSeats" type="number" min="1" max="100000"></div>
+                            <div class="form-section"><label class="form-label" for="editOrgTimezone">Time zone</label><input class="modern-input" id="editOrgTimezone" placeholder="Africa/Accra" maxlength="64"></div>
+                        </div>
+                        <div class="form-actions"><button class="btn-primary" type="submit">Save profile</button></div>
+                    </form>
+                    <div class="manage-block">
+                        <h3>Subscription</h3>
+                        <p class="field-hint" id="editOrgTerm"></p>
+                        <div class="form-section">
+                            <label class="form-label" for="editOrgPlan">Plan</label>
+                            <select class="modern-input" id="editOrgPlan">
+                                <option value="starter">Starter · 2,000 sends / month</option>
+                                <option value="institution">Institution · 8,000 sends / month</option>
+                                <option value="campus">Campus · 20,000 sends / month</option>
+                                <option value="global">Global · 100,000 sends / month</option>
+                            </select>
+                        </div>
+                        <div class="manage-actions">
+                            <button type="button" class="btn-primary btn-small" data-term="year">Start a 12-month term</button>
+                            <button type="button" class="btn-secondary btn-small" data-term="extend">Extend 12 months</button>
+                            <button type="button" class="btn-secondary btn-small" data-term="trial" id="editOrgTrial">Start a free trial</button>
+                            <button type="button" class="btn-secondary btn-small is-danger" id="editOrgSuspend">Suspend</button>
+                            <button type="button" class="btn-secondary btn-small is-danger" id="editOrgDelete">Delete</button>
+                        </div>
+                        <div id="adminOrgDetail" class="org-detail"></div>
+                        <p class="field-hint">A new term starts today. Extending adds 12 months to the current end date. Every change is written to the audit log.</p>
+                    </div>
+                </div>
+            </section>
+            <article class="glass-card dash-panel" id="adminProvision">
+                <h2>Provision an institution</h2>
+                <p class="field-hint">Creates the institution and its owner sign-in. It cannot send until you activate a plan or start a trial.</p>
+                <form id="adminOrgForm">
+                    <div class="form-section"><label class="form-label" for="orgName">Institution</label><input class="modern-input" id="orgName" required></div>
+                    <div class="form-section"><label class="form-label" for="orgEmail">Owner email</label><input class="modern-input" id="orgEmail" type="email" required></div>
+                    <div class="field-pair">
+                        <div class="form-section"><label class="form-label" for="orgCountry">Country</label><input class="modern-input" id="orgCountry"></div>
+                        <div class="form-section">
+                            <label class="form-label" for="orgPlan">Plan</label>
+                            <select class="modern-input" id="orgPlan">
+                                <option value="starter">Starter</option>
+                                <option value="institution" selected>Institution</option>
+                                <option value="campus">Campus</option>
+                                <option value="global">Global</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions"><button class="btn-primary" type="submit">Create pending institution</button></div>
+                </form>
+                <p id="orgCreated" class="field-hint"></p>
+            </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="users" hidden>
+            <section class="glass-card dash-panel" id="adminUsersPanel">
+                <div class="dash-panel-head">
+                    <h2>Users</h2>
+                    <div class="dash-panel-tools">
+                        <span class="dash-panel-link" id="adminUserCount"></span>
+                        <label class="notice-select-all"><input type="checkbox" id="adminUserSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="adminDeleteUsers" disabled>Delete</button>
+                        <button type="button" class="btn-secondary btn-small" id="adminExportUsers">Export CSV</button>
+                    </div>
+                </div>
+                <form id="adminAddUserForm" class="admin-add-user" hidden>
+                    <h3>Add a user</h3>
+                    <p class="field-hint">Create a sign-in for anyone on the platform. They get a temporary password to change in Settings.</p>
+                    <div class="add-user-grid">
+                        <div class="form-section"><label class="form-label" for="newUserEmail">Email</label><input class="modern-input" id="newUserEmail" type="email" required placeholder="name@institution.org"></div>
+                        <div class="form-section"><label class="form-label" for="newUserName">Name</label><input class="modern-input" id="newUserName" maxlength="160" placeholder="Ama Mensah"></div>
+                        <div class="form-section">
+                            <label class="form-label" for="newUserRole">Role</label>
+                            <select class="modern-input" id="newUserRole">
+                                <option value="member">Member</option>
+                                <option value="admin">Institution admin</option>
+                                <option value="owner">Institution owner</option>
+                                <option value="platform">Platform admin</option>
+                            </select>
+                        </div>
+                        <div class="form-section"><label class="form-label" for="newUserOrg">Institution</label><select class="modern-input" id="newUserOrg"></select></div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-primary" type="submit">Create user</button>
+                        <button class="btn-secondary" type="button" id="adminAddUserCancel">Cancel</button>
+                    </div>
+                </form>
+                <div class="admin-tools">
+                    <input class="modern-input" id="adminUserSearch" type="search" placeholder="Search by email, name, or institution" aria-label="Search users">
+                    <div class="admin-filters" id="adminUserFilters" role="tablist" aria-label="Filter users">
+                        <button type="button" class="is-on" data-filter="all">All</button>
+                        <button type="button" data-filter="platform">Platform admins</button>
+                        <button type="button" data-filter="owner">Owners</button>
+                        <button type="button" data-filter="admin">Admins</button>
+                        <button type="button" data-filter="member">Members</button>
+                        <button type="button" data-filter="pending">Needs review</button>
+                        <button type="button" data-filter="disabled">Turned off</button>
+                    </div>
+                </div>
+                <div class="dash-banner hidden" id="adminUserPassword" role="status"></div>
+                <div class="people-table-wrap">
+                    <table class="people-table admin-table users-table">
+                        <thead>
+                            <tr><th class="row-check"></th><th>User</th><th>Institution</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr>
+                        </thead>
+                        <tbody id="adminUsers"></tbody>
+                    </table>
+                </div>
+            </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="announcements" hidden>
+                <article class="glass-card dash-panel">
+                    <h2>Push notification</h2>
+                    <p class="field-hint">Everyone or one institution appears as a banner at the top of their dashboard. One user receives it in their notification bell.</p>
+                    <form id="adminNotifyForm">
+                        <div class="form-section">
+                            <label class="form-label" for="notifyTitle">Title</label>
+                            <input class="modern-input" id="notifyTitle" maxlength="160" required placeholder="Action needed on your workspace">
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="notifyBody">Message</label>
+                            <textarea class="modern-input" id="notifyBody" rows="3" maxlength="500" required placeholder="Please review your sender settings before the next campaign."></textarea>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="notifyAudience">Audience</label>
+                                <select class="modern-input" id="notifyAudience">
+                                    <option value="all">All institutions</option>
+                                    <option value="org">One institution</option>
+                                    <option value="user">One user</option>
+                                </select>
+                            </div>
+                            <div class="form-section" id="notifyOrgWrap" hidden>
+                                <label class="form-label" for="notifyOrg">Institution</label>
+                                <select class="modern-input" id="notifyOrg">
+                                    <option value="0">Choose an institution</option>
+                                </select>
+                            </div>
+                            <div class="form-section" id="notifyUserWrap" hidden>
+                                <label class="form-label" for="notifyUser">User</label>
+                                <select class="modern-input" id="notifyUser">
+                                    <option value="0">Choose a user</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="notifyHref">Open link <em>optional</em></label>
+                            <input class="modern-input" id="notifyHref" maxlength="200" placeholder="settings.html#sender" value="dashboard.html">
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" type="submit">Send notification</button>
+                        </div>
+                    </form>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Announcement banner</h2>
+                    <p class="field-hint">A short message shown at the top of every institution's workspace: maintenance windows, new features, or policy changes.</p>
+                    <form id="adminNoticeForm">
+                        <div class="form-section">
+                            <label class="form-label" for="noticeTitle">Title <em>optional</em></label>
+                            <input class="modern-input" id="noticeTitle" maxlength="120" placeholder="Saturday maintenance">
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="noticeMessage">Message</label>
+                            <textarea class="modern-input" id="noticeMessage" rows="3" maxlength="500" placeholder="Scheduled maintenance on Saturday 06:00–07:00 GMT. Sends will queue and resume after."></textarea>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="noticeKind">Type</label>
+                                <select class="modern-input" id="noticeKind">
+                                    <option value="feature">Feature</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="security">Security</option>
+                                    <option value="policy">Policy</option>
+                                </select>
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label" for="noticeTone">Style</label>
+                                <select class="modern-input" id="noticeTone">
+                                    <option value="info">Information</option>
+                                    <option value="success">Good news</option>
+                                    <option value="warn">Warning</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section">
+                                <label class="form-label" for="noticePlan">Target plan</label>
+                                <select class="modern-input" id="noticePlan">
+                                    <option value="">All plans</option>
+                                    <option value="starter">Starter</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="campus">Campus</option>
+                                    <option value="global">Global</option>
+                                </select>
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label" for="noticeOrg">Target institution</label>
+                                <select class="modern-input" id="noticeOrg">
+                                    <option value="0">Every institution</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="noticeWhen">Schedule <em>optional</em></label>
+                            <input class="modern-input" id="noticeWhen" type="datetime-local">
+                            <p class="field-hint">Leave empty to publish immediately. A scheduled message waits until that time.</p>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" type="submit">Publish announcement</button>
+                            <button class="btn-secondary" type="button" id="noticeClear">Unpublish live announcement</button>
+                        </div>
+                    </form>
+                    <h3 class="admin-subhead">Announcement history</h3>
+                    <p class="field-hint">Delete any announcement permanently, including live or scheduled ones.</p>
+                    <div class="sub-list" id="adminNoticeHistory"></div>
+                </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="billing" hidden>
+                <article class="glass-card dash-panel">
+                    <h2>Plans</h2>
+                    <p class="field-hint">Starter, Institution, Campus, and Global ship as defaults. Change send limits, seats, and price, or add another plan.</p>
+                    <form id="adminPlanForm" class="admin-add-user">
+                        <div class="add-user-grid">
+                            <div class="form-section"><label class="form-label" for="planId">Id</label><input class="modern-input" id="planId" placeholder="starter" required></div>
+                            <div class="form-section"><label class="form-label" for="planName">Name</label><input class="modern-input" id="planName" placeholder="Starter" required></div>
+                            <div class="form-section"><label class="form-label" for="planSends">Monthly sends</label><input class="modern-input" id="planSends" type="number" min="100" value="2000"></div>
+                            <div class="form-section"><label class="form-label" for="planSeats">Seats</label><input class="modern-input" id="planSeats" type="number" min="1" value="5"></div>
+                            <div class="form-section"><label class="form-label" for="planAmount">Yearly price (cents)</label><input class="modern-input" id="planAmount" type="number" min="0" value="4900"></div>
+                            <div class="form-section"><label class="form-label" for="planContacts">Contact limit</label><input class="modern-input" id="planContacts" type="number" min="0" value="2000"></div>
+                        </div>
+                        <div class="form-section"><label class="form-label" for="planBlurb">Blurb</label><input class="modern-input" id="planBlurb" maxlength="300"></div>
+                        <div class="form-actions"><button class="btn-primary" type="submit">Save plan</button></div>
+                    </form>
+                    <div class="sub-list" id="adminPlanList"></div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Paystack and Stripe</h2>
+                    <p class="field-hint">A priced plan is charged here. The institution plan changes when Paystack or Stripe confirms the payment.</p>
+                    <div id="adminPayStatus" class="admin-pay-bar"></div>
+                    <div class="sub-list" id="adminCheckouts"></div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Billing records</h2>
+                    <p class="field-hint">Subscription rows for each institution. Deleting a row does not change the institution's current plan.</p>
+                    <div class="log-tools">
+                        <label class="notice-select-all"><input type="checkbox" id="adminSubSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="adminDeleteSubs" disabled>Delete</button>
+                    </div>
+                    <div class="sub-list" id="adminSubs"></div>
+                </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="signin" hidden>
+                <article class="glass-card dash-panel">
+                    <h2>Google sign-in</h2>
+                    <p class="field-hint">Google sign-in uses the client ID in google.config.php unless a different one is saved here. Leave the admin field empty to keep the system default. Turn sign-in off with Allow Google sign-in below.</p>
+                    <div id="googleStatus" class="admin-pay-status"></div>
+                    <ul class="google-fixes" id="googleIssues"></ul>
+                    <form id="adminGoogleForm">
+                        <div class="form-section">
+                            <label class="form-label" for="googleOrigin">This admin session origin</label>
+                            <input class="modern-input" id="googleOrigin" readonly>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="googleOrigins">Origins to allow</label>
+                            <textarea class="modern-input" id="googleOrigins" rows="3" placeholder="http://localhost:81&#10;https://studio.example.com" spellcheck="false"></textarea>
+                            <p class="field-hint">One address per line, with no path. Add each of these under Authorized JavaScript origins on the Google OAuth client.</p>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="googleDefaultId">System default</label>
+                            <input class="modern-input" id="googleDefaultId" readonly placeholder="No client ID in google.config.php">
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="googleClientId">Saved in admin settings</label>
+                            <input class="modern-input" id="googleClientId" placeholder="Leave empty to use the system default" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" type="submit">Save Google setup</button>
+                            <button class="btn-secondary" type="button" id="googleCheck">Check setup</button>
+                        </div>
+                    </form>
+                    <p class="field-hint" id="googleState"></p>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Authentication policy</h2>
+                    <form id="adminSecurityForm">
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="secSession">Session length (days)</label><input class="modern-input" id="secSession" type="number" min="1" max="90" value="14"></div>
+                            <div class="form-section"><label class="form-label" for="secLockout">Lockout after attempts</label><input class="modern-input" id="secLockout" type="number" min="3" max="30" value="8"></div>
+                        </div>
+                        <div class="field-pair">
+                            <div class="form-section"><label class="form-label" for="secMinutes">Lockout window (minutes)</label><input class="modern-input" id="secMinutes" type="number" min="5" max="120" value="15"></div>
+                            <div class="form-section"><label class="form-label">&nbsp;</label>
+                                <label class="switch-row"><input type="checkbox" id="secGoogle"> Allow Google sign-in</label>
+                                <label class="switch-row"><input type="checkbox" id="sec2faPlatform"> Require 2FA for platform admins</label>
+                                <label class="switch-row"><input type="checkbox" id="sec2faOrg"> Require 2FA for institution users</label>
+                            </div>
+                        </div>
+                        <div class="form-actions"><button class="btn-primary" type="submit">Save security policy</button></div>
+                    </form>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Suspicious sign-in activity</h2>
+                    <p class="field-hint">Repeated failed sign-ins in the last 24 hours. Passwords are never stored here. Clearing a row removes those failed attempts.</p>
+                    <div class="log-tools">
+                        <label class="notice-select-all"><input type="checkbox" id="adminSuspiciousSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="adminDeleteSuspicious" disabled>Delete</button>
+                    </div>
+                    <div class="access-log" id="adminSuspicious"></div>
+                    <h2>Login history</h2>
+                    <div class="log-tools">
+                        <label class="notice-select-all"><input type="checkbox" id="adminLoginSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="adminDeleteLogins" disabled>Delete</button>
+                    </div>
+                    <div class="access-log" id="adminLogins"></div>
+                </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="support" hidden>
+            <section class="glass-card dash-panel" id="adminSupport">
+                <div class="dash-panel-head">
+                    <h2>Support inbox</h2>
+                    <span class="dash-panel-link" id="adminSupportCount"></span>
+                </div>
+                <p class="field-hint">Open a conversation to reply. Ticket fields and internal notes stay on our side. Workspace access is requested only when the institution cannot fix the issue themselves.</p>
+                <div class="support-admin">
+                    <div class="support-admin-list" id="adminSupportList"></div>
+                    <div class="support-admin-thread" id="adminSupportThread">
+                        <div class="support-thread-empty" id="adminSupportEmpty">
+                            <strong>No conversation open</strong>
+                            <p>Choose an institution to read the thread, reply, and update the ticket.</p>
+                        </div>
+                        <div class="support-thread-work" id="adminSupportWork" hidden>
+                            <header class="support-thread-head">
+                                <strong id="adminSupportWho">Institution</strong>
+                                <span id="adminSupportMeta">Conversation</span>
+                            </header>
+                            <form id="adminTicketForm" class="ticket-sheet">
+                                <div class="ticket-grid">
+                                    <label class="ticket-field">
+                                        <span>Category</span>
+                                        <select class="modern-input" id="ticketCategory">
+                                            <option value="general">General</option>
+                                            <option value="billing">Billing</option>
+                                            <option value="delivery">Delivery</option>
+                                            <option value="access">Access</option>
+                                            <option value="feature">Feature</option>
+                                            <option value="security">Security</option>
+                                        </select>
+                                    </label>
+                                    <label class="ticket-field">
+                                        <span>Priority</span>
+                                        <select class="modern-input" id="ticketPriority">
+                                            <option value="low">Low</option>
+                                            <option value="normal" selected>Normal</option>
+                                            <option value="high">High</option>
+                                            <option value="urgent">Urgent</option>
+                                        </select>
+                                    </label>
+                                    <label class="ticket-field">
+                                        <span>Status</span>
+                                        <select class="modern-input" id="ticketStatus">
+                                            <option value="open">Open</option>
+                                            <option value="pending">Pending</option>
+                                            <option value="closed">Closed</option>
+                                        </select>
+                                    </label>
+                                    <label class="ticket-field">
+                                        <span>Assignee</span>
+                                        <select class="modern-input" id="ticketAssignee"></select>
+                                    </label>
+                                </div>
+                                <label class="ticket-notes" for="ticketNotes">
+                                    <span>Internal notes</span>
+                                    <textarea class="modern-input" id="ticketNotes" rows="2" placeholder="Only platform admins see this"></textarea>
+                                </label>
+                                <div class="ticket-sheet-actions">
+                                    <button type="submit" class="btn-secondary btn-small">Save ticket</button>
+                                </div>
+                            </form>
+                            <div class="support-chat-log" id="adminSupportLog"></div>
+                            <form id="adminSupportForm" class="support-reply">
+                                <label class="sr-only" for="adminSupportInput">Reply</label>
+                                <textarea id="adminSupportInput" rows="2" maxlength="2000" placeholder="Reply to this institution…"></textarea>
+                                <button type="submit" class="btn-primary btn-small">Send reply</button>
+                            </form>
+                            <form id="adminAccessForm" class="admin-access-form">
+                                <p class="field-hint">Temporary support access. The institution owner or an admin must approve before you can enter their workspace.</p>
+                                <div class="field-pair">
+                                    <div class="form-section">
+                                        <label class="form-label" for="accessReason">Reason</label>
+                                        <input class="modern-input" id="accessReason" maxlength="500" placeholder="Investigate email delivery configuration">
+                                    </div>
+                                    <div class="form-section">
+                                        <label class="form-label" for="accessMinutes">Duration</label>
+                                        <select class="modern-input" id="accessMinutes">
+                                            <option value="15">15 minutes</option>
+                                            <option value="30" selected>30 minutes</option>
+                                            <option value="60">1 hour</option>
+                                            <option value="120">2 hours</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="help-scopes" id="adminAccessScopes"></div>
+                                <div class="form-actions">
+                                    <button class="btn-secondary btn-small" type="submit">Request workspace access</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="audit" hidden>
+            <section class="glass-card dash-panel">
+                <div class="dash-panel-head">
+                    <h2>Audit log</h2>
+                    <span class="dash-panel-link" id="adminAuditCount"></span>
+                </div>
+                <p class="field-hint">Sign-ins, plan changes, user changes, and institution changes across the platform. Passwords are never written here.</p>
+                <div class="admin-tools">
+                    <input class="modern-input" id="adminAuditSearch" type="search" placeholder="Filter by action, person, or institution" aria-label="Filter audit log">
+                    <label class="notice-select-all"><input type="checkbox" id="adminAuditSelect"> Select</label>
+                    <button type="button" class="btn-ghost btn-small" id="adminDeleteAudit" disabled>Delete</button>
+                </div>
+                <div class="access-log" id="adminAudit"></div>
+            </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="infrastructure" hidden>
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head"><h2>System health</h2><a class="dash-panel-link" href="admin.html#infrastructure">Open mail infrastructure</a></div>
+                    <div class="dash-bento" id="infraHealth"></div>
+                    <p class="field-hint">Shared SMTP, tracking, and sending limits are saved on Platform settings and the Mail relay screen.</p>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Sending domains</h2>
+                    <form id="adminDomainForm" class="admin-tools">
+                        <input class="modern-input" id="adminDomain" placeholder="example.org" required>
+                        <button class="btn-primary" type="submit">Check SPF, DKIM, DMARC</button>
+                    </form>
+                    <div class="people-table-wrap">
+                        <table class="people-table admin-table">
+                            <thead><tr><th>Domain</th><th>Institution</th><th>SPF</th><th>DKIM</th><th>DMARC</th></tr></thead>
+                            <tbody id="adminDomains"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="glass-card dash-panel">
+                    <h2>Global suppression list</h2>
+                    <form id="adminSuppressForm" class="admin-tools">
+                        <input class="modern-input" id="adminSuppressEmail" type="email" placeholder="address@example.org" required>
+                        <input class="modern-input" id="adminSuppressReason" placeholder="Reason" maxlength="80">
+                        <button class="btn-primary" type="submit">Add</button>
+                    </form>
+                    <div class="access-log" id="adminSuppressions"></div>
+                </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="monitoring" hidden>
+                <article class="glass-card dash-panel">
+                    <div class="dash-panel-head">
+                        <h2>Queue and delivery</h2>
+                        <span class="dash-panel-link" id="monitorQueue"></span>
+                    </div>
+                    <div class="log-tools">
+                        <label class="notice-select-all"><input type="checkbox" id="monitorSelect"> Select</label>
+                        <button type="button" class="btn-ghost btn-small" id="monitorDelete" disabled>Delete</button>
+                    </div>
+                    <div class="dash-bento" id="monitorMetrics"></div>
+                    <div class="admin-filters" id="monitorFilters">
+                        <button type="button" class="is-on" data-mail="recent">All recent</button>
+                        <button type="button" data-mail="failed">Failed</button>
+                        <button type="button" data-mail="bounced">Bounced</button>
+                    </div>
+                    <div class="people-table-wrap">
+                        <table class="people-table admin-table">
+                            <thead><tr><th class="row-check"></th><th>Recipient</th><th>Institution</th><th>Status</th><th>Campaign</th><th></th></tr></thead>
+                            <tbody id="monitorRows"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            <div class="admin-view" data-admin-view="analytics" hidden>
+                <section class="dash-bento" id="analyticsMetrics"></section>
+                <section class="dash-split dash-split--wide">
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head"><h2>Growth</h2></div>
+                        <div class="growth-chart" id="analyticsGrowth"></div>
+                    </article>
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head"><h2>Plan distribution</h2></div>
+                        <div class="plan-mix" id="analyticsMix"></div>
+                    </article>
+                </section>
+                <section class="dash-split">
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head"><h2>Most active institutions</h2></div>
+                        <div class="signup-list" id="analyticsTop"></div>
+                    </article>
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head"><h2>Trial conversion</h2></div>
+                        <div id="analyticsConversion"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="admin-view" data-admin-view="settings" hidden>
+                <div id="adminSettingsHost"></div>
+            </div>
+        </div>
+    </main>
+    <script src="config.js?v=20261104view"></script>
+    <script src="store.js?v=20261106historysave"></script>
+    <script src="i18n-phrases.js?v=20261029g"></script>
+    <script src="i18n-extra.js?v=20261029i"></script>
+    <script src="i18n.js?v=20261116notes"></script>
+    <script src="ui.js?v=20261201note"></script>
+    <script src="bloom.js?v=20261029s"></script>
+    <script src="admin.js?v=20261201google3"></script>
+    <script src="notifications.js?v=20261201noreq"></script>
+    <script src="admin-settings.js?v=20261201ps"></script>
+    <script src="admin-ops.js?v=20261201log2"></script>
+</body>
+</html>
