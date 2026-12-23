@@ -251,7 +251,18 @@ function studio_payment_save($item) {
         }
     }
     db_save_scope('payments', $next);
+    if (!empty($next['currency']) && function_exists('studio_platform_settings') && function_exists('db_meta_set')) {
+        $plat = studio_platform_settings();
+        if (($plat['currency'] ?? '') !== $next['currency']) {
+            $plat['currency'] = $next['currency'];
+            db_meta_set('platform_settings', json_encode($plat));
+        }
+    }
     studio_audit('platform.payments', 'Payment methods updated');
+    if (function_exists('studio_live_touch')) {
+        studio_live_touch('admin', 0);
+        studio_live_touch('workspace', 0);
+    }
     return array('ok' => true, 'gateways' => studio_payment_status());
 }
 

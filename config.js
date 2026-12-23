@@ -862,8 +862,26 @@ function formatStudioDate(ms) {
     return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-function formatStudioMoney(cents) {
-    return `$${Math.round(Number(cents || 0) / 100).toLocaleString()}`;
+function studioCurrencyCode() {
+    if (typeof window !== 'undefined' && window.__STUDIO_CURRENCY) return String(window.__STUDIO_CURRENCY).toUpperCase();
+    try {
+        const ws = readStudioWorkspace();
+        if (ws && ws.platform && ws.platform.currency) return String(ws.platform.currency).toUpperCase();
+        const pws = readStudioScopeWorkspace('platform');
+        if (pws && pws.platform && pws.platform.currency) return String(pws.platform.currency).toUpperCase();
+    } catch { /* ignore */ }
+    return 'USD';
+}
+
+function studioCurrencySymbol(code) {
+    const map = { USD: '$', GHS: 'GH₵', EUR: '€', GBP: '£', NGN: '₦', KES: 'KSh ' };
+    const key = String(code || studioCurrencyCode()).toUpperCase();
+    return map[key] || `${key} `;
+}
+
+function formatStudioMoney(cents, currencyOverride) {
+    const sym = studioCurrencySymbol(currencyOverride);
+    return `${sym}${Math.round(Number(cents || 0) / 100).toLocaleString()}`;
 }
 
 function rememberStudioWorkspace(partial, scope) {

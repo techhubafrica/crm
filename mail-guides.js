@@ -505,13 +505,96 @@
                 });
             }
             if (pub.name) {
-                document.querySelectorAll('[data-public-brand]').forEach((n) => {
+                document.querySelectorAll('[data-public-brand], .public-brand span').forEach((n) => {
                     n.textContent = pub.name;
                 });
+            }
+            if (pub.currency) {
+                global.__STUDIO_CURRENCY = String(pub.currency).toUpperCase();
             }
             if (pub.publicContactEnabled === false) {
                 const contactSection = document.getElementById('contact');
                 if (contactSection) contactSection.hidden = true;
+            }
+            if (pub.maintenanceMode || pub.platformStatus === 'maintenance') {
+                let bar = document.getElementById('spPublicMaintBar');
+                if (!bar && document.body) {
+                    bar = document.createElement('div');
+                    bar.id = 'spPublicMaintBar';
+                    bar.style.cssText = 'background:#fef3c7;color:#92400e;border-bottom:1px solid #f59e0b;padding:8px 16px;text-align:center;font-size:0.86rem;font-weight:600;';
+                    bar.textContent = 'Scheduled maintenance is currently in progress. Some live sending actions may be paused temporarily.';
+                    document.body.prepend(bar);
+                }
+            }
+            // Dynamically hydrate public plans on plans.html and home.html so admin plan/currency edits appear immediately
+            const livePlans = Array.isArray(pub.plans) ? pub.plans.filter((p) => p && p.active !== false) : [];
+            const money = (cents) => {
+                if (typeof formatStudioMoney === 'function') return formatStudioMoney(cents, pub.currency);
+                const symMap = { USD: '$', GHS: 'GH₵', EUR: '€', GBP: '£', NGN: '₦', KES: 'KSh ' };
+                const sym = symMap[String(pub.currency || 'USD').toUpperCase()] || '$';
+                return `${sym}${Math.round(Number(cents || 0) / 100).toLocaleString()}`;
+            };
+            if (livePlans.length) {
+                const planListEl = document.getElementById('planList');
+                if (planListEl) {
+                    planListEl.innerHTML = '';
+                    livePlans.forEach((plan) => {
+                        const featured = plan.id === 'institution';
+                        const card = document.createElement('a');
+                        card.className = 'plan-card' + (featured ? ' is-featured' : '');
+                        card.href = 'login#create';
+                        card.innerHTML = (featured ? '<span class="plan-badge">Most teams</span>' : '')
+                            + '<h3></h3><strong></strong><p class="plan-sends"></p><p class="plan-blurb"></p><span class="plan-go">Create an account</span>';
+                        card.querySelector('h3').textContent = plan.name || plan.id;
+                        card.querySelector('strong').textContent = Number(plan.amountCents || 0) <= 0
+                            ? `${money(0)} / year`
+                            : `${money(plan.amountCents)} / year`;
+                        card.querySelector('.plan-sends').textContent = `${Number(plan.seats || 0)} seats · ${Number(plan.sends || 0).toLocaleString()} sends / month`;
+                        card.querySelector('.plan-blurb').textContent = plan.blurb || '';
+                        planListEl.appendChild(card);
+                    });
+                }
+                const homePlansEl = document.querySelector('#plans .hx-plans');
+                if (homePlansEl) {
+                    const paid = livePlans.filter((p) => p.id !== 'free');
+                    const show = paid.length ? paid : livePlans;
+                    homePlansEl.innerHTML = '';
+                    show.forEach((plan) => {
+                        const hot = plan.id === 'institution';
+                        const card = document.createElement('a');
+                        card.className = 'hx-plan' + (hot ? ' is-hot' : '');
+                        card.href = 'login#create';
+                        const tag = hot ? 'Most teams' : (plan.id === 'starter' ? 'Starter' : plan.id === 'campus' ? 'Enterprise' : plan.id === 'global' ? 'Government' : 'Plan');
+                        card.innerHTML = `<em></em><h3></h3><strong></strong><ul></ul><span class="hx-btn">Create an account</span>`;
+                        card.querySelector('em').textContent = tag;
+                        card.querySelector('h3').textContent = plan.name || plan.id;
+                        card.querySelector('strong').innerHTML = `${money(plan.amountCents)} <small>/ year</small>`;
+                        const ul = card.querySelector('ul');
+                        [
+                            `${Number(plan.seats || 0).toLocaleString()} seats`,
+                            `${Number(plan.contactsLimit || plan.sends || 0).toLocaleString()} external contacts`,
+                            `${Number(plan.sends || 0).toLocaleString()} sends / month`
+                        ].forEach((line) => {
+                            const li = document.createElement('li');
+                            li.textContent = line;
+                            ul.appendChild(li);
+                        });
+                        homePlansEl.appendChild(card);
+                    });
+                    // Sync compare table header prices if present
+                    const ths = document.querySelectorAll('.sp-compare-table thead th');
+                    const byId = new Map(livePlans.map((p) => [p.id, p]));
+                    const order = ['starter', 'institution', 'campus', 'global'];
+                    order.forEach((pid, idx) => {
+                        const p = byId.get(pid);
+                        const th = ths[idx + 1];
+                        if (!p || !th) return;
+                        const tier = th.querySelector('.sp-th-tier');
+                        const price = th.querySelector('strong');
+                        if (tier) tier.textContent = p.name || pid;
+                        if (price) price.innerHTML = `${money(p.amountCents)}<small>/yr</small>`;
+                    });
+                }
             }
             return pub;
         } catch {

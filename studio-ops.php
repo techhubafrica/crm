@@ -156,6 +156,9 @@ function studio_ensure_ops_schema() {
     studio_add_column('users', 'totp_enabled_at', 'BIGINT NULL');
     studio_add_column('users', 'totp_device', "VARCHAR(120) NOT NULL DEFAULT ''");
     studio_add_column('users', 'must_reset', 'TINYINT(1) NOT NULL DEFAULT 0');
+    studio_add_column('users', 'is_test_account', 'TINYINT(1) NOT NULL DEFAULT 0');
+    studio_add_column('users', 'expires_at', 'BIGINT NULL');
+    studio_add_column('users', 'test_notes', "VARCHAR(300) NOT NULL DEFAULT ''");
     studio_add_column('studio_sessions', 'ip', "VARCHAR(64) NOT NULL DEFAULT ''");
     studio_add_column('studio_sessions', 'user_agent', "VARCHAR(240) NOT NULL DEFAULT ''");
     studio_add_column('studio_sessions', 'last_seen', 'BIGINT NULL');
@@ -361,7 +364,19 @@ function studio_save_platform_settings($item) {
         $next[$key] = $text;
     }
     db_meta_set('platform_settings', json_encode($next));
+    if (!empty($next['currency']) && function_exists('studio_payment_config') && function_exists('db_save_scope')) {
+        $payCfg = studio_payment_config();
+        if (($payCfg['currency'] ?? '') !== $next['currency']) {
+            $payCfg['currency'] = $next['currency'];
+            db_save_scope('payments', $payCfg);
+        }
+    }
     studio_audit('platform.settings', 'Platform settings updated');
+    if (function_exists('studio_live_touch')) {
+        studio_live_touch('admin', 0);
+        studio_live_touch('notify', 0);
+        studio_live_touch('workspace', 0);
+    }
     return array('ok' => true, 'settings' => $next);
 }
 
@@ -1638,6 +1653,22 @@ function studio_list_domains() {
         );
     }
     return $rows;
+}
+
+function studio_delete_domain($id) {
+    studio_require_platform();
+    $id = (int) $id;
+    if ($id < 1) {
+        return array('ok' => false, 'error' => 'Select a domain to delete.');
+    }
+    $stmt = db()->prepare('DELETE FROM sending_domains WHERE id = ?');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    if ($stmt->affected_rows < 1) {
+        return array('ok' => false, 'error' => 'That sending domain was not found.');
+    }
+    studio_audit('domain.delete', 'Domain #' . $id . ' removed');
+    return array('ok' => true, 'domains' => studio_list_domains());
 }
 
 function studio_global_suppressed($email) {
@@ -3677,6 +3708,13 @@ function studio_ops_dispatch($kind, $action, $body) {
             }
             studio_emit($result);
         }
+        if ($action === 'domain_delete') {
+            $result = studio_delete_domain($id);
+            if (empty($result['ok'])) {
+                library_deny(400, $result['error']);
+            }
+            studio_emit($result);
+        }
     }
 
     if ($kind === 'units' && $action === 'upsert') {
@@ -3848,21 +3886,30 @@ function studio_public_config() {
         'momo' => false,
         'bank' => false
     );
+    $plans = function_exists('studio_plans') ? studio_plans() : array();
     return array(
         'ok' => true,
         'public' => array(
             'name' => (string) $settings['name'],
             'description' => (string) $settings['description'],
             'platformUrl' => (string) $settings['platformUrl'],
+            'logoUrl' => (string) $settings['logoUrl'],
+            'faviconUrl' => (string) $settings['faviconUrl'],
             'supportEmail' => (string) $settings['supportEmail'],
             'contactEmail' => $contactEmail,
             'supportPhone' => (string) $settings['supportPhone'],
             'supportHours' => (string) $settings['supportHours'],
             'contactLocation' => (string) $settings['contactLocation'],
             'publicContactEnabled' => !empty($settings['publicContactEnabled']),
-            'currency' => isset($payments['currency']) ? (string) $payments['currency'] : (string) $settings['currency'],
+            'platformStatus' => (string) $settings['platformStatus'],
+            'maintenanceMode' => !empty($settings['maintenanceMode']),
+            'orgRegistration' => (string) $settings['orgRegistration'],
+            'googleEnabled' => !empty($settings['googleEnabled']),
+            'authPassword' => !empty($settings['authPassword']),
+            'currency' => isset($payments['currency']) && $payments['currency'] !== '' ? (string) $payments['currency'] : (string) $settings['currency'],
             'trialDays' => (int) $settings['trialDays'],
             'trialSends' => (int) $settings['trialSends'],
+            'plans' => $plans,
             'paymentMethods' => array(
                 'paystack' => !empty($payments['paystack']),
                 'stripe' => !empty($payments['stripe']),

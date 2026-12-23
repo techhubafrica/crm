@@ -173,10 +173,18 @@ function studio_live_from_audit($action, $org) {
         || strpos($action, 'institution') === 0
         || strpos($action, 'plan') === 0
         || strpos($action, 'org') === 0
+        || strpos($action, 'domain') === 0
     ) {
         $topic = 'admin';
+        if (
+            strpos($action, 'platform') === 0
+            || strpos($action, 'plan') === 0
+            || strpos($action, 'org') === 0
+        ) {
+            $liveOrg = 0;
+        }
     }
-    if (strpos($action, 'platform.notice') === 0) {
+    if (strpos($action, 'platform.notice') === 0 || strpos($action, 'platform.settings') === 0) {
         $topic = 'notify';
         $liveOrg = 0;
     }
@@ -1029,7 +1037,13 @@ function studio_google_login($credential) {
         return array('error' => 'Could not open that account.');
     }
     if (isset($user['status']) && $user['status'] === 'disabled') {
+        if (studio_user_is_expired($user)) {
+            return array('error' => 'This testing account expired on ' . studio_format_expiry_label($user['expires_at']) . ' and was automatically disabled.');
+        }
         return array('error' => 'This account is turned off. Ask your institution admin to turn it back on.');
+    }
+    if (studio_enforce_user_expiry($user)) {
+        return array('error' => 'This testing account expired on ' . studio_format_expiry_label($user['expires_at']) . ' and has been automatically disabled.');
     }
     $org = studio_public_org((int) $user['organization_id']);
     if ($org && $org['status'] === 'suspended' && (string) $user['role'] !== 'platform') {
@@ -1039,10 +1053,69 @@ function studio_google_login($credential) {
     return $user;
 }
 
+function studio_format_expiry_label($ms) {
+    $ts = (int) floor(((int) $ms) / 1000);
+    if ($ts <= 0) {
+        return '';
+    }
+    return gmdate('M j, Y H:i', $ts) . ' UTC';
+}
+
+function studio_user_is_expired($user) {
+    if (!is_array($user)) {
+        return false;
+    }
+    $exp = isset($user['expires_at']) && $user['expires_at'] !== null ? (int) $user['expires_at'] : 0;
+    return $exp > 0 && $exp <= db_now();
+}
+
+function studio_enforce_user_expiry($user) {
+    if (!studio_user_is_expired($user)) {
+        return false;
+    }
+    $uid = isset($user['id']) ? (int) $user['id'] : 0;
+    if ($uid > 0 && (!isset($user['status']) || (string) $user['status'] !== 'disabled')) {
+        $now = db_now();
+        $stmt = db()->prepare("UPDATE users SET status = 'disabled', updated_at = ? WHERE id = ?");
+        $stmt->bind_param('ii', $now, $uid);
+        $stmt->execute();
+        studio_end_user_sessions($uid);
+        studio_audit('account.expired', (isset($user['email']) ? (string) $user['email'] : ('user #' . $uid)) . ' auto-disabled on expiry');
+    }
+    return true;
+}
+
+function studio_sweep_expired_users() {
+    static $swept = false;
+    if ($swept) {
+        return;
+    }
+    $swept = true;
+    try {
+        $now = db_now();
+        $res = db()->query(
+            "SELECT id, email FROM users WHERE expires_at IS NOT NULL AND expires_at > 0 AND expires_at <= {$now} AND status <> 'disabled' LIMIT 100"
+        );
+        if (!$res) {
+            return;
+        }
+        while ($row = $res->fetch_assoc()) {
+            $uid = (int) $row['id'];
+            $upd = db()->prepare("UPDATE users SET status = 'disabled', updated_at = ? WHERE id = ?");
+            $upd->bind_param('ii', $now, $uid);
+            $upd->execute();
+            studio_end_user_sessions($uid);
+            studio_audit('account.expired', (string) $row['email'] . ' auto-disabled on expiry');
+        }
+    } catch (Throwable $e) {
+        /* Ignore if expires_at column has not been migrated yet. */
+    }
+}
+
 function studio_find_user_by_email_id($id) {
     $stmt = db()->prepare(
         'SELECT id, email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, status, avatar_url,
-                totp_enabled, totp_enabled_at, totp_device, must_reset
+                totp_enabled, totp_enabled_at, totp_device, must_reset, portal_code, is_test_account, expires_at, test_notes
          FROM users WHERE id = ? LIMIT 1'
     );
     $stmt->bind_param('i', $id);
@@ -1079,6 +1152,7 @@ function studio_bind_request() {
     $now = db_now();
     $stmt = db()->prepare(
         'SELECT s.token, s.organization_id, s.expires_at, u.id AS user_id, u.role, u.email, u.status,
+                u.expires_at AS user_expires_at,
                 u.organization_id AS home_org, o.status AS org_status
          FROM studio_sessions s
          INNER JOIN users u ON u.id = s.user_id
@@ -1092,7 +1166,17 @@ function studio_bind_request() {
         return;
     }
     $platform = (string) $row['role'] === 'platform';
-    $revoked = (int) $row['expires_at'] < $now
+    $userExpired = !empty($row['user_expires_at']) && (int) $row['user_expires_at'] > 0 && (int) $row['user_expires_at'] <= $now;
+    if ($userExpired) {
+        studio_enforce_user_expiry(array(
+            'id' => (int) $row['user_id'],
+            'email' => (string) $row['email'],
+            'status' => (string) $row['status'],
+            'expires_at' => (int) $row['user_expires_at']
+        ));
+    }
+    $revoked = $userExpired
+        || (int) $row['expires_at'] < $now
         || (string) $row['status'] === 'disabled'
         || (!$platform && (int) $row['organization_id'] !== (int) $row['home_org'])
         || (!$platform && (string) $row['org_status'] === 'suspended');
@@ -1239,6 +1323,11 @@ function studio_workspace_public() {
     $home = studio_home_org();
     $profile = $org ? studio_org_profile((int) $org['id']) : null;
     $me = studio_actor_id() > 0 ? studio_find_user_by_email_id(studio_actor_id()) : null;
+    $platSettings = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+    $payStatus = function_exists('studio_payment_status') ? studio_payment_status() : array();
+    $currency = !empty($payStatus['currency'])
+        ? (string) $payStatus['currency']
+        : (!empty($platSettings['currency']) ? (string) $platSettings['currency'] : 'USD');
     return array(
         'email' => '',
         'role' => studio_actor_role(),
@@ -1247,6 +1336,21 @@ function studio_workspace_public() {
         'homeOrganizationId' => $home,
         'viewingAs' => studio_actor_role() === 'platform' && $org && (int) $org['id'] !== $home,
         'notice' => studio_active_notice(),
+        'platform' => array(
+            'name' => !empty($platSettings['name']) ? (string) $platSettings['name'] : 'Campaign Studio',
+            'description' => isset($platSettings['description']) ? (string) $platSettings['description'] : '',
+            'logoUrl' => isset($platSettings['logoUrl']) ? (string) $platSettings['logoUrl'] : '',
+            'faviconUrl' => isset($platSettings['faviconUrl']) ? (string) $platSettings['faviconUrl'] : '',
+            'currency' => $currency,
+            'platformStatus' => isset($platSettings['platformStatus']) ? (string) $platSettings['platformStatus'] : 'live',
+            'maintenanceMode' => !empty($platSettings['maintenanceMode']),
+            'supportEmail' => isset($platSettings['supportEmail']) ? (string) $platSettings['supportEmail'] : '',
+            'contactEmail' => isset($platSettings['contactEmail']) ? (string) $platSettings['contactEmail'] : '',
+            'supportPhone' => isset($platSettings['supportPhone']) ? (string) $platSettings['supportPhone'] : '',
+            'supportHours' => isset($platSettings['supportHours']) ? (string) $platSettings['supportHours'] : '',
+            'trialDays' => isset($platSettings['trialDays']) ? (int) $platSettings['trialDays'] : 14,
+            'trialSends' => isset($platSettings['trialSends']) ? (int) $platSettings['trialSends'] : 500
+        ),
         'sender' => $profile ? studio_public_sender($profile) : null,
         'brand' => $profile ? studio_public_brand($profile) : null,
         'prefs' => $org ? studio_org_prefs((int) $org['id']) : studio_org_prefs_defaults(),
@@ -1256,6 +1360,8 @@ function studio_workspace_public() {
             'avatarUrl' => isset($me['avatar_url']) ? (string) $me['avatar_url'] : '',
             'portalCode' => studio_ensure_user_portal_code($me),
             'portalUrl' => '/portal/' . studio_ensure_user_portal_code($me),
+            'isTestAccount' => !empty($me['is_test_account']),
+            'expiresAt' => !empty($me['expires_at']) ? (int) $me['expires_at'] : null,
             'totpEnabled' => !empty($me['totp_enabled']),
             'totpEnabledAt' => !empty($me['totp_enabled_at']) ? (int) $me['totp_enabled_at'] : 0,
             'totpDevice' => !empty($me['totp_device']) ? (string) $me['totp_device'] : (!empty($me['totp_enabled']) ? 'Authenticator app' : ''),
@@ -1339,7 +1445,7 @@ function studio_find_user_by_email($email) {
     $email = strtolower(trim((string) $email));
     $stmt = db()->prepare(
         'SELECT id, email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, status,
-                totp_enabled, must_reset
+                totp_enabled, must_reset, portal_code, is_test_account, expires_at, test_notes
          FROM users WHERE email = ? LIMIT 1'
     );
     $stmt->bind_param('s', $email);
@@ -1366,9 +1472,22 @@ function studio_login_user($email, $password) {
         studio_audit('login.failed', $email);
         return null;
     }
+    $platSettings = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+    if (array_key_exists('authPassword', $platSettings) && empty($platSettings['authPassword']) && (string) $user['role'] !== 'platform') {
+        return array('error' => 'Password sign-in is currently disabled by the platform administrator. Use Google sign-in instead.');
+    }
+    if (studio_enforce_user_expiry($user)) {
+        if (function_exists('studio_record_login_event')) {
+            studio_record_login_event($email, 'expired', (int) $user['id'], (int) $user['organization_id']);
+        }
+        return array('error' => 'This testing account expired on ' . studio_format_expiry_label($user['expires_at']) . ' and has been automatically disabled.');
+    }
     if (isset($user['status']) && $user['status'] === 'disabled') {
         if (function_exists('studio_record_login_event')) {
             studio_record_login_event($email, 'disabled', (int) $user['id'], (int) $user['organization_id']);
+        }
+        if (studio_user_is_expired($user)) {
+            return array('error' => 'This testing account expired on ' . studio_format_expiry_label($user['expires_at']) . ' and was automatically disabled.');
         }
         return array('error' => 'This account is turned off. Ask your institution admin to turn it back on.');
     }
@@ -1663,6 +1782,10 @@ function studio_create_org($item) {
 }
 
 function studio_subscribe($item) {
+    $platSettings = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+    if (isset($platSettings['orgRegistration']) && $platSettings['orgRegistration'] === 'closed') {
+        return array('ok' => false, 'error' => 'Self-service registration is currently closed. Contact the platform administrator for an invitation.');
+    }
     $name = trim((string) (isset($item['name']) ? $item['name'] : ''));
     $email = strtolower(trim((string) (isset($item['adminEmail']) ? $item['adminEmail'] : '')));
     $password = (string) (isset($item['password']) ? $item['password'] : '');
@@ -1686,8 +1809,9 @@ function studio_subscribe($item) {
     if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return array('ok' => false, 'error' => 'Institution name and a valid admin email are required.');
     }
-    if (!$google && strlen($password) < 8) {
-        return array('ok' => false, 'error' => 'Use a password of at least 8 characters.');
+    $minPw = isset($platSettings['passwordMinLength']) ? max(8, (int) $platSettings['passwordMinLength']) : 8;
+    if (!$google && strlen($password) < $minPw) {
+        return array('ok' => false, 'error' => 'Use a password of at least ' . $minPw . ' characters.');
     }
     if (studio_find_user_by_email($email)) {
         return array('ok' => false, 'error' => 'That email already belongs to a workspace. Sign in instead.');
@@ -1775,7 +1899,7 @@ function studio_subscribe($item) {
         'email' => $email,
         'pendingPlan' => $deferPlan,
         'trial' => !$deferPlan,
-        'trialDays' => STUDIO_TRIAL_DAYS,
+        'trialDays' => function_exists('studio_trial_days') ? studio_trial_days() : STUDIO_TRIAL_DAYS,
         'organization' => studio_public_org($orgId)
     );
 }
@@ -2931,6 +3055,12 @@ function studio_quota_state() {
 }
 
 function studio_assert_can_send($email) {
+    if (studio_actor_role() !== 'platform' && function_exists('studio_platform_settings')) {
+        $plat = studio_platform_settings();
+        if (!empty($plat['maintenanceMode']) || (isset($plat['platformStatus']) && $plat['platformStatus'] === 'maintenance')) {
+            throw new RuntimeException('The platform is currently in maintenance mode. Outgoing sends are paused until maintenance finishes.');
+        }
+    }
     if (studio_is_suppressed($email)) {
         throw new RuntimeException('This address is suppressed after a bounce or unsubscribe, so it was not mailed.');
     }
@@ -3781,12 +3911,21 @@ function studio_member_roles() {
 }
 
 function studio_user_public($row) {
+    $portalCode = isset($row['portal_code']) ? trim((string) $row['portal_code']) : '';
+    if ($portalCode === '' && !empty($row['id']) && function_exists('studio_ensure_user_portal_code')) {
+        $portalCode = studio_ensure_user_portal_code($row);
+    }
+    $expiresAt = isset($row['expires_at']) && $row['expires_at'] !== null && (int) $row['expires_at'] > 0
+        ? (int) $row['expires_at']
+        : null;
+    $expired = $expiresAt !== null && $expiresAt <= db_now();
     return array(
         'id' => (int) $row['id'],
         'email' => (string) $row['email'],
         'name' => (string) $row['display_name'],
         'role' => (string) $row['role'],
-        'status' => (string) $row['status'],
+        'status' => $expired ? 'expired' : (string) $row['status'],
+        'rawStatus' => (string) $row['status'],
         'provider' => (string) $row['auth_provider'],
         'organizationId' => (int) $row['organization_id'],
         'organization' => isset($row['org_name']) ? (string) $row['org_name'] : '',
@@ -3796,6 +3935,12 @@ function studio_user_public($row) {
         'jobTitle' => isset($row['job_title']) ? (string) $row['job_title'] : '',
         'totpEnabled' => !empty($row['totp_enabled']),
         'mustReset' => !empty($row['must_reset']),
+        'isTestAccount' => !empty($row['is_test_account']),
+        'expiresAt' => $expiresAt,
+        'expired' => $expired,
+        'testNotes' => isset($row['test_notes']) ? (string) $row['test_notes'] : '',
+        'portalCode' => $portalCode,
+        'portalUrl' => $portalCode !== '' ? ('/portal/' . $portalCode) : '',
         'self' => (int) $row['id'] === studio_actor_id()
     );
 }
@@ -3804,7 +3949,8 @@ function studio_user_row($id) {
     $id = (int) $id;
     $stmt = db()->prepare(
         'SELECT u.id, u.email, u.display_name, u.role, u.status, u.auth_provider, u.organization_id,
-                u.created_at, u.last_login_at, u.department, u.job_title, u.totp_enabled, u.must_reset, o.name AS org_name
+                u.created_at, u.last_login_at, u.department, u.job_title, u.totp_enabled, u.must_reset,
+                u.portal_code, u.is_test_account, u.expires_at, u.test_notes, o.name AS org_name
          FROM users u LEFT JOIN organizations o ON o.id = u.organization_id
          WHERE u.id = ? LIMIT 1'
     );
@@ -4099,55 +4245,196 @@ function studio_org_audit($limit = 40) {
     return $rows;
 }
 
+function studio_parse_expiry_ms($item) {
+    $now = db_now();
+    if (isset($item['expiresInHours']) && (float) $item['expiresInHours'] > 0) {
+        $hours = max(0.25, min(24 * 365, (float) $item['expiresInHours']));
+        return (int) round($now + ($hours * 3600000));
+    }
+    if (isset($item['expiresAt']) && $item['expiresAt'] !== '' && $item['expiresAt'] !== null) {
+        $raw = $item['expiresAt'];
+        if (is_numeric($raw)) {
+            $num = (int) $raw;
+            return $num > 100000000000 ? $num : ($num * 1000);
+        }
+        $ts = strtotime((string) $raw);
+        if ($ts !== false && $ts > 0) {
+            return (int) ($ts * 1000);
+        }
+    }
+    return 0;
+}
+
 function studio_platform_create_user($item) {
     studio_require_platform();
     $email = strtolower(trim((string) (isset($item['email']) ? $item['email'] : '')));
     $name = studio_text(isset($item['name']) ? $item['name'] : '', 160);
     $role = (string) (isset($item['role']) ? $item['role'] : 'member');
     $orgId = (int) (isset($item['organizationId']) ? $item['organizationId'] : 0);
+    $isTestAccount = !empty($item['isTestAccount']) && $item['isTestAccount'] !== '0' && $item['isTestAccount'] !== 'false';
+    $testOrgName = studio_text(isset($item['testInstitutionName']) ? $item['testInstitutionName'] : '', 120);
+    $testNotes = studio_text(isset($item['testNotes']) ? $item['testNotes'] : '', 300);
+    $customPass = isset($item['password']) ? trim((string) $item['password']) : '';
+    $sendEmail = !empty($item['sendEmail']) && $item['sendEmail'] !== '0' && $item['sendEmail'] !== 'false';
+    $expiresAt = studio_parse_expiry_ms($item);
+
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return array('ok' => false, 'error' => 'Enter a valid email.');
     }
     if (!in_array($role, array('platform', 'owner', 'admin', 'member'), true)) {
         return array('ok' => false, 'error' => 'That role is not available.');
     }
-    if ($role === 'platform') {
-        $orgId = 1;
+    if ($isTestAccount && $role === 'platform') {
+        $role = 'owner';
     }
-    $org = studio_public_org($orgId);
-    if (!$org) {
-        return array('ok' => false, 'error' => 'Choose the institution this person belongs to.');
+    if ($isTestAccount) {
+        if ($expiresAt <= 0) {
+            return array('ok' => false, 'error' => 'Choose when this testing account should automatically disable.');
+        }
+        if ($expiresAt <= db_now()) {
+            return array('ok' => false, 'error' => 'The auto-disable date and time must be in the future.');
+        }
+    } elseif ($expiresAt > 0 && $expiresAt <= db_now()) {
+        return array('ok' => false, 'error' => 'The auto-disable date and time must be in the future.');
+    }
+    if ($customPass !== '' && strlen($customPass) < 8) {
+        return array('ok' => false, 'error' => 'Password must be at least 8 characters (or leave blank to auto-generate).');
     }
     if (studio_find_user_by_email($email)) {
         return array('ok' => false, 'error' => 'That email already has a Campaign Studio account.');
     }
-    $temp = studio_temp_password();
-    $hash = password_hash($temp, PASSWORD_DEFAULT);
+
     $now = db_now();
+    if ($role === 'platform') {
+        $orgId = 1;
+    } elseif ($orgId <= 0 && $testOrgName !== '') {
+        // Create a dedicated testing workspace on the fly so the tester can log right in.
+        $slug = studio_unique_slug($testOrgName);
+        $plan = 'institution';
+        $status = 'trialing';
+        $country = '';
+        $timezone = 'Africa/Accra';
+        $locale = 'en';
+        $seats = 5;
+        $quota = function_exists('studio_trial_sends') ? studio_trial_sends() : 500;
+        $subEnds = $expiresAt > 0 ? $expiresAt : ($now + ((function_exists('studio_trial_days') ? studio_trial_days() : 14) * 86400000));
+        $addr = '';
+        $orgStmt = db()->prepare(
+            'INSERT INTO organizations (name, slug, plan, status, country, timezone, locale, seats, monthly_quota, subscription_ends, postal_address, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $orgStmt->bind_param('sssssssiiisii', $testOrgName, $slug, $plan, $status, $country, $timezone, $locale, $seats, $quota, $subEnds, $addr, $now, $now);
+        $orgStmt->execute();
+        $orgId = (int) $orgStmt->insert_id;
+        studio_audit('org.create', $testOrgName . ' (testing workspace)');
+    }
+
+    $org = studio_public_org($orgId);
+    if (!$org) {
+        return array('ok' => false, 'error' => 'Choose an institution or enter a new testing institution name.');
+    }
+
+    $temp = $customPass !== '' ? $customPass : studio_temp_password();
+    $hash = password_hash($temp, PASSWORD_DEFAULT);
     $locale = $org['locale'] !== '' ? $org['locale'] : 'en';
     $by = studio_actor_id();
+    $isTestInt = $isTestAccount ? 1 : 0;
+    $expVal = $expiresAt > 0 ? $expiresAt : null;
     $stmt = db()->prepare(
-        "INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, status, invited_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)"
+        "INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, status, invited_by, is_test_account, expires_at, test_notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)"
     );
-    $stmt->bind_param('ssiiisssi', $email, $hash, $now, $now, $orgId, $name, $role, $locale, $by);
+    $stmt->bind_param('ssiiisssiiis', $email, $hash, $now, $now, $orgId, $name, $role, $locale, $by, $isTestInt, $expVal, $testNotes);
     $stmt->execute();
     $newId = (int) $stmt->insert_id;
-    studio_audit('platform.user.create', $email . ' as ' . $role . ' in ' . $org['name']);
+    $freshRow = studio_user_row($newId);
+    $portalCode = function_exists('studio_ensure_user_portal_code') ? studio_ensure_user_portal_code($freshRow) : '';
+    $portalUrl = $portalCode !== '' ? ('/portal/' . $portalCode) : '';
+
+    $emailSent = false;
+    if ($sendEmail) {
+        if (!function_exists('brevo_send_platform_system_mail') && is_file(__DIR__ . '/mailer.php')) {
+            require_once __DIR__ . '/mailer.php';
+        }
+        if (function_exists('brevo_send_platform_system_mail')) {
+            $plat = function_exists('studio_platform_settings') ? studio_platform_settings() : array();
+            $brand = !empty($plat['name']) ? (string) $plat['name'] : 'Campaign Studio';
+            $base = !empty($plat['platformUrl']) ? rtrim((string) $plat['platformUrl'], '/') : 'https://crm.techhubafrica.org';
+            $fullPortal = $portalUrl !== '' ? ($base . $portalUrl) : ($base . '/login');
+            $subject = $isTestAccount
+                ? ("Your {$brand} Testing Account — " . $org['name'])
+                : ("Your {$brand} Account Credentials — " . $org['name']);
+            $expLine = $expiresAt > 0 ? ('<p><strong>Auto-disable expiry:</strong> ' . htmlspecialchars(studio_format_expiry_label($expiresAt), ENT_QUOTES, 'UTF-8') . '</p>') : '';
+            $html = '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:14px;color:#0f172a;">'
+                . '<h2 style="margin:0 0 10px;">Welcome to ' . htmlspecialchars($brand, ENT_QUOTES, 'UTF-8') . '</h2>'
+                . '<p>Hi ' . htmlspecialchars($name !== '' ? $name : $email, ENT_QUOTES, 'UTF-8') . ', an account has been created for you under <strong>' . htmlspecialchars($org['name'], ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
+                . '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:16px 0;">'
+                . '<p style="margin:0 0 6px;"><strong>Unique Sign-In Link:</strong> <a href="' . htmlspecialchars($fullPortal, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($fullPortal, ENT_QUOTES, 'UTF-8') . '</a></p>'
+                . '<p style="margin:0 0 6px;"><strong>Email:</strong> ' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '</p>'
+                . '<p style="margin:0 0 6px;"><strong>Password:</strong> <code>' . htmlspecialchars($temp, ENT_QUOTES, 'UTF-8') . '</code></p>'
+                . $expLine
+                . '</div></div>';
+            $plain = "Welcome to {$brand}\n\nUnique Sign-In Link: {$fullPortal}\nEmail: {$email}\nPassword: {$temp}" . ($expiresAt > 0 ? ("\nAuto-disable expiry: " . studio_format_expiry_label($expiresAt)) : '');
+            $res = brevo_send_platform_system_mail($email, $name !== '' ? $name : $email, $subject, $html, $plain);
+            $emailSent = !empty($res['ok']);
+        }
+    }
+
+    studio_audit(
+        $isTestAccount ? 'platform.test_user.create' : 'platform.user.create',
+        $email . ' as ' . $role . ' in ' . $org['name'] . ($expiresAt > 0 ? (' · disables ' . studio_format_expiry_label($expiresAt)) : '')
+    );
     return array(
         'ok' => true,
         'user' => studio_user_public(studio_user_row($newId)),
         'email' => $email,
-        'temporaryPassword' => $temp
+        'temporaryPassword' => $temp,
+        'portalCode' => $portalCode,
+        'portalUrl' => $portalUrl,
+        'isTestAccount' => $isTestAccount,
+        'expiresAt' => $expiresAt > 0 ? $expiresAt : null,
+        'emailSent' => $emailSent
     );
+}
+
+function studio_platform_set_user_expiry($id, $item) {
+    studio_require_platform();
+    $target = studio_user_row($id);
+    $why = studio_can_manage($target);
+    if ($why !== '') {
+        return array('ok' => false, 'error' => $why);
+    }
+    $clear = !empty($item['clear']);
+    $now = db_now();
+    $uid = (int) $target['id'];
+    if ($clear) {
+        $stmt = db()->prepare("UPDATE users SET expires_at = NULL, is_test_account = 0, status = 'active', updated_at = ? WHERE id = ?");
+        $stmt->bind_param('ii', $now, $uid);
+        $stmt->execute();
+        studio_audit('platform.user.expiry', $target['email'] . ' expiry cleared');
+        return array('ok' => true, 'user' => studio_user_public(studio_user_row($uid)));
+    }
+    $expiresAt = studio_parse_expiry_ms($item);
+    if ($expiresAt <= $now) {
+        return array('ok' => false, 'error' => 'Choose an auto-disable time in the future.');
+    }
+    $isTest = array_key_exists('isTestAccount', $item) ? (!empty($item['isTestAccount']) ? 1 : 0) : (!empty($target['is_test_account']) ? 1 : 1);
+    $notes = array_key_exists('testNotes', $item) ? studio_text($item['testNotes'], 300) : (isset($target['test_notes']) ? (string) $target['test_notes'] : '');
+    $stmt = db()->prepare("UPDATE users SET expires_at = ?, is_test_account = ?, test_notes = ?, status = 'active', updated_at = ? WHERE id = ?");
+    $stmt->bind_param('iisii', $expiresAt, $isTest, $notes, $now, $uid);
+    $stmt->execute();
+    studio_audit('platform.user.expiry', $target['email'] . ' auto-disable set to ' . studio_format_expiry_label($expiresAt));
+    return array('ok' => true, 'user' => studio_user_public(studio_user_row($uid)));
 }
 
 function studio_platform_users() {
     studio_require_platform();
+    studio_sweep_expired_users();
     $me = studio_actor_id();
     $result = db()->query(
         'SELECT u.id, u.email, u.display_name, u.role, u.status, u.auth_provider, u.organization_id,
-                u.created_at, u.last_login_at, u.department, u.job_title, u.totp_enabled, o.name AS org_name
+                u.created_at, u.last_login_at, u.department, u.job_title, u.totp_enabled, u.must_reset,
+                u.portal_code, u.is_test_account, u.expires_at, u.test_notes, o.name AS org_name
          FROM users u LEFT JOIN organizations o ON o.id = u.organization_id
          ORDER BY u.created_at DESC
          LIMIT 2000'
@@ -4676,6 +4963,7 @@ function studio_dispatch($kind, $action, $body) {
             return studio_admin_set_term($targetId, isset($body['plan']) ? (string) $body['plan'] : '', isset($body['term']) ? (string) $body['term'] : 'year');
         },
         'user_create' => function () use ($item) { return studio_platform_create_user($item); },
+        'user_extend' => function () use ($targetId, $item) { return studio_platform_set_user_expiry($targetId, $item); },
         'notice' => function () use ($body) {
             return studio_set_notice(isset($body['message']) ? $body['message'] : '', isset($body['tone']) ? (string) $body['tone'] : 'info');
         },
@@ -5385,6 +5673,7 @@ function studio_find_portal_profile($rawCode) {
     studio_backfill_portal_codes();
     $stmt = db()->prepare(
         'SELECT u.id, u.email, u.display_name, u.role, u.organization_id, u.status, u.portal_code, u.avatar_url,
+                u.is_test_account, u.expires_at,
                 o.name AS org_name, o.slug AS org_slug, o.status AS org_status
          FROM users u
          LEFT JOIN organizations o ON o.id = u.organization_id
@@ -5397,6 +5686,7 @@ function studio_find_portal_profile($rawCode) {
     if ($row) {
         $isPlatform = (string) $row['role'] === 'platform';
         $roleNames = array('platform' => 'Platform Administrator', 'owner' => 'Institution Owner', 'admin' => 'Institution Admin', 'member' => 'Team Member');
+        $expired = studio_enforce_user_expiry($row);
         return array(
             'code' => (string) $row['portal_code'],
             'isPlatform' => $isPlatform,
@@ -5407,7 +5697,10 @@ function studio_find_portal_profile($rawCode) {
             'emailHint' => (string) $row['email'],
             'roleLabel' => isset($roleNames[(string) $row['role']]) ? $roleNames[(string) $row['role']] : 'Member',
             'orgName' => $isPlatform ? 'Campaign Studio Platform' : (string) $row['org_name'],
-            'blocked' => (string) $row['status'] === 'disabled' || (!$isPlatform && (string) $row['org_status'] === 'suspended')
+            'isTestAccount' => !empty($row['is_test_account']),
+            'expiresAt' => !empty($row['expires_at']) ? (int) $row['expires_at'] : null,
+            'expired' => $expired,
+            'blocked' => $expired || (string) $row['status'] === 'disabled' || (!$isPlatform && (string) $row['org_status'] === 'suspended')
         );
     }
 

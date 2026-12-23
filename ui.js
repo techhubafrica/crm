@@ -927,7 +927,67 @@ function mountAppNav() {
 
 const NOTICE_DISMISS_KEY = 'tha_notice_dismissed';
 
+function paintPlatformMaintenance(platform) {
+    const existing = document.getElementById('studioMaintenanceBanner');
+    const isAdmin = pageFileName(window.location.href) === 'admin.html';
+    const on = Boolean(platform && (platform.maintenanceMode || platform.platformStatus === 'maintenance'));
+    const degraded = Boolean(platform && !on && platform.platformStatus === 'degraded');
+    if (!on && !degraded) {
+        if (existing) existing.remove();
+        return;
+    }
+    const stage = document.querySelector('.studio-stage-body') || document.querySelector('.app-container');
+    if (!stage) return;
+    const msg = on
+        ? (isAdmin
+            ? 'Maintenance mode is ON — outgoing institution sends are paused and users see a maintenance notice.'
+            : 'Scheduled platform maintenance is active. Outgoing campaign sends are temporarily paused and will resume shortly.')
+        : (isAdmin
+            ? 'Platform status is set to Degraded.'
+            : 'Some platform services are currently experiencing degraded performance.');
+    if (existing) {
+        existing.className = `studio-notice is-warn`;
+        const p = existing.querySelector('p');
+        if (p) p.innerHTML = `<strong>${on ? 'Maintenance mode: ' : 'Platform status: '}</strong>${msg}`;
+        return;
+    }
+    const banner = document.createElement('div');
+    banner.id = 'studioMaintenanceBanner';
+    banner.className = 'studio-notice is-warn';
+    banner.setAttribute('role', 'status');
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = on ? 'Maintenance mode: ' : 'Platform status: ';
+    p.append(strong, document.createTextNode(msg));
+    banner.appendChild(p);
+    stage.prepend(banner);
+}
+
+function applyStudioPlatformMeta(platformOverride) {
+    const ws = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
+    const plat = platformOverride || (ws && ws.platform);
+    if (!plat) return;
+    if (plat.currency) window.__STUDIO_CURRENCY = String(plat.currency).toUpperCase();
+    if (plat.name) {
+        window.__STUDIO_PLATFORM_NAME = String(plat.name);
+        document.querySelectorAll('.studio-sidebar-brand strong, .public-brand span, [data-public-brand]').forEach((el) => {
+            el.textContent = plat.name;
+        });
+    }
+    if (plat.faviconUrl) {
+        let fav = document.querySelector('link[rel="icon"]');
+        if (!fav) {
+            fav = document.createElement('link');
+            fav.rel = 'icon';
+            document.head.appendChild(fav);
+        }
+        fav.href = plat.faviconUrl;
+    }
+    paintPlatformMaintenance(plat);
+}
+
 function paintStudioNotice(noticeOverride) {
+    applyStudioPlatformMeta();
     if (studioAccessBlocked || pageFileName(window.location.href) === 'admin.html') return;
     const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
     const notice = noticeOverride || (workspace && workspace.notice);
@@ -1853,13 +1913,17 @@ function runStudioSurfaceLive() {
     if (typeof refreshSharedLibrary === 'function') refreshSharedLibrary();
     if ((topics.has('admin') || topics.has('workspace')) && typeof loadAdmin === 'function') {
         loadAdmin().catch(() => {});
+        if (typeof loadPlatformEmailStudio === 'function') loadPlatformEmailStudio();
+        if (typeof loadPaymentSettings === 'function') loadPaymentSettings();
+        if (typeof loadContactMessages === 'function') loadContactMessages();
     }
     const names = [];
     if (topics.has('mail') || topics.has('workspace') || topics.has('admin')) {
         names.push('reloadStudioDashboard', 'loadInsights', 'loadReplies', 'studioLiveRefresh');
     }
-    if (topics.has('workspace') || topics.has('admin')) {
-        names.push('loadDirectory', 'loadTeam', 'loadUnits', 'loadHelp', 'loadBoard', 'reloadStudioBilling');
+    if (topics.has('workspace') || topics.has('admin') || topics.has('notify')) {
+        names.push('loadDirectory', 'loadTeam', 'loadUnits', 'loadHelp', 'loadBoard', 'reloadStudioBilling', 'loadCheckout');
+        refreshStudioWorkspaceLive();
     }
     names.forEach((name) => {
         const fn = window[name];
@@ -1945,6 +2009,8 @@ document.addEventListener('DOMContentLoaded', () => {
     enhanceAllSelects();
     mountNotificationCenter();
     mountSupportChat();
+    applyStudioPlatformMeta();
+    paintStudioNotice();
     startStudioLive();
     if (typeof applyStudioLocale === 'function') applyStudioLocale(document);
     if (!document.body.classList.contains('login-page') && !document.body.classList.contains('public-page') && typeof postLibrary === 'function') {

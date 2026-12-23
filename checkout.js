@@ -208,6 +208,7 @@ function loadCheckout() {
         paintCheckout();
     });
 }
+window.loadCheckout = loadCheckout;
 
 document.addEventListener('DOMContentLoaded', () => {
     if (typeof isStudioAccessBlocked === 'function' && isStudioAccessBlocked()) return;

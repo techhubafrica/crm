@@ -43,6 +43,22 @@ async function deletePlans(ids) {
 function paintPlanCatalog(plans) {
     const host = document.getElementById('adminPlanList');
     if (!host) return;
+    if (Array.isArray(plans) && plans.length) {
+        const pickers = ['orgPlan', 'editOrgPlan', 'noticePlan'];
+        pickers.forEach((pickerId) => {
+            const sel = document.getElementById(pickerId);
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = '';
+            if (pickerId === 'noticePlan') sel.appendChild(new Option('All plans', ''));
+            plans.forEach((p) => {
+                if (p.id === 'free' && pickerId !== 'noticePlan') return;
+                sel.appendChild(new Option(p.name || p.id, p.id));
+            });
+            if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+            if (typeof refreshSelect === 'function') refreshSelect(sel);
+        });
+    }
     const known = new Set((plans || []).map((plan) => String(plan.id)));
     Array.from(planSelected).forEach((id) => {
         if (!known.has(id)) planSelected.delete(id);
@@ -346,19 +362,25 @@ function paintInfrastructure(ops) {
         body.innerHTML = '';
         (ops.domains || []).forEach((item) => {
             const row = adminEl('tr');
+            const act = adminEl('td', 'cell-actions');
+            act.appendChild(adminButton('Delete', 'btn-secondary btn-small is-danger', () => {
+                if (!window.confirm(`Remove ${item.domain} from tracked sending domains?`)) return;
+                adminPost({ kind: 'platform', action: 'domain_delete', id: item.id }, `${item.domain} removed.`);
+            }));
             row.append(
                 adminEl('td', '', item.domain),
                 adminEl('td', '', item.organization || 'Platform'),
                 adminEl('td', '', opsMark(item.spf)),
                 adminEl('td', '', opsMark(item.dkim)),
-                adminEl('td', '', opsMark(item.dmarc))
+                adminEl('td', '', opsMark(item.dmarc)),
+                act
             );
             body.appendChild(row);
         });
         if (!body.children.length) {
             const row = adminEl('tr');
             const cell = adminEl('td', 'admin-empty', 'Check a sending domain to monitor SPF, DKIM, and DMARC.');
-            cell.colSpan = 5;
+            cell.colSpan = 6;
             row.appendChild(cell);
             body.appendChild(row);
         }
@@ -616,9 +638,19 @@ if (originalOpenSupport) {
 document.addEventListener('DOMContentLoaded', () => {
     const planForm = document.getElementById('adminPlanForm');
     if (planForm) {
+        const planReset = document.getElementById('planResetBtn');
+        if (planReset) {
+            planReset.addEventListener('click', () => {
+                planForm.reset();
+                document.getElementById('planId').value = '';
+                document.getElementById('planName').value = '';
+                document.getElementById('planBlurb').value = '';
+                document.getElementById('planId').focus();
+            });
+        }
         planForm.addEventListener('submit', async (event) => {
             event.preventDefault();
-            await adminPost({
+            const payload = await adminPost({
                 kind: 'platform',
                 action: 'plan_save',
                 item: {
@@ -631,6 +663,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     blurb: document.getElementById('planBlurb').value.trim()
                 }
             }, 'Plan saved.');
+            if (payload && payload.ok) {
+                planForm.reset();
+                document.getElementById('planId').value = '';
+            }
         });
     }
     const securityForm = document.getElementById('adminSecurityForm');

@@ -43,7 +43,7 @@ function openCheckout(id) {
     const params = new URLSearchParams({ plan: id });
     if (note) params.set('note', note);
     if (typeof showAppLoader === 'function') showAppLoader('Opening checkout…', { navigating: true });
-    window.location.href = `checkout.html?${params.toString()}`;
+    window.location.href = `checkout?${params.toString()}`;
 }
 
 function paintPlanCards(selected) {

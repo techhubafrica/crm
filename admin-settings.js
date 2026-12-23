@@ -323,11 +323,16 @@ function collectPlatForm(form) {
 function fillPlatSettings(settings) {
     const host = document.getElementById('adminSettingsHost');
     if (!host || !settings) return;
+    if (settings.currency) window.__STUDIO_CURRENCY = String(settings.currency).toUpperCase();
+    if (typeof applyStudioPlatformMeta === 'function') applyStudioPlatformMeta(settings);
     host.querySelectorAll('[name]').forEach((node) => {
         if (!(node.name in settings)) return;
         if (document.activeElement === node) return;
         if (node.type === 'checkbox') node.checked = Boolean(settings[node.name]);
-        else node.value = settings[node.name] == null ? '' : settings[node.name];
+        else {
+            node.value = settings[node.name] == null ? '' : settings[node.name];
+            if (node.tagName === 'SELECT' && typeof enhanceSelect === 'function') enhanceSelect(node);
+        }
     });
 }
 
@@ -1023,8 +1028,14 @@ function buildPaymentSettingsForm() {
 
 function fillPaymentSettings(gateways) {
     if (!gateways) return;
-    const setV = (id, v) => { const n = document.getElementById(id); if (n) n.value = v == null ? '' : v; };
+    const setV = (id, v) => {
+        const n = document.getElementById(id);
+        if (!n) return;
+        n.value = v == null ? '' : v;
+        if (n.tagName === 'SELECT' && typeof enhanceSelect === 'function') enhanceSelect(n);
+    };
     const setC = (id, v) => { const n = document.getElementById(id); if (n) n.checked = Boolean(v); };
+    if (gateways.currency) window.__STUDIO_CURRENCY = String(gateways.currency).toUpperCase();
     if (!document.getElementById('platPayCurrency')) return;
     setV('platPayCurrency', gateways.currency || 'USD');
     setC('platPaystackEnabled', gateways.paystackEnabled !== false);

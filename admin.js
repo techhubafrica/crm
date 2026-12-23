@@ -231,8 +231,20 @@ function refreshSelect(select) {
 async function adminPost(body, success) {
     const payload = await postLibrary(body, { announce: true });
     if (!payload) return null;
+    if (payload.settings && payload.settings.currency) {
+        window.__STUDIO_CURRENCY = String(payload.settings.currency).toUpperCase();
+    }
+    if (payload.gateways && payload.gateways.currency) {
+        window.__STUDIO_CURRENCY = String(payload.gateways.currency).toUpperCase();
+    }
+    if (payload.settings && typeof applyStudioPlatformMeta === 'function') {
+        applyStudioPlatformMeta(payload.settings);
+    }
     if (success) showToast(success, 'success');
     await loadAdmin();
+    if (typeof loadPlatformEmailStudio === 'function') loadPlatformEmailStudio();
+    if (typeof loadPaymentSettings === 'function') loadPaymentSettings();
+    if (typeof loadContactMessages === 'function') loadContactMessages();
     return payload;
 }
 
@@ -1313,6 +1325,10 @@ async function loadAdmin() {
     ]);
     adminState.users = users.users || [];
     adminState.ops = ops || {};
+    if (ops && ops.settings) {
+        if (ops.settings.currency) window.__STUDIO_CURRENCY = String(ops.settings.currency).toUpperCase();
+        if (typeof applyStudioPlatformMeta === 'function') applyStudioPlatformMeta(ops.settings);
+    }
     paintAdmin(payload.admin || {});
     paintUsers();
     paintSupportInbox();
@@ -1379,14 +1395,30 @@ function userNeedsReview(user) {
 function userMatches(user) {
     if (user.self) return false;
     const filter = adminState.userFilter;
-    if (filter === 'pending') return userNeedsReview(user) && (!adminState.userQuery || `${user.email} ${user.name} ${user.organization}`.toLowerCase().includes(adminState.userQuery.toLowerCase()));
+    const query = adminState.userQuery.toLowerCase();
+    const textMatch = !query || `${user.email} ${user.name} ${user.organization} ${user.testNotes || ''}`.toLowerCase().includes(query);
+    if (!textMatch) return false;
+    if (filter === 'testing') return Boolean(user.isTestAccount || user.expiresAt);
+    if (filter === 'pending') return userNeedsReview(user);
     if (user.role === 'platform' && filter !== 'platform') return false;
     if (filter === 'platform' && user.role !== 'platform') return false;
-    if (filter === 'disabled' && user.status !== 'disabled') return false;
+    if (filter === 'disabled') return user.status === 'disabled' || user.status === 'expired' || Boolean(user.expired);
     if (filter === 'member' && ['platform', 'owner', 'admin'].includes(user.role)) return false;
     if ((filter === 'owner' || filter === 'admin') && user.role !== filter) return false;
-    const query = adminState.userQuery.toLowerCase();
-    return !query || `${user.email} ${user.name} ${user.organization}`.toLowerCase().includes(query);
+    return true;
+}
+
+function formatExpiryCountdown(ms) {
+    if (!ms) return '';
+    const diff = Number(ms) - Date.now();
+    if (diff <= 0) return `Expired ${new Date(Number(ms)).toLocaleString()}`;
+    const mins = Math.ceil(diff / 60000);
+    if (mins < 60) return `Disables in ${mins}m`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 48) return `Disables in ${hours}h ${mins % 60}m`;
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return `Disables in ${days}d${remHours ? ` ${remHours}h` : ''}`;
 }
 
 function notifyOneUser(user) {
@@ -1411,8 +1443,21 @@ function notifyOneUser(user) {
 
 function userActionMenu(user) {
     const wrap = adminEl('div', 'user-actions');
-    const disabled = user.status === 'disabled';
+    const disabled = user.status === 'disabled' || user.status === 'expired' || Boolean(user.expired);
     wrap.appendChild(adminButton(disabled ? 'Turn on' : 'Turn off', `btn-secondary btn-small${disabled ? '' : ' is-danger'}`, () => {
+        if (user.expired) {
+            const hrs = window.prompt(`This testing account has expired. Enter hours to re-enable it for (e.g. 24 for 1 day, 168 for 7 days, or 0 to remove expiry):`, '72');
+            if (hrs === null) return;
+            const n = Number(hrs);
+            if (n === 0) {
+                adminPost({ kind: 'platform', action: 'user_extend', id: user.id, item: { clear: true } }, 'Account re-enabled without expiry.');
+            } else if (n > 0) {
+                adminPost({ kind: 'platform', action: 'user_extend', id: user.id, item: { expiresInHours: n } }, `Account extended for ${n} hours.`);
+            } else {
+                showToast('Enter a valid number of hours.', 'error');
+            }
+            return;
+        }
         if (!disabled && !window.confirm(`Turn off ${user.email}? They are signed out right away.`)) return;
         adminPost({ kind: 'platform', action: 'user_update', item: { id: user.id, status: disabled ? 'active' : 'disabled' } }, disabled ? 'Account turned on.' : 'Account turned off.');
     }));
@@ -1422,6 +1467,26 @@ function userActionMenu(user) {
     summary.textContent = 'More';
     summary.setAttribute('aria-label', `More actions for ${user.email}`);
     const menu = adminEl('div', 'user-more-menu');
+    if (user.portalUrl) {
+        menu.appendChild(adminButton('Copy unique portal link', 'user-more-item', () => {
+            more.open = false;
+            const full = `${window.location.origin}${user.portalUrl}`;
+            if (navigator.clipboard) navigator.clipboard.writeText(full).then(() => showToast('Unique portal link copied.', 'success'), () => {});
+        }));
+    }
+    menu.appendChild(adminButton(user.expiresAt ? 'Extend / change expiry' : 'Set auto-disable timer', 'user-more-item', () => {
+        more.open = false;
+        const hrs = window.prompt(`Set auto-disable timer for ${user.email} in hours from now (e.g. 6, 24, 72, 168 for 7 days, 720 for 30 days). Enter 0 to clear expiry:`, '168');
+        if (hrs === null) return;
+        const n = Number(hrs);
+        if (n === 0) {
+            adminPost({ kind: 'platform', action: 'user_extend', id: user.id, item: { clear: true } }, 'Auto-disable timer removed.');
+        } else if (Number.isFinite(n) && n > 0) {
+            adminPost({ kind: 'platform', action: 'user_extend', id: user.id, item: { expiresInHours: n } }, `Auto-disable timer set (${n}h from now).`);
+        } else {
+            showToast('Enter a valid number of hours.', 'error');
+        }
+    }));
     const notify = adminButton('Send notification', 'user-more-item', () => {
         more.open = false;
         notifyOneUser(user);
@@ -1430,7 +1495,7 @@ function userActionMenu(user) {
         more.open = false;
         if (!window.confirm(`Give ${user.email} a new temporary password?`)) return;
         const payload = await adminPost({ kind: 'platform', action: 'user_reset', id: user.id });
-        if (payload && payload.temporaryPassword) showTemporaryPassword(payload.email, payload.temporaryPassword);
+        if (payload && payload.temporaryPassword) showTemporaryPassword(payload.email, payload.temporaryPassword, { portalUrl: user.portalUrl, expiresAt: user.expiresAt, isTestAccount: user.isTestAccount });
     });
     const force = adminButton('Require new password', 'user-more-item', () => {
         more.open = false;
@@ -1451,15 +1516,48 @@ function userActionMenu(user) {
     return wrap;
 }
 
-function showTemporaryPassword(email, password) {
+function showTemporaryPassword(email, password, extra = {}) {
     const banner = document.getElementById('adminUserPassword');
     banner.innerHTML = '';
-    const text = adminEl('p');
-    text.append(adminEl('strong', '', `Temporary password for ${email}: `), adminEl('code', 'team-secret', password), ' Share it privately. It is shown only once.');
-    const copy = adminButton('Copy', 'btn-secondary btn-small', () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(password).then(() => showToast('Password copied.', 'success'), () => {});
-    });
-    banner.append(text, copy);
+    const fullPortal = extra.portalUrl ? `${window.location.origin}${extra.portalUrl}` : `${window.location.origin}/login`;
+    const expText = extra.expiresAt ? new Date(Number(extra.expiresAt)).toLocaleString() : '';
+    const box = adminEl('div', 'sp-cred-card');
+    const title = adminEl('p', '', '');
+    title.append(
+        adminEl('strong', '', extra.isTestAccount ? `Testing account ready for ${email}` : `Account credentials for ${email}`),
+        extra.emailSent ? ' · Credentials emailed automatically.' : ''
+    );
+    const details = adminEl('div', 'sp-cred-lines');
+    const pwLine = adminEl('div', '');
+    pwLine.append('Password: ', adminEl('code', 'team-secret', password));
+    const linkLine = adminEl('div', '');
+    linkLine.append('Unique portal link: ', adminEl('code', 'team-secret', fullPortal));
+    details.append(pwLine, linkLine);
+    if (expText) {
+        const expLine = adminEl('div', '');
+        expLine.append('Auto-disables on: ', adminEl('strong', '', expText));
+        details.appendChild(expLine);
+    }
+    const actions = adminEl('div', 'pulse-actions');
+    const allText = [
+        `Email: ${email}`,
+        `Password: ${password}`,
+        `Unique Sign-In Link: ${fullPortal}`,
+        expText ? `Auto-disables: ${expText}` : ''
+    ].filter(Boolean).join('\n');
+    actions.append(
+        adminButton('Copy credentials & link', 'btn-primary btn-small', () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(allText).then(() => showToast('Credentials and portal link copied.', 'success'), () => {});
+        }),
+        adminButton('Copy password', 'btn-secondary btn-small', () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(password).then(() => showToast('Password copied.', 'success'), () => {});
+        }),
+        adminButton('Copy portal link', 'btn-secondary btn-small', () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(fullPortal).then(() => showToast('Portal link copied.', 'success'), () => {});
+        })
+    );
+    box.append(title, details, actions);
+    banner.appendChild(box);
     banner.className = 'dash-banner is-info';
     banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -1510,9 +1608,14 @@ function paintUsers() {
         });
         const who = adminEl('td', 'cell-org');
         const box = adminEl('div', 'admin-org');
+        const nameRow = adminEl('strong', '', user.name || user.email.split('@')[0]);
+        if (user.isTestAccount) {
+            const badge = adminEl('span', 'sp-test-chip', 'TEST');
+            nameRow.append(' ', badge);
+        }
         box.append(
-            adminEl('strong', '', user.name || user.email.split('@')[0]),
-            adminEl('span', '', user.email + (user.provider === 'google' ? ' · Google' : ''))
+            nameRow,
+            adminEl('span', '', user.email + (user.provider === 'google' ? ' · Google' : '') + (user.testNotes ? ` · ${user.testNotes}` : ''))
         );
         who.appendChild(box);
 
@@ -1541,13 +1644,16 @@ function paintUsers() {
         }
 
         const status = adminEl('td');
-        let statusLabel = user.status === 'disabled' ? 'turned off' : 'active';
-        let statusClass = user.status === 'disabled' ? 'suspended' : 'active';
-        if (user.status !== 'disabled' && userNeedsReview(user)) {
+        let statusLabel = user.expired || user.status === 'expired' ? 'expired' : (user.status === 'disabled' ? 'turned off' : 'active');
+        let statusClass = (user.expired || user.status === 'expired' || user.status === 'disabled') ? 'suspended' : 'active';
+        if (statusClass === 'active' && userNeedsReview(user)) {
             statusLabel = !user.lastLoginAt ? 'never signed in' : (user.mustReset ? 'must reset' : 'needs review');
             statusClass = 'trialing';
         }
         status.appendChild(adminEl('span', `status-pill status-${statusClass}`, statusLabel));
+        if (user.expiresAt) {
+            status.appendChild(adminEl('small', 'sp-expiry-note', formatExpiryCountdown(user.expiresAt)));
+        }
         const seen = adminEl('td', 'cell-nowrap', relativeDay(user.lastLoginAt));
 
         const cell = adminEl('td', 'cell-actions');
@@ -1895,24 +2001,96 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('adminAddUserOpen').addEventListener('click', () => toggleAddUser(true));
     document.getElementById('adminAddUserCancel').addEventListener('click', () => toggleAddUser(false));
     document.getElementById('newUserRole').addEventListener('change', syncUserRole);
+    const modeBar = document.getElementById('newUserModeBar');
+    const expiryPreset = document.getElementById('newUserExpiryPreset');
+    const customExpiryWrap = document.getElementById('newUserCustomExpiryWrap');
+    const testOrgWrap = document.getElementById('newUserTestOrgWrap');
+    const setAddUserMode = (mode) => {
+        const isTest = mode === 'test';
+        const hiddenInput = document.getElementById('newUserIsTest');
+        if (hiddenInput) hiddenInput.value = isTest ? '1' : '0';
+        if (modeBar) {
+            modeBar.querySelectorAll('[data-user-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.userMode === mode));
+        }
+        if (testOrgWrap) testOrgWrap.hidden = !isTest;
+        if (expiryPreset) {
+            if (isTest && expiryPreset.value === '0') {
+                expiryPreset.value = '168';
+                refreshSelect(expiryPreset);
+            } else if (!isTest && expiryPreset.value === '168') {
+                expiryPreset.value = '0';
+                refreshSelect(expiryPreset);
+            }
+        }
+        if (customExpiryWrap && expiryPreset) customExpiryWrap.hidden = expiryPreset.value !== 'custom';
+        const submitBtn = document.getElementById('newUserSubmitBtn');
+        if (submitBtn) submitBtn.textContent = isTest ? 'Create timed testing account' : 'Create account';
+        if (isTest) {
+            const roleSel = document.getElementById('newUserRole');
+            if (roleSel && roleSel.value === 'platform') {
+                roleSel.value = 'owner';
+                refreshSelect(roleSel);
+            }
+        }
+        syncUserRole();
+    };
+    if (modeBar) {
+        modeBar.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-user-mode]');
+            if (!btn) return;
+            setAddUserMode(btn.dataset.userMode);
+        });
+    }
+    if (expiryPreset) {
+        expiryPreset.addEventListener('change', () => {
+            if (customExpiryWrap) customExpiryWrap.hidden = expiryPreset.value !== 'custom';
+        });
+    }
     document.getElementById('adminAddUserForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const role = document.getElementById('newUserRole').value;
+        const isTestAccount = document.getElementById('newUserIsTest')?.value === '1';
         if (role === 'platform' && !window.confirm('Platform admins see and manage every institution. Create this platform admin?')) return;
+        const preset = expiryPreset ? expiryPreset.value : '0';
+        const customRaw = document.getElementById('newUserCustomExpiry')?.value || '';
+        const item = {
+            email: document.getElementById('newUserEmail').value.trim(),
+            name: document.getElementById('newUserName').value.trim(),
+            role,
+            organizationId: Number(document.getElementById('newUserOrg').value || 0),
+            isTestAccount,
+            testInstitutionName: (document.getElementById('newUserTestOrg')?.value || '').trim(),
+            testNotes: (document.getElementById('newUserNotes')?.value || '').trim(),
+            password: (document.getElementById('newUserPassword')?.value || '').trim(),
+            sendEmail: Boolean(document.getElementById('newUserSendEmail')?.checked)
+        };
+        if (item.testInstitutionName && isTestAccount) {
+            item.organizationId = 0;
+        }
+        if (preset === 'custom') {
+            if (!customRaw) {
+                showToast('Pick the exact auto-disable date and time.', 'error');
+                return;
+            }
+            item.expiresAt = new Date(customRaw).getTime();
+        } else if (Number(preset) > 0) {
+            item.expiresInHours = Number(preset);
+        }
         const payload = await adminPost({
             kind: 'platform',
             action: 'user_create',
-            item: {
-                email: document.getElementById('newUserEmail').value.trim(),
-                name: document.getElementById('newUserName').value.trim(),
-                role,
-                organizationId: Number(document.getElementById('newUserOrg').value)
-            }
-        }, 'User created.');
+            item
+        }, isTestAccount ? 'Timed testing account created.' : 'User created.');
         if (payload && payload.temporaryPassword) {
             event.target.reset();
+            setAddUserMode('standard');
             toggleAddUser(false);
-            showTemporaryPassword(payload.email, payload.temporaryPassword);
+            showTemporaryPassword(payload.email, payload.temporaryPassword, {
+                portalUrl: payload.portalUrl || '',
+                expiresAt: payload.expiresAt || null,
+                isTestAccount: Boolean(payload.isTestAccount),
+                emailSent: Boolean(payload.emailSent)
+            });
         }
     });
 

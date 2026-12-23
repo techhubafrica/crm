@@ -308,9 +308,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activePortal && activePortal.code) {
         const notice = document.getElementById('loginNotice');
         if (notice) {
-            notice.textContent = activePortal.isOrgPortal
-                ? `${activePortal.orgName} private portal — only members of ${activePortal.orgName} can sign in through this unique link.`
-                : `Private sign-in portal for ${activePortal.displayName} (${activePortal.orgName}) — only this account may sign in through this unique link.`;
+            if (activePortal.expired) {
+                notice.textContent = `This testing account for ${activePortal.displayName} (${activePortal.orgName}) has expired and been automatically disabled. Contact the platform administrator to extend it.`;
+            } else if (activePortal.blocked) {
+                notice.textContent = `This account (${activePortal.displayName}) is currently disabled. Contact the administrator for access.`;
+            } else {
+                const expLine = activePortal.expiresAt ? ` · Testing access auto-disables ${new Date(Number(activePortal.expiresAt)).toLocaleString()}.` : '';
+                notice.textContent = activePortal.isOrgPortal
+                    ? `${activePortal.orgName} private portal — only members of ${activePortal.orgName} can sign in through this unique link.`
+                    : `Private sign-in portal for ${activePortal.displayName} (${activePortal.orgName}) — only this account may sign in through this unique link.${expLine}`;
+            }
             notice.classList.remove('hidden');
         }
         const asideKicker = document.getElementById('asideKicker');

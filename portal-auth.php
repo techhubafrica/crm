@@ -33,6 +33,9 @@ $portalData = array(
     'displayName' => $profile['displayName'],
     'roleLabel' => $profile['roleLabel'],
     'orgName' => $profile['orgName'],
+    'isTestAccount' => !empty($profile['isTestAccount']),
+    'expiresAt' => !empty($profile['expiresAt']) ? (int) $profile['expiresAt'] : null,
+    'expired' => !empty($profile['expired']),
     'blocked' => !empty($profile['blocked'])
 );
 
