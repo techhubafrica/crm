@@ -1251,7 +1251,7 @@ function studio_nkabom_dispatch($action, $body) {
         $company = array_key_exists('company', $item) ? nkabom_text($item['company'], 160) : null;
         $consent = array_key_exists('consent', $item) ? (!empty($item['consent']) ? 1 : 0) : null;
         if ($name !== '') {
-            $rename = db()->prepare('UPDATE contacts SET name = ?, updated_at = ? WHERE organization_id = ? AND email = ? AND name = \'\'');
+            $rename = db()->prepare('UPDATE contacts SET name = ?, updated_at = ? WHERE organization_id = ? AND email = ?');
             $rename->bind_param('siis', $name, $now, $org, $email);
             $rename->execute();
         }

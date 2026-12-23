@@ -1541,8 +1541,156 @@ body:not(.landing) .btn-primary:hover:not(:disabled) {
 
 body.has-studio-sidebar,
 body.is-glass-dash {
-    background: #f7f8fc !important;
+    --primary: #6d28d9 !important;
+    --primary-hover: #5b21b6 !important;
+    --accent: #6366f1 !important;
+    --accent-strong: #4f46e5 !important;
+    --accent-soft: rgba(109, 40, 217, 0.1) !important;
+    --bg-base: #f7f8fc !important;
+    --bg-card: #ffffff !important;
+    --border-color: #e5e7f0 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #64748b !important;
+    --shadow: rgba(15, 23, 42, 0.05) !important;
+    background-color: #f7f8fc !important;
+    background-image: none !important;
     color: #0f172a !important;
+}
+
+/* Eliminate all legacy orange (#d76909) & forest-green (#028043) accents across authenticated screens */
+body.has-studio-sidebar input[type="checkbox"]:checked {
+    background: #6d28d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.3 8.2 6.4 11.3 12.8 4.7' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 0.82rem no-repeat !important;
+    border-color: #6d28d9 !important;
+}
+body.has-studio-sidebar .quota-fill,
+body.has-studio-sidebar .stage-track span,
+body.has-studio-sidebar .app-loader-fill {
+    background: linear-gradient(90deg, #6366f1, #7c3aed) !important;
+}
+body.has-studio-sidebar .dash-panel-link,
+body.has-studio-sidebar .nk-kicker,
+body.has-studio-sidebar .nk-panel-link,
+body.has-studio-sidebar a.btn-link {
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+body.has-studio-sidebar .admin-filters button,
+body.has-studio-sidebar .inbox-tab {
+    background: #f8f9fd !important;
+    color: #475569 !important;
+    border: 1px solid #e5e7f0 !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+body.has-studio-sidebar .admin-filters button.is-on,
+body.has-studio-sidebar .inbox-tab.is-on {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25) !important;
+}
+body.has-studio-sidebar .set-rail a {
+    color: #475569 !important;
+    border-radius: 10px !important;
+}
+body.has-studio-sidebar .set-rail a.is-active {
+    background: linear-gradient(135deg, #f3f0ff, #ede9fe) !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+    border-color: rgba(109, 40, 217, 0.2) !important;
+    font-weight: 700 !important;
+}
+body.has-studio-sidebar .modern-input,
+body.has-studio-sidebar .pretty-select-toggle {
+    background: #ffffff !important;
+    border: 1px solid #dfe3ee !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border-radius: 11px !important;
+}
+body.has-studio-sidebar .modern-input:focus,
+body.has-studio-sidebar .pretty-select.open .pretty-select-toggle {
+    border-color: #6d28d9 !important;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.13) !important;
+}
+body.has-studio-sidebar .people-table thead th,
+body.has-studio-sidebar .admin-table thead th {
+    background: #f8f9fd !important;
+    color: #475569 !important;
+    border-bottom: 1px solid #e5e7f0 !important;
+}
+body.has-studio-sidebar .people-table tbody td,
+body.has-studio-sidebar .admin-table tbody td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #f1f3f9 !important;
+}
+body.has-studio-sidebar .dash-tile {
+    background: #f8f9fd !important;
+    border: 1px solid #eceef6 !important;
+    border-radius: 14px !important;
+    color: #0f172a !important;
+}
+body.has-studio-sidebar .dash-tile:hover {
+    background: #f5f3ff !important;
+    border-color: rgba(109, 40, 217, 0.25) !important;
+}
+body.has-studio-sidebar .dash-tile strong { color: #5b21b6 !important; }
+body.has-studio-sidebar .dash-tile span { color: #64748b !important; }
+body.has-studio-sidebar .check-row {
+    background: #f8f9fd !important;
+    border: 1px solid #eceef6 !important;
+    border-radius: 12px !important;
+    color: #0f172a !important;
+}
+body.has-studio-sidebar .check-row.is-done .check-mark {
+    background: #10b981 !important;
+    border-color: #10b981 !important;
+}
+body.has-studio-sidebar .status-pill.status-active {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid rgba(16, 185, 129, 0.22) !important;
+}
+body.has-studio-sidebar .status-pill.status-trialing {
+    background: #f5f3ff !important;
+    color: #5b21b6 !important;
+    border: 1px solid rgba(109, 40, 217, 0.2) !important;
+}
+body.has-studio-sidebar .status-pill.status-pending {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border: 1px solid rgba(245, 158, 11, 0.24) !important;
+}
+body.has-studio-sidebar .status-pill.status-suspended,
+body.has-studio-sidebar .status-pill.status-cancelled {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid rgba(239, 68, 68, 0.24) !important;
+}
+body.has-studio-sidebar .dash-banner.is-info {
+    background: #f5f3ff !important;
+    border: 1px solid rgba(109, 40, 217, 0.22) !important;
+    color: #1e1b4b !important;
+}
+body.has-studio-sidebar .dash-banner.is-warn {
+    background: #fffbeb !important;
+    border: 1px solid rgba(245, 158, 11, 0.32) !important;
+    color: #78350f !important;
+}
+body.has-studio-sidebar .dash-banner.is-danger {
+    background: #fef2f2 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    color: #7f1d1d !important;
+}
+body.has-studio-sidebar .btn-secondary.is-danger {
+    background: #fef2f2 !important;
+    border-color: rgba(239, 68, 68, 0.28) !important;
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+}
+body.has-studio-sidebar .btn-secondary.is-danger:hover {
+    background: #fee2e2 !important;
 }
 
 /* Remove all legacy beige backgrounds, floating orange/green orbs, and dark-glass sheen */

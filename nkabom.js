@@ -392,43 +392,94 @@ async function nkRenderKnow() {
     saveNote.type = 'button';
     saveNote.addEventListener('click', async () => {
         const item = { email: email.value.trim(), channel: channel.value, title: tTitle.value.trim(), body: tBody.value.trim() };
-        if (!item.email || !item.title) return;
+        if (!item.email || !item.title) {
+            if (typeof showToast === 'function') showToast('Enter a contact email and what happened.', 'error');
+            return;
+        }
         const saved = await nkCall('timeline', item);
-        if (saved) { tTitle.value = ''; tBody.value = ''; paintSelectedContact(item.email); }
+        if (saved) {
+            tTitle.value = '';
+            tBody.value = '';
+            if (typeof showToast === 'function') showToast('Activity logged on timeline.', 'success');
+            paintSelectedContact(item.email);
+        }
     });
     const pair1 = nkEl('div', 'field-pair');
     pair1.append(nkField('Contact Email', email), nkField('Channel', channel));
     pTime.append(pair1, nkField('Title', tTitle), nkField('Details', tBody), saveNote);
     panes.timeline = pTime;
 
-    // Pane 2: Add / Update Contact + Link
+    // Pane 2: Add / Update Contact
     const pContact = nkEl('div', 'nk-form');
-    const cEmail = nkInput('nkCEmail', 'ada@institution.org', 'email');
-    const cPhone = nkInput('nkPhone', '+233 24 000 0000');
+    const cName = nkInput('nkCName', 'Ama Serwaa Mensah');
+    const cEmail = nkInput('nkCEmail', 'ama.mensah@example.com', 'email');
+    const cPhone = nkInput('nkPhone', '+233 24 123 4567');
     const cCompany = nkInput('nkCompany', 'Organization / Company');
     const saveProfile = nkButton('Save Contact');
     saveProfile.type = 'button';
     saveProfile.addEventListener('click', async () => {
         const target = cEmail.value.trim() || email.value.trim();
-        if (!target) return;
-        const saved = await nkCall('contact', { email: target, phone: cPhone.value.trim(), company: cCompany.value.trim(), consent: true });
-        if (saved) { await nkLoadPeople(); paintSelectedContact(target); }
+        if (!target) {
+            if (typeof showToast === 'function') showToast('Enter a valid email address for the contact.', 'error');
+            cEmail.focus();
+            return;
+        }
+        const saved = await nkCall('contact', {
+            name: cName.value.trim(),
+            email: target,
+            phone: cPhone.value.trim(),
+            company: cCompany.value.trim(),
+            consent: true
+        });
+        if (saved) {
+            if (typeof showToast === 'function') showToast(`Saved ${cName.value.trim() || target}.`, 'success');
+            window.__nkLastContact = target;
+            await nkRenderKnow();
+        }
     });
-    const cPair = nkEl('div', 'field-pair');
-    cPair.append(nkField('Email', cEmail), nkField('Phone', cPhone));
-    pContact.append(cPair, nkField('Organization', cCompany), saveProfile);
+    const cPair1 = nkEl('div', 'field-pair');
+    cPair1.append(nkField('Full Name', cName), nkField('Email', cEmail));
+    const cPair2 = nkEl('div', 'field-pair');
+    cPair2.append(nkField('Phone', cPhone), nkField('Organization', cCompany));
+    pContact.append(cPair1, cPair2, saveProfile);
     panes.contact = pContact;
 
-    // Pane 3: Pipelines
+    // Pane 3: Pipelines & Deals
     const pPipes = nkEl('div', 'nk-stack');
     const pipeName = nkInput('nkPipe', 'Admissions / Sales');
     const pipeKind = nkSelect('nkPipeKind', [['sales', 'Sales'], ['grants', 'Grants'], ['admissions', 'Admissions'], ['partnerships', 'Partnerships'], ['programs', 'Programs'], ['membership', 'Membership']]);
     const addPipe = nkButton('Create pipeline', 'nk-btn-soft');
     addPipe.type = 'button';
     const pipeHost = nkEl('div', 'nk-stack');
+    const dealPipeSel = nkSelect('nkDealPipe', []);
+    const dealEmail = nkInput('nkDealEmail', 'contact@example.com', 'email');
+    const dealTitle = nkInput('nkDealTitle', 'Annual membership / Sponsorship');
+    const dealAmount = nkInput('nkDealAmount', '1500', 'number');
+    const dealCurr = nkSelect('nkDealCurr', [['GHS', 'GHS'], ['USD', 'USD'], ['NGN', 'NGN'], ['KES', 'KES']]);
+    const addDealBtn = nkButton('+ Add Deal', 'nk-btn-violet');
+    addDealBtn.type = 'button';
+    const dealBox = nkEl('div', 'nk-form');
+    const dPair1 = nkEl('div', 'field-pair');
+    dPair1.append(nkField('Pipeline', dealPipeSel), nkField('Contact Email', dealEmail));
+    const dPair2 = nkEl('div', 'field-pair');
+    dPair2.append(nkField('Deal Title', dealTitle), nkField('Value', dealAmount));
+    dealBox.append(nkEl('strong', '', 'Add a deal to a pipeline'), dPair1, dPair2, nkField('Currency', dealCurr), addDealBtn);
+
     const paintPipes = (payload) => {
+        const list = (payload && payload.pipelines) || [];
         pipeHost.innerHTML = '';
-        ((payload && payload.pipelines) || []).forEach((pipe) => {
+        dealPipeSel.innerHTML = '';
+        list.forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = String(p.id);
+            opt.textContent = p.name;
+            dealPipeSel.appendChild(opt);
+        });
+        dealBox.hidden = list.length === 0;
+        if (!list.length) {
+            pipeHost.appendChild(nkEl('p', 'nk-muted', 'No pipelines yet. Create one above to track deals across stages.'));
+        }
+        list.forEach((pipe) => {
             const box = nkEl('div', 'nk-event');
             box.appendChild(nkEl('b', '', `${pipe.name} · ${pipe.kind}`));
             const stages = nkEl('div', 'nk-hours');
@@ -448,7 +499,10 @@ async function nkRenderKnow() {
                 });
                 mv.addEventListener('change', async () => {
                     const m = await nkCall('move', { dealId: deal.id, stageId: Number(mv.value) });
-                    if (m) paintPipes(m);
+                    if (m) {
+                        paintPipes(m);
+                        if (typeof showToast === 'function') showToast('Deal stage updated.', 'success');
+                    }
                 });
                 r.appendChild(mv);
                 box.appendChild(r);
@@ -457,12 +511,40 @@ async function nkRenderKnow() {
         });
     };
     addPipe.addEventListener('click', async () => {
+        if (!pipeName.value.trim()) {
+            if (typeof showToast === 'function') showToast('Name the pipeline first.', 'error');
+            return;
+        }
         const saved = await nkCall('pipeline', { name: pipeName.value.trim(), kind: pipeKind.value });
-        if (saved) paintPipes(saved);
+        if (saved) {
+            pipeName.value = '';
+            paintPipes(saved);
+            if (typeof showToast === 'function') showToast('Pipeline created.', 'success');
+        }
+    });
+    addDealBtn.addEventListener('click', async () => {
+        const eVal = dealEmail.value.trim() || email.value.trim();
+        if (!eVal || !dealTitle.value.trim() || !dealPipeSel.value) {
+            if (typeof showToast === 'function') showToast('Enter a contact email, deal title, and pipeline.', 'error');
+            return;
+        }
+        const saved = await nkCall('deal', {
+            pipelineId: Number(dealPipeSel.value),
+            email: eVal,
+            title: dealTitle.value.trim(),
+            amount: dealAmount.value || 0,
+            currency: dealCurr.value
+        });
+        if (saved) {
+            dealTitle.value = '';
+            dealAmount.value = '';
+            paintPipes(saved);
+            if (typeof showToast === 'function') showToast('Deal added to pipeline.', 'success');
+        }
     });
     const pp = nkEl('div', 'field-pair');
     pp.append(nkField('Pipeline name', pipeName), nkField('Type', pipeKind));
-    pPipes.append(pp, addPipe, pipeHost);
+    pPipes.append(pp, addPipe, dealBox, pipeHost);
     paintPipes(pipes);
     panes.pipelines = pPipes;
 
@@ -474,8 +556,18 @@ async function nkRenderKnow() {
     const saveTick = nkButton('Open ticket', 'nk-btn-soft');
     saveTick.type = 'button';
     saveTick.addEventListener('click', async () => {
-        const saved = await nkCall('ticket', { email: email.value.trim(), title: tickTitle.value.trim(), detail: tickDetail.value.trim() });
-        if (saved) paintSelectedContact(email.value.trim());
+        const target = email.value.trim();
+        if (!target || !tickTitle.value.trim()) {
+            if (typeof showToast === 'function') showToast('Select a contact email and enter a ticket subject.', 'error');
+            return;
+        }
+        const saved = await nkCall('ticket', { email: target, title: tickTitle.value.trim(), detail: tickDetail.value.trim() });
+        if (saved) {
+            tickTitle.value = '';
+            tickDetail.value = '';
+            if (typeof showToast === 'function') showToast('Ticket opened and added to timeline.', 'success');
+            paintSelectedContact(target);
+        }
     });
     pTick.append(nkField('Subject', tickTitle), nkField('Detail', tickDetail), saveTick);
     panes.ticket = pTick;
@@ -489,6 +581,10 @@ async function nkRenderKnow() {
     saveImp.type = 'button';
     saveImp.addEventListener('click', async () => {
         const rows = impBox.value.split(/\n+/).map((l) => l.split(/[,\t]/).map((x) => x.trim())).filter((p) => p.some(Boolean)).map((p) => ({ name: p[0] || '', email: p[1] || p[0] || '', phone: p[2] || '', company: p[3] || '' }));
+        if (!rows.length) {
+            if (typeof showToast === 'function') showToast('Paste at least one CSV contact row.', 'error');
+            return;
+        }
         const saved = await nkCall('import', { rows });
         if (saved && typeof showToast === 'function') showToast(`Imported ${saved.saved} people.`, 'success');
         if (saved) nkRenderKnow();
@@ -504,7 +600,11 @@ async function nkRenderKnow() {
         r.appendChild(nkEl('span', '', `${task.title}${task.detail ? ' — ' + task.detail : ''}`));
         const done = nkButton('Done', 'nk-btn-soft');
         done.type = 'button';
-        done.addEventListener('click', async () => { await nkCall('task_done', { id: task.id }); r.remove(); });
+        done.addEventListener('click', async () => {
+            await nkCall('task_done', { id: task.id });
+            r.remove();
+            if (typeof showToast === 'function') showToast('Task marked complete.', 'success');
+        });
         r.appendChild(done);
         pTasks.appendChild(r);
     });
@@ -524,12 +624,14 @@ async function nkRenderKnow() {
     addBtn.addEventListener('click', () => {
         showWb('contact');
         wb.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        cEmail.focus();
+        cName.focus();
     });
     wb.append(wbTabs, wbBody);
     root.appendChild(wb);
     showWb('timeline');
-    paintSelectedContact(featuredList[0] ? featuredList[0].email : '');
+    const initialEmail = window.__nkLastContact || (featuredList[0] ? featuredList[0].email : '');
+    window.__nkLastContact = '';
+    paintSelectedContact(initialEmail);
 }
 
 /* ==========================================================================
@@ -581,8 +683,13 @@ async function nkRenderReach() {
             activeChannel = id;
             chanList.querySelectorAll('.nk-chan-btn').forEach((n) => n.classList.remove('is-active'));
             b.classList.add('is-active');
+            const tabBtn = document.querySelector('.nk-tools-tabs [data-tab="outreach"]');
+            if (tabBtn) tabBtn.click();
             const sel = document.getElementById('nkOutChannel');
-            if (sel) sel.value = id;
+            if (sel) {
+                sel.value = id;
+                if (typeof enhanceSelect === 'function') enhanceSelect(sel);
+            }
         });
         chanList.appendChild(b);
     });
@@ -613,8 +720,15 @@ async function nkRenderReach() {
     sendOut.type = 'button';
     sendOut.addEventListener('click', async () => {
         const list = outEmails.value.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+        if (!outMsg.value.trim() || !list.length) {
+            if (typeof showToast === 'function') showToast('Write a message and add at least one recipient email.', 'error');
+            return;
+        }
         const saved = await nkCall('outreach', { channel: chSel.value, subject: outSub.value.trim(), message: outMsg.value.trim(), emails: list });
         if (saved && typeof showToast === 'function') {
+            outSub.value = '';
+            outMsg.value = '';
+            outEmails.value = '';
             showToast(`${saved.channel === 'email' ? 'Emailed' : 'Logged for'} ${saved.sent} ${saved.sent === 1 ? 'person' : 'people'}.`, 'success');
         }
     });
@@ -651,8 +765,17 @@ async function nkRenderReach() {
     const saveJ = nkButton('Save journey');
     saveJ.type = 'button';
     saveJ.addEventListener('click', async () => {
+        if (!jName.value.trim()) {
+            if (typeof showToast === 'function') showToast('Name your journey first.', 'error');
+            return;
+        }
         const s = await nkCall('journey', { name: jName.value.trim(), trigger: jTrig.value, channel: jChan.value, message: jMsg.value.trim(), subject: jName.value.trim() });
-        if (s) paintJ(s);
+        if (s) {
+            jName.value = '';
+            jMsg.value = '';
+            if (typeof showToast === 'function') showToast('Customer journey saved.', 'success');
+            await nkRenderReach();
+        }
     });
     const jp = nkEl('div', 'field-pair');
     jp.append(nkField('Name', jName), nkField('Trigger', jTrig));
@@ -684,8 +807,17 @@ async function nkRenderReach() {
     const savePg = nkButton('Publish page');
     savePg.type = 'button';
     savePg.addEventListener('click', async () => {
+        if (!pgTitle.value.trim()) {
+            if (typeof showToast === 'function') showToast('Enter a page title first.', 'error');
+            return;
+        }
         const s = await nkCall('page', { title: pgTitle.value.trim(), body: pgBody.value.trim() });
-        if (s) paintPg(s);
+        if (s) {
+            pgTitle.value = '';
+            pgBody.value = '';
+            if (typeof showToast === 'function') showToast('Public page published.', 'success');
+            await nkRenderReach();
+        }
     });
     pgPane.append(nkField('Page title', pgTitle), nkField('Content', pgBody), savePg, pgList);
     paintPg(pagesData);
@@ -828,8 +960,15 @@ async function nkRenderListen() {
         const questions = [];
         if (q1.value.trim()) questions.push({ id: 'q1', prompt: q1.value.trim(), type: 'score' });
         if (q2.value.trim()) questions.push({ id: 'q2', prompt: q2.value.trim(), type: 'text', showIf: { id: 'q1', lte: 8 } });
+        if (!sTitle.value.trim() || !questions.length) {
+            if (typeof showToast === 'function') showToast('Enter a survey title and at least one question.', 'error');
+            return;
+        }
         const saved = await nkCall('survey', { title: sTitle.value.trim(), language: sLang.value, channel: sChan.value, questions });
-        if (saved) { sTitle.value = ''; paintSurveys(saved); }
+        if (saved) {
+            if (typeof showToast === 'function') showToast('Survey published.', 'success');
+            await nkRenderListen();
+        }
     });
     const sp = nkEl('div', 'field-pair');
     sp.append(nkField('Language', sLang), nkField('Channel', sChan));
@@ -839,6 +978,46 @@ async function nkRenderListen() {
 
     botRow.append(pubPanel, formPanel);
     root.appendChild(botRow);
+
+    // Feedback Tasks Card (matching Listen reference screenshot)
+    const taskPanel = nkPanel('Feedback Tasks');
+    const tList = nkEl('div', 'nk-stack');
+    if (!tasks.length) {
+        tList.appendChild(nkEl('p', 'nk-muted', 'No open feedback tasks yet. Add one below or publish a survey to auto-create tasks from low scores.'));
+    } else {
+        tasks.forEach((task) => {
+            const r = nkEl('div', 'nk-row');
+            r.innerHTML = `<span><strong>${task.title}</strong>${task.detail ? `<span>${task.detail}</span>` : ''}</span>`;
+            const done = nkButton('Mark done', 'nk-btn-soft');
+            done.type = 'button';
+            done.addEventListener('click', async () => {
+                await nkCall('task_done', { id: task.id });
+                if (typeof showToast === 'function') showToast('Feedback task completed.', 'success');
+                await nkRenderListen();
+            });
+            r.appendChild(done);
+            tList.appendChild(r);
+        });
+    }
+    const addTaskRow = nkEl('div', 'field-pair');
+    const newTaskIn = nkInput('nkNewFbTask', 'Follow up with unhappy customer…');
+    const addTaskBtn = nkButton('+ Add Task', 'nk-btn-soft');
+    addTaskBtn.type = 'button';
+    addTaskBtn.addEventListener('click', async () => {
+        if (!newTaskIn.value.trim()) {
+            if (typeof showToast === 'function') showToast('Enter a task title first.', 'error');
+            return;
+        }
+        const saved = await nkCall('task', { title: newTaskIn.value.trim() });
+        if (saved) {
+            if (typeof showToast === 'function') showToast('Feedback task added.', 'success');
+            await nkRenderListen();
+        }
+    });
+    addTaskRow.style.marginTop = '0.85rem';
+    addTaskRow.append(newTaskIn, addTaskBtn);
+    taskPanel.append(tList, addTaskRow);
+    root.appendChild(taskPanel);
 }
 
 /* ==========================================================================
@@ -931,16 +1110,25 @@ async function nkRenderRevenue() {
             const actTd = document.createElement('td');
             const acts = nkEl('div', 'nk-actions');
             if (inv.token) {
+                const payUrl = new URL(`pay.php?t=${inv.token}`, window.location.href).href;
                 const a = nkEl('a', 'nk-btn-soft', 'Pay link ↗');
                 a.href = `pay.php?t=${inv.token}`; a.target = '_blank';
-                acts.appendChild(a);
+                const cp = nkButton('Copy', 'nk-btn-soft');
+                cp.type = 'button';
+                cp.addEventListener('click', () => {
+                    if (navigator.clipboard) navigator.clipboard.writeText(payUrl).then(() => showToast('Payment link copied.', 'success'), () => {});
+                });
+                acts.append(a, cp);
             }
             if (inv.status !== 'paid') {
                 const mark = nkButton('Mark Paid', 'nk-btn-soft');
                 mark.type = 'button';
                 mark.addEventListener('click', async () => {
                     const paid = await nkCall('pay', { id: inv.id, method: 'mtn_momo', reference: 'MANUAL' });
-                    if (paid) paintTable(paid);
+                    if (paid) {
+                        if (typeof showToast === 'function') showToast(`Invoice ${inv.number} marked paid.`, 'success');
+                        await nkRenderRevenue();
+                    }
                 });
                 acts.appendChild(mark);
             }
@@ -964,8 +1152,15 @@ async function nkRenderRevenue() {
     const saveInv = nkButton('Create & send link');
     saveInv.type = 'button';
     saveInv.addEventListener('click', async () => {
+        if (!email.value.trim() || !title.value.trim() || Number(amount.value || 0) <= 0) {
+            if (typeof showToast === 'function') showToast('Enter a customer email, description, and amount.', 'error');
+            return;
+        }
         const saved = await nkCall('invoice', { email: email.value.trim(), title: title.value.trim(), amount: amount.value, currency: curr.value, dueOn: due.value, campaignId: '' });
-        if (saved) { paintTable(saved); if (typeof showToast === 'function') showToast(`Invoice ${saved.number} created.`, 'success'); }
+        if (saved) {
+            if (typeof showToast === 'function') showToast(`Invoice ${saved.number} created.`, 'success');
+            await nkRenderRevenue();
+        }
     });
     const mPair = nkEl('div', 'field-pair');
     mPair.append(nkField('Amount', amount), nkField('Currency', curr));
@@ -1008,10 +1203,16 @@ async function nkRenderGrow() {
         const qBox = document.getElementById('nkAskInput');
         if (qBox) qBox.value = promptText;
         const ans = document.getElementById('nkAskAnswer');
-        if (ans) ans.textContent = 'Thinking…';
-        const res = await nkCall('ask', { query: promptText });
-        if (ans) ans.textContent = res ? `${res.title}\n\n${res.answer}` : 'Ask again in a moment.';
+        if (ans) {
+            ans.hidden = false;
+            ans.textContent = 'Analyzing your workspace…';
+        }
         document.getElementById('nkAskPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const res = await nkCall('ask', { query: promptText });
+        if (ans) {
+            ans.hidden = false;
+            ans.textContent = res ? `${res.title}\n\n${res.answer}` : 'Ask again in a moment.';
+        }
     };
     [
         [`Follow up with ${cool || 0} cooling contacts`, 'Show me contacts who are cooling off and draft a warm check-in message.'],
