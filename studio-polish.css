@@ -1706,60 +1706,122 @@ body.has-studio-sidebar .studio-main > .dash-hero::after {
     content: none !important;
 }
 
-/* Crisp White Left Sidebar (Succession / Modern SaaS style) */
+/* Crisp White Left Sidebar (High-Contrast Modern SaaS / Succession Style) */
 body.has-studio-sidebar .app-header {
     background: #ffffff !important;
-    border-right: 1px solid #eceef6 !important;
-    box-shadow: 2px 0 18px rgba(15, 23, 42, 0.03) !important;
+    border-right: 1px solid #e6e8f2 !important;
+    box-shadow: 2px 0 20px rgba(15, 23, 42, 0.035) !important;
     color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+}
+body.has-studio-sidebar .app-header .header-brand {
+    border-bottom: 1px solid #eef0f6 !important;
+    padding-bottom: 0.9rem !important;
 }
 body.has-studio-sidebar .app-header .header-brand h1,
 body.has-studio-sidebar .app-header .header-brand strong {
     color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
     font-weight: 800 !important;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.02em !important;
 }
 body.has-studio-sidebar .app-header .sidebar-detail {
     color: #64748b !important;
+    -webkit-text-fill-color: #64748b !important;
     font-weight: 600 !important;
 }
+body.has-studio-sidebar .app-header .nav-label,
 body.has-studio-sidebar .app-header .nav-group-label {
     color: #94a3b8 !important;
-    font-size: 0.7rem !important;
+    -webkit-text-fill-color: #94a3b8 !important;
+    font-size: 0.68rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.07em !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+}
+body.has-studio-sidebar .app-header .nav-group-account {
+    border-top: 1px solid #eef0f6 !important;
 }
 body.has-studio-sidebar .app-header .nav-link,
 body.has-studio-sidebar .app-header .nav-logout {
-    color: #475569 !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    background: transparent !important;
     border-radius: 11px !important;
     font-weight: 600 !important;
     transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
 }
-body.has-studio-sidebar .app-header .nav-link:hover,
-body.has-studio-sidebar .app-header .nav-logout:hover {
+body.has-studio-sidebar .app-header .nav-link span,
+body.has-studio-sidebar .app-header .nav-logout span {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+body.has-studio-sidebar .app-header .nav-ico,
+body.has-studio-sidebar .app-header .nav-ico svg {
+    color: #64748b !important;
+    stroke: currentColor !important;
+}
+body.has-studio-sidebar .app-header .nav-link:hover {
     background: #f5f3ff !important;
     color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+body.has-studio-sidebar .app-header .nav-link:hover .nav-ico,
+body.has-studio-sidebar .app-header .nav-link:hover .nav-ico svg {
+    color: #6d28d9 !important;
+}
+body.has-studio-sidebar .app-header .nav-logout:hover {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    -webkit-text-fill-color: #dc2626 !important;
+}
+body.has-studio-sidebar .app-header .nav-logout:hover .nav-ico,
+body.has-studio-sidebar .app-header .nav-logout:hover .nav-ico svg {
+    color: #dc2626 !important;
 }
 body.has-studio-sidebar .app-header .nav-link.active,
-body.has-studio-sidebar .app-header .nav-link[aria-current="page"] {
+body.has-studio-sidebar .app-header .nav-link[aria-current="page"],
+body.has-studio-sidebar .app-header .nav-group-account .nav-link.active {
     background: linear-gradient(135deg, #f3f0ff, #ede9fe) !important;
     color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
     font-weight: 700 !important;
-    box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.14) !important;
+    box-shadow: inset 3px 0 0 #6d28d9, inset 0 0 0 1px rgba(109, 40, 217, 0.14) !important;
 }
-body.has-studio-sidebar .app-header .nav-link.active svg,
-body.has-studio-sidebar .app-header .nav-link[aria-current="page"] svg {
+body.has-studio-sidebar .app-header .nav-link.active .nav-ico,
+body.has-studio-sidebar .app-header .nav-link.active .nav-ico svg,
+body.has-studio-sidebar .app-header .nav-link[aria-current="page"] .nav-ico,
+body.has-studio-sidebar .app-header .nav-link[aria-current="page"] .nav-ico svg {
     color: #6d28d9 !important;
 }
 body.has-studio-sidebar .app-header .sidebar-collapse {
-    background: #f8fafc !important;
+    background: #f8f9fd !important;
     border: 1px solid #e2e8f0 !important;
     color: #475569 !important;
 }
 body.has-studio-sidebar .app-header .sidebar-collapse:hover {
     background: #f3f0ff !important;
+    border-color: rgba(109, 40, 217, 0.25) !important;
     color: #5b21b6 !important;
+}
+body.has-studio-sidebar .app-header .locale-select,
+body.has-studio-sidebar .app-header .pretty-select-toggle {
+    background: #f8f9fd !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+body.has-studio-sidebar .app-nav::-webkit-scrollbar-thumb {
+    background: #d5d9e6 !important;
+    border-radius: 999px !important;
+}
+body.has-studio-sidebar .sidebar-toggle span {
+    background: #0f172a !important;
+}
+.nav-tip {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
 
 /* Crisp White Top Utility Bar with Pill Search (Ctrl+K), Notification Bell & User Avatar */
