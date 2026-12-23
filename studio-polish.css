@@ -66,66 +66,127 @@ body.landing .hx-ticker {
     letter-spacing: 0.015em;
 }
 
-/* Redesigned Floating Pure-White Tab Navbar (matching reference image) */
-body.landing .land-nav-wrap,
-body.landing.is-stuck .land-nav-wrap,
-body.landing .land-nav-wrap.is-scrolled {
+/* Sleek Compact Floating Tab Navbar with Scroll Motion & Active Indicator */
+body.landing .land-nav-wrap {
     position: sticky;
     top: 0;
     z-index: 60;
-    padding: 12px 20px !important;
-    background: rgba(4, 19, 28, 0.9) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    padding: 10px 18px !important;
+    background: transparent !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.landing.is-stuck .land-nav-wrap,
+body.landing .land-nav-wrap.is-scrolled {
+    padding: 7px 16px !important;
+    background: transparent !important;
     border-bottom: 0 !important;
     box-shadow: none !important;
 }
 body.landing .land-nav {
-    width: min(1480px, 100%) !important;
+    position: relative;
+    width: min(1340px, 100%) !important;
     margin-inline: auto !important;
-    min-height: 70px !important;
-    padding: 0 28px !important;
-    background: #ffffff !important;
+    min-height: 54px !important;
+    padding: 0 20px !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(16px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
     border-radius: 14px !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
-    box-shadow: 0 12px 34px rgba(2, 6, 23, 0.2) !important;
+    box-shadow: 0 8px 26px rgba(2, 6, 23, 0.14) !important;
     display: flex !important;
     align-items: center !important;
-    gap: 1.5rem !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    transition:
+        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        min-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s ease,
+        background 0.32s ease,
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.landing.is-stuck .land-nav {
+    width: min(1200px, 100%) !important;
+    min-height: 50px !important;
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+    transform: translateY(1px);
+}
+/* Scroll progress hairline along top edge of navbar */
+body.landing .land-nav::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb 0%, #10b981 100%);
+    transform-origin: left center;
+    transform: scaleX(var(--sp-scroll-p, 0));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+body.landing.is-stuck .land-nav::before {
+    opacity: 0.9;
 }
 body.landing .land-nav .public-brand {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.75rem !important;
+    gap: 0.55rem !important;
     flex-shrink: 0;
+    white-space: nowrap !important;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
     font-weight: 800 !important;
-    letter-spacing: -0.03em !important;
+    letter-spacing: -0.025em !important;
+    transition: transform 0.2s ease;
+}
+body.landing .land-nav .public-brand:hover {
+    transform: translateY(-1px);
 }
 body.landing .land-nav .public-brand img {
     display: inline-block !important;
-    height: 46px !important;
+    height: 36px !important;
     width: auto !important;
-    max-width: 160px !important;
-    border-radius: 10px;
+    max-width: 130px !important;
+    border-radius: 8px;
     object-fit: contain;
     background: transparent;
     border: 0;
     padding: 0;
+    transition: height 0.28s ease;
+}
+body.landing.is-stuck .land-nav .public-brand img {
+    height: 32px !important;
 }
 body.landing .land-nav .public-brand span {
-    font-size: 1.15rem !important;
+    font-size: 0.98rem !important;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
 }
+body.landing .public-links {
+    flex: 1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.6rem !important;
+    min-width: 0;
+}
 
-/* Clean Flat Icon + Label Nav Tabs with Bottom-Edge Underline Indicator */
+/* Compact Inline Icon + Label Nav Tabs with Smooth Hover/Active Motion */
 body.landing .hx-nav-main {
     display: flex !important;
-    align-items: stretch !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
     justify-content: center;
-    gap: 0.45rem !important;
+    gap: 0.2rem !important;
     padding: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -134,8 +195,10 @@ body.landing .hx-nav-main {
 }
 body.landing .hx-nav-tools {
     display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 0.55rem !important;
+    gap: 0.42rem !important;
     flex-shrink: 0;
 }
 body.landing .hx-nav-main .sp-nav-item,
@@ -143,19 +206,27 @@ body.landing .hx-nav-main > a,
 body.landing .hx-nav-main .hx-drop > button {
     position: relative !important;
     display: inline-flex !important;
+    flex-direction: row !important;
     align-items: center !important;
-    gap: 0.5rem !important;
-    height: 70px !important;
-    padding: 0 1rem !important;
+    gap: 0.4rem !important;
+    height: 54px !important;
+    padding: 0 0.72rem !important;
     border-radius: 0 !important;
     background: transparent !important;
     border: 0 !important;
-    color: #1e293b !important;
-    -webkit-text-fill-color: #1e293b !important;
-    font-size: 0.96rem !important;
+    white-space: nowrap !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    font-size: 0.85rem !important;
     font-weight: 500 !important;
+    line-height: 1 !important;
     text-decoration: none !important;
-    transition: color 0.18s ease !important;
+    transition: color 0.2s ease, height 0.28s ease !important;
+}
+body.landing.is-stuck .hx-nav-main .sp-nav-item,
+body.landing.is-stuck .hx-nav-main > a,
+body.landing.is-stuck .hx-nav-main .hx-drop > button {
+    height: 50px !important;
 }
 body.landing .hx-nav-main .sp-nav-item::after,
 body.landing .hx-nav-main > a::after,
@@ -163,18 +234,18 @@ body.landing .hx-nav-main .hx-drop > button::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
-    left: 12px !important;
-    right: 12px !important;
+    left: 10px !important;
+    right: 10px !important;
     bottom: 0 !important;
-    height: 3px !important;
+    height: 2.5px !important;
     width: auto !important;
     margin: 0 !important;
     border: 0 !important;
     transform: scaleX(0) !important;
     transform-origin: center !important;
     border-radius: 3px 3px 0 0 !important;
-    background: #2563eb !important;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background: linear-gradient(90deg, #2563eb, #059669) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 body.landing .hx-nav-main .sp-nav-item.is-active,
 body.landing .hx-nav-main .sp-nav-item:hover,
@@ -194,25 +265,35 @@ body.landing .hx-nav-main .hx-drop:focus-within > button::after {
     transform: scaleX(1) !important;
 }
 body.landing .sp-nav-ico {
-    width: 18px;
-    height: 18px;
+    width: 15px !important;
+    height: 15px !important;
     flex-shrink: 0;
     stroke: currentColor;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.landing .sp-nav-item:hover .sp-nav-ico,
+body.landing .hx-drop:hover > .sp-nav-item .sp-nav-ico {
+    transform: translateY(-1.5px) scale(1.12);
 }
 body.landing .hx-agent,
 body.landing .hx-lang > button {
-    color: #1e293b !important;
-    -webkit-text-fill-color: #1e293b !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
     background: #f8fafc !important;
-    border: 1px solid rgba(15, 23, 42, 0.1) !important;
-    border-radius: 10px !important;
-    padding: 0.46rem 0.8rem !important;
-    font-size: 0.88rem !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 9px !important;
+    padding: 0.38rem 0.68rem !important;
+    font-size: 0.82rem !important;
     font-weight: 600 !important;
+    white-space: nowrap !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.4rem !important;
-    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+    gap: 0.32rem !important;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+body.landing .hx-agent svg {
+    width: 15px !important;
+    height: 15px !important;
 }
 body.landing .hx-agent:hover,
 body.landing .hx-lang > button:hover {
@@ -220,21 +301,23 @@ body.landing .hx-lang > button:hover {
     border-color: rgba(37, 99, 235, 0.3) !important;
     color: #2563eb !important;
     -webkit-text-fill-color: #2563eb !important;
+    transform: translateY(-1px);
     opacity: 1 !important;
 }
 
-/* Primary CTA in Navbar */
+/* Compact Primary CTA in Navbar */
 body.landing a.hx-open,
 body.landing .hx-open {
     background: linear-gradient(135deg, #059669, #047857) !important;
     border: 0 !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    border-radius: 10px !important;
-    padding: 0.56rem 1.15rem !important;
-    font-size: 0.9rem !important;
+    border-radius: 9px !important;
+    padding: 0.44rem 0.95rem !important;
+    font-size: 0.83rem !important;
     font-weight: 700 !important;
-    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25) !important;
+    white-space: nowrap !important;
+    box-shadow: 0 5px 14px rgba(5, 150, 105, 0.24) !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 body.landing a.hx-open:hover,
@@ -243,7 +326,7 @@ body.landing .hx-open:hover {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     transform: translateY(-1px);
-    box-shadow: 0 10px 22px rgba(5, 150, 105, 0.35) !important;
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.36) !important;
 }
 
 /* Standard Dropdown Menus — Crisp White Cards with Dark Ink */
