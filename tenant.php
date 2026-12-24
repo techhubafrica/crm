@@ -5215,10 +5215,12 @@ function studio_org_profile($orgId = 0, $fresh = false) {
     $ownReady = !empty($smtp['username']) && !empty($smtp['password']) && !empty($smtp['host']);
     if ($orgId <= 1) {
         $mode = 'platform';
+        $relayAllowed = true;
     } else {
-        $mode = isset($raw['deliveryMode']) && $raw['deliveryMode'] === 'own' ? 'own' : 'shared';
+        /* Strict email isolation: user institutions never inherit or use the Platform Admin's SMTP. */
+        $mode = 'own';
+        $relayAllowed = false;
     }
-    $relayAllowed = !array_key_exists('relayAllowed', $raw) || !empty($raw['relayAllowed']);
     $relay = studio_relay_sender();
     $fromName = trim((string) (isset($raw['fromName']) ? $raw['fromName'] : ''));
     if ($fromName === '') {
@@ -5237,20 +5239,13 @@ function studio_org_profile($orgId = 0, $fresh = false) {
         $effectiveNoreply = $noreply !== '' ? $noreply : $effectiveFrom;
         $ready = $ownReady && $effectiveFrom !== '';
         $problem = !$ownReady
-            ? 'Your mail server is not connected. Connect it in Settings, or switch back to the shared sender.'
-            : ($effectiveFrom === '' ? 'Add the From address your mail server is allowed to send as.' : '');
-    } elseif ($mode === 'shared') {
-        $effectiveFrom = $relay['fromEmail'];
-        $effectiveNoreply = $relay['noreplyEmail'];
-        $ready = $relayAllowed && studio_platform_relay_ready();
-        $problem = !$relayAllowed
-            ? 'The platform turned off shared sending for this institution. Connect your own mail server in Settings.'
-            : ($ready ? '' : 'The shared mail relay is not set up yet. Ask the platform admin, or connect your own mail server in Settings.');
+            ? 'Your institution mail server is not connected yet. Open Settings → Email & sending to configure your own SMTP server.'
+            : ($effectiveFrom === '' ? 'Add your Sent-from email address in Settings → Email & sending.' : '');
     } else {
         $effectiveFrom = $fromEmail !== '' ? $fromEmail : $relay['fromEmail'];
         $effectiveNoreply = $noreply !== '' ? $noreply : $relay['noreplyEmail'];
         $ready = studio_platform_relay_ready();
-        $problem = $ready ? '' : 'The platform mail relay is not configured. Add the SMTP login and key in Settings.';
+        $problem = $ready ? '' : 'The platform mail relay is not configured. Add the SMTP login and key in Platform Settings → Email & Contact.';
     }
 
     $profile = array(
@@ -5571,32 +5566,17 @@ function studio_save_org_sender($item, $orgId = 0) {
         }
         $raw[$key] = studio_clean_email_or_blank($value);
     }
-    if ($orgId > 1 && array_key_exists('deliveryMode', $item)) {
-        $mode = $item['deliveryMode'] === 'own' ? 'own' : 'shared';
-        /* Gmail / Yahoo / Outlook.com From must leave through that mailbox's SMTP. */
-        if ($mode === 'shared' && !empty($raw['fromEmail']) && studio_email_is_public_mailbox($raw['fromEmail'])) {
-            $mode = 'own';
+    if ($orgId > 1) {
+        $smtp = studio_org_json_for($orgId, 'smtp_json');
+        $ownFrom = !empty($raw['fromEmail'])
+            ? $raw['fromEmail']
+            : studio_clean_email_or_blank(isset($smtp['username']) ? $smtp['username'] : '');
+        if ($ownFrom === '') {
+            return array('ok' => false, 'error' => 'Add the Sent-from email address your mail server is allowed to send as — a Gmail address or one on your organization’s domain.');
         }
-        if ($mode === 'own') {
-            /* Allow saving the From first; connect SMTP next. Sender stays "Needs attention" until connected. */
-            $smtp = studio_org_json_for($orgId, 'smtp_json');
-            $ownFrom = !empty($raw['fromEmail'])
-                ? $raw['fromEmail']
-                : studio_clean_email_or_blank(isset($smtp['username']) ? $smtp['username'] : '');
-            if ($ownFrom === '') {
-                return array('ok' => false, 'error' => 'Add the From address your mail server is allowed to send as — a Gmail address or one on your organization’s domain.');
-            }
-            $raw['fromEmail'] = $ownFrom;
-        }
-        $raw['deliveryMode'] = $mode;
-    } elseif ($orgId > 1 && !empty($raw['fromEmail']) && studio_email_is_public_mailbox($raw['fromEmail'])) {
+        $raw['fromEmail'] = $ownFrom;
         $raw['deliveryMode'] = 'own';
-    }
-    if ($orgId > 1 && array_key_exists('relayAllowed', $item)) {
-        if (studio_actor_role() !== 'platform') {
-            return array('ok' => false, 'error' => 'Only a platform admin can change shared sending access.');
-        }
-        $raw['relayAllowed'] = !empty($item['relayAllowed']);
+        $raw['relayAllowed'] = false;
     }
     studio_save_org_json_for($orgId, 'profile_json', $raw);
     studio_audit('institution.sender', 'Updated sender identity');

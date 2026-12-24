@@ -4222,7 +4222,7 @@ function studio_platform_mail_save($item) {
         ));
         if (empty($item['skipVerify'])) {
             try {
-                brevo_verify_connection($candidate);
+                brevo_verify_smtp($candidate);
             } catch (Throwable $err) {
                 return array('ok' => false, 'error' => $err->getMessage());
             }
@@ -4230,6 +4230,9 @@ function studio_platform_mail_save($item) {
         studio_save_org_json_for(1, 'smtp_json', $candidate);
         db_save_scope('smtp', $candidate);
         studio_audit('platform.smtp', 'Platform SMTP updated (' . $host . ')');
+        if (function_exists('studio_live_touch')) {
+            studio_live_touch(0);
+        }
     }
     return studio_platform_mail_config_view();
 }

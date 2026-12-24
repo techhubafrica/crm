@@ -153,8 +153,8 @@
                 <section class="glass-card set-panel" id="sender" data-order="40" data-scope="manager" data-icon="send" data-label="Email &amp; sending" data-i18n-label="set.tab.sender" hidden>
                     <header class="set-head">
                         <div>
-                            <h2 data-i18n="set.sender">Sender identity</h2>
-                            <p>Sent-from can be a Gmail address or an email on your organization’s domain. Delivery adjusts to match.</p>
+                            <h2 data-i18n="set.sender">Email &amp; sending</h2>
+                            <p>Connect your own mail server (Gmail App Password, Google Workspace, Microsoft 365, cPanel/Webmail, Brevo, or Zoho) so your workspace can send emails and receive replies in your own inbox.</p>
                         </div>
                         <span class="badge" id="senderBadge">Checking…</span>
                     </header>
@@ -170,8 +170,8 @@
                     </div>
 
                     <aside class="send-path-note" id="sendPathNote" aria-live="polite">
-                        <strong id="sendPathTitle">Gmail or your domain</strong>
-                        <p id="sendPathBody">Enter the address recipients should see as Sent-from — for example you@gmail.com, or news@yourorganization.org if you have your own email domain.</p>
+                        <strong id="sendPathTitle">Configure your own mail server</strong>
+                        <p id="sendPathBody">Each institution connects its own SMTP server independently of the platform admin. Use Quick Gmail Setup below or connect your organization’s own email domain.</p>
                     </aside>
 
                     <div id="orgMailAssistant" class="mail-assist-host"></div>
@@ -951,11 +951,11 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223o"></script>
+    <script src="ui.js?v=20261223p"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
-    <script src="mail-guides.js?v=20261223g"></script>
-    <script src="settings.js?v=20261223k"></script>
+    <script src="mail-guides.js?v=20261223p"></script>
+    <script src="settings.js?v=20261223p"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const host = document.getElementById('orgMailAssistant');

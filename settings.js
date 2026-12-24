@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let pendingLogo = null;
     let pendingAvatar = null;
-    let currentMode = 'shared';
+    let currentMode = 'own';
 
     /* ---------- Which sections each role sees ---------- */
     const allowed = (scope) => {
@@ -451,15 +451,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const applyModeVisibility = () => {
         const from = ($('sdFrom') && $('sdFrom').value.trim()) || '';
         const fromIsPublic = from ? isPublicMailboxDomain(emailDomainOf(from)) : false;
-        if (fromIsPublic && currentMode === 'shared') {
-            currentMode = 'own';
-        }
+        currentMode = orgId() <= 1 ? 'platform' : 'own';
         document.querySelectorAll('#senderForm [data-when]').forEach((node) => {
-            node.hidden = !node.dataset.when.split(' ').includes(currentMode === 'platform' ? 'platform' : currentMode);
+            node.hidden = !node.dataset.when.split(' ').includes(currentMode === 'platform' ? 'platform' : 'own');
         });
         const modes = $('deliveryModes');
-        modes.hidden = currentMode === 'platform';
-        $('smtpBox').hidden = currentMode !== 'own';
+        if (modes) modes.hidden = true;
+        if ($('smtpBox')) $('smtpBox').hidden = currentMode !== 'own';
         document.querySelectorAll('input[name="deliveryMode"]').forEach((input) => {
             input.checked = input.value === currentMode;
             input.closest('.mode-card').classList.toggle('is-selected', input.checked);
@@ -467,15 +465,15 @@ document.addEventListener('DOMContentLoaded', () => {
         $('sdFromHint').textContent = currentMode === 'platform'
             ? 'The verified address the platform workspace sends from. Authenticate this domain under Platform mail relay / Brevo.'
             : fromIsPublic
-                ? 'Gmail (or similar) is fine. Connect that mailbox below so mail really leaves as this address.'
-                : 'Use a Gmail address, or an address on your organization’s domain that your mail server may send as.';
-        /* No-reply only for platform admins or own-domain From — not for Gmail / shared. */
+                ? 'Gmail (or similar) works directly — connect that mailbox below with an App Password so mail leaves as this address.'
+                : 'Use a Gmail address, or an address on your organization’s domain that your mail server is allowed to send as.';
+        /* No-reply only for platform admins or own-domain From — not for Gmail. */
         const noreplyField = $('sdNoreplyField');
         if (noreplyField) {
             noreplyField.hidden = !(currentMode === 'platform' || (currentMode === 'own' && from && !fromIsPublic));
         }
         const domainAuth = $('domainAuthBox');
-        if (domainAuth) domainAuth.hidden = currentMode === 'shared' || fromIsPublic;
+        if (domainAuth) domainAuth.hidden = fromIsPublic;
         const skipNote = $('domainSkipNote');
         if (skipNote) skipNote.hidden = currentMode === 'own' && !fromIsPublic;
         paintSendPathNote();
@@ -489,18 +487,77 @@ document.addEventListener('DOMContentLoaded', () => {
         $('sdReply').value = sender.replyTo || '';
         $('sdFrom').value = sender.fromEmail || '';
         $('sdNoreply').value = sender.noreplyEmail || '';
-        currentMode = sender.deliveryMode || (orgId() <= 1 ? 'platform' : 'shared');
+        currentMode = orgId() <= 1 ? 'platform' : 'own';
         const badge = $('senderBadge');
-        badge.textContent = sender.ready ? 'Ready to send' : 'Needs attention';
+        badge.textContent = sender.ready ? 'Ready to send' : 'Needs SMTP setup';
         badge.classList.toggle('ok', Boolean(sender.ready));
         badge.classList.toggle('warn', !sender.ready);
         badge.title = sender.problem || '';
         $('ownTag').textContent = sender.ownReady ? 'Connected' : 'Not connected';
         $('ownTag').classList.toggle('is-on', Boolean(sender.ownReady));
         const relayRow = $('relayAllowedRow');
-        relayRow.hidden = !(isPlatform() && orgId() > 1);
-        $('sdRelayAllowed').checked = sender.relayAllowed !== false;
+        if (relayRow) relayRow.hidden = true;
+        if ($('sdRelayAllowed')) $('sdRelayAllowed').checked = false;
         applyModeVisibility();
+        mountOrgMailAssistant();
+    };
+
+    const mountOrgMailAssistant = () => {
+        const host = $('orgMailAssistant');
+        if (!host || host.dataset.mailAssistantReady === '1') return;
+        if (orgId() <= 1 || typeof mountMailSetupAssistant !== 'function') {
+            host.hidden = orgId() <= 1;
+            return;
+        }
+        const ws = workspace();
+        const orgName = (ws.organization && ws.organization.name) || 'Your Organization';
+        mountMailSetupAssistant(host, {
+            idPrefix: 'orgQg',
+            initialMode: 'gmail',
+            defaultSenderName: orgName,
+            onApplyGuide(guide) {
+                const provider = guide.provider || 'webmail';
+                selectSmtpProvider(provider);
+                if (guide.host) $('smtpHost').value = guide.host;
+                if (guide.port) $('smtpPort').value = String(guide.port);
+                if (guide.encryption) $('smtpEnc').value = guide.encryption === 'ssl' ? 'ssl' : 'tls';
+                const box = $('smtpBox');
+                if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                window.setTimeout(() => {
+                    if (!guide.host && $('smtpHost')) $('smtpHost').focus();
+                    else if ($('smtpUser')) $('smtpUser').focus();
+                }, 260);
+                showToast(`Applied ${guide.name} settings. Enter your username and password below, then click Check and connect.`, 'info');
+            },
+            async onQuickGmail({ senderName, email, password }) {
+                const fromName = senderName || $('sdName').value.trim() || orgName;
+                await studioAction({
+                    kind: 'institution',
+                    action: 'sender',
+                    item: {
+                        fromName,
+                        fromEmail: email,
+                        replyTo: $('sdReply').value.trim() || email,
+                        deliveryMode: 'own'
+                    }
+                });
+                const status = await saveBrevoSmtp({
+                    host: 'smtp.gmail.com',
+                    port: 587,
+                    encryption: 'tls',
+                    username: email,
+                    password,
+                    provider: 'google',
+                    activate: true
+                });
+                $('smtpPass').value = '';
+                fillSmtp(status);
+                await refreshStudioWorkspace();
+                paintSender();
+                showToast('Gmail SMTP verified and connected for your workspace!', 'success');
+                return `Connected ${email} via smtp.gmail.com (587 STARTTLS).`;
+            }
+        });
     };
 
     document.querySelectorAll('input[name="deliveryMode"]').forEach((input) => {
@@ -723,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $('smtpDisconnect').addEventListener('click', () => {
-        if (!window.confirm('Disconnect your mail server? Mail will go through the shared sender instead.')) return;
+        if (!window.confirm('Disconnect your mail server? Outgoing email sending will pause until you connect an SMTP server again.')) return;
         withBusy($('smtpDisconnect'), async () => {
             try {
                 const status = await disconnectOwnSmtp();
@@ -731,7 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 $('smtpUser').value = '';
                 await refreshStudioWorkspace();
                 paintSender();
-                showToast('Disconnected. Mail now uses the shared sender.', 'success');
+                showToast('Mail server disconnected. Connect your SMTP server again whenever you are ready to send.', 'success');
             } catch (err) {
                 showToast(err.message, 'error');
             }

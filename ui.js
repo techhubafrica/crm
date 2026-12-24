@@ -205,7 +205,7 @@ function installSoftNav() {
         const anchor = event.target.closest && event.target.closest('a[href]');
         if (!isInternalPageLink(anchor)) return;
         const file = pageFileName(anchor.href);
-        const app = /^(dashboard|admin|index|people|events|templates|insights|responses|history|recovery|settings|team|billing|departments|help)\.html$/.test(file);
+        const app = /^(dashboard|admin|index|know|reach|listen|revenue|grow|people|events|templates|insights|responses|history|recovery|settings|team|billing|checkout|departments|notifications|help|channels|automate|connect|programs|records|field|members|signals|ussd)\.html$/.test(file);
         if (!app) return;
         markStudioSessionWarm();
         showNavProgress();

@@ -129,6 +129,35 @@ try {
     if (empty($result['ok'])) {
         throw new RuntimeException($result['error']);
     }
+    /* Forward a copy of the response to the institution's configured Reply-To email using the institution's own SMTP. */
+    try {
+        $orgId = (int) $row['organization_id'];
+        $profile = function_exists('studio_org_profile') ? studio_org_profile($orgId, true) : null;
+        if ($profile && !empty($profile['ready']) && !empty($profile['replyTo'])) {
+            if (!function_exists('brevo_send_mail') && is_file(__DIR__ . '/mailer.php')) {
+                require_once __DIR__ . '/mailer.php';
+            }
+            if (function_exists('brevo_send_mail')) {
+                $replyBody = trim((string) (isset($body['body']) ? $body['body'] : ''));
+                $subj = 'New reply: ' . (string) $row['subject'];
+                $html = '<p><strong>' . htmlspecialchars($fromName ?: $fromEmail, ENT_QUOTES, 'UTF-8')
+                    . '</strong> (&lt;' . htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8') . '&gt;) replied to <em>'
+                    . htmlspecialchars((string) $row['subject'], ENT_QUOTES, 'UTF-8') . '</em>:</p>'
+                    . '<blockquote style="border-left:3px solid #6d28d9;padding:8px 14px;background:#f8fafc;white-space:pre-wrap;">'
+                    . htmlspecialchars($replyBody, ENT_QUOTES, 'UTF-8') . '</blockquote>';
+                brevo_send_mail(array(
+                    'to_email' => $profile['replyTo'],
+                    'to_name' => $profile['fromName'],
+                    'reply_to' => $fromEmail,
+                    'subject' => $subj,
+                    'message' => ($fromName ?: $fromEmail) . " replied:\n\n" . $replyBody,
+                    'message_html' => $html
+                ));
+            }
+        }
+    } catch (Throwable $mailErr) {
+        /* Saving the response already succeeded; never fail the respondent on notification mail errors. */
+    }
     reply_json(array('ok' => true, 'id' => isset($result['id']) ? $result['id'] : 0));
 } catch (Throwable $err) {
     reply_json(array('ok' => false, 'error' => $err->getMessage()), 400);

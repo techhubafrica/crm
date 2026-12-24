@@ -116,15 +116,14 @@ function brevo_configured($config = null) {
     return $config['username'] !== '' && $config['password'] !== '';
 }
 
-/** How the current institution's mail leaves: which server, and which identity it may use. */
+/** How the current institution's mail leaves: Platform Admin uses org 1 relay; every user institution strictly uses its own SMTP server. */
 function brevo_route() {
     $orgId = function_exists('studio_org_id') ? studio_org_id() : 1;
     $profile = function_exists('studio_org_profile') ? studio_org_profile($orgId) : null;
-    if (!$profile) {
-        return array('profile' => null, 'config' => brevo_platform_config());
+    if ($orgId <= 1) {
+        return array('profile' => $profile, 'config' => brevo_platform_config());
     }
-    $config = $profile['deliveryMode'] === 'own' ? brevo_own_config($orgId) : brevo_platform_config();
-    return array('profile' => $profile, 'config' => $config);
+    return array('profile' => $profile, 'config' => brevo_own_config($orgId));
 }
 
 function brevo_public_status() {
@@ -166,7 +165,8 @@ function brevo_disconnect_own() {
     $orgId = studio_org_id();
     studio_save_org_json_for($orgId, 'smtp_json', array());
     $profile = studio_org_json_for($orgId, 'profile_json');
-    $profile['deliveryMode'] = 'shared';
+    $profile['deliveryMode'] = 'own';
+    $profile['relayAllowed'] = false;
     studio_save_org_json_for($orgId, 'profile_json', $profile);
     if (function_exists('studio_audit')) {
         studio_audit('mail.disconnect', 'Own mail server removed');
@@ -244,8 +244,12 @@ function brevo_save_secrets($partial) {
         if (!empty($partial['activate'])) {
             $profile = studio_org_json_for(studio_org_id(), 'profile_json');
             $profile['deliveryMode'] = 'own';
+            $profile['relayAllowed'] = false;
             if (empty($profile['fromEmail']) && $smtpLoginEmail !== '') {
                 $profile['fromEmail'] = $smtpLoginEmail;
+            }
+            if (empty($profile['replyTo']) && $smtpLoginEmail !== '') {
+                $profile['replyTo'] = $smtpLoginEmail;
             }
             studio_save_org_json_for(studio_org_id(), 'profile_json', $profile);
         }
