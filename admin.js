@@ -1583,15 +1583,19 @@ function showTemporaryPassword(email, password, extra = {}) {
         `Unique Sign-In Link: ${fullPortal}`,
         expText ? `Auto-disables: ${expText}` : ''
     ].filter(Boolean).join('\n');
+    const pwCopy = document.createElement('button');
+    pwCopy.type = 'button';
+    if (typeof studioBindCopyIconBtn === 'function') studioBindCopyIconBtn(pwCopy, () => password, 'Copy password');
+    pwLine.append(' ', pwCopy);
+
+    const linkCopy = document.createElement('button');
+    linkCopy.type = 'button';
+    if (typeof studioBindCopyIconBtn === 'function') studioBindCopyIconBtn(linkCopy, () => fullPortal, 'Copy unique portal link');
+    linkLine.append(' ', linkCopy);
+
     actions.append(
-        adminButton('Copy credentials & link', 'btn-primary btn-small', () => {
+        adminButton('Copy all details', 'btn-primary btn-small', () => {
             if (navigator.clipboard) navigator.clipboard.writeText(allText).then(() => showToast('Credentials and portal link copied.', 'success'), () => {});
-        }),
-        adminButton('Copy password', 'btn-secondary btn-small', () => {
-            if (navigator.clipboard) navigator.clipboard.writeText(password).then(() => showToast('Password copied.', 'success'), () => {});
-        }),
-        adminButton('Copy portal link', 'btn-secondary btn-small', () => {
-            if (navigator.clipboard) navigator.clipboard.writeText(fullPortal).then(() => showToast('Portal link copied.', 'success'), () => {});
         })
     );
     box.append(title, details, actions);
@@ -2166,6 +2170,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('adminExportOrgs').addEventListener('click', exportOrgs);
     document.getElementById('adminExportUsers').addEventListener('click', exportUsers);
+    const expAct = document.getElementById('adminExportActivity');
+    if (expAct) {
+        expAct.addEventListener('click', () => {
+            const pulse = ((adminState.board || {}).pulse) || {};
+            const orgs = pulse.organizations || [];
+            window.studioExportCsv(
+                'platform-institution-activity',
+                ['Institution', 'Programs', 'Registrations', 'Automations', 'Messages', 'Members', 'Signals', 'Invoices', 'Deals'],
+                orgs.map((o) => [o.name || '', o.programs || 0, o.registrations || 0, o.automations || 0, o.messages || 0, o.members || 0, o.signals || 0, o.invoices || 0, o.deals || 0])
+            );
+        });
+    }
     document.getElementById('adminSupportForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const input = document.getElementById('adminSupportInput');

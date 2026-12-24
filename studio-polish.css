@@ -2664,6 +2664,531 @@ body.has-studio-sidebar .app-loader {
     .sp-skel-grid { grid-template-columns: 1fr; }
 }
 
+/* ==========================================================================
+   13. GLOBAL CONTRAST FIXES, ICON COPY BUTTONS, SAAS PLAN CARDS & PICKERS
+   ========================================================================== */
+
+/* Fix legacy dark-hero white-on-white button rules in dashboard-glow.css */
+body.has-studio-sidebar .dash-hero .btn-secondary,
+body.has-studio-sidebar .dash-hero a.btn-secondary,
+body.has-studio-sidebar .studio-main > .dash-hero .btn-secondary,
+body.has-studio-sidebar .studio-main > .dash-hero a.btn-secondary,
+body.has-studio-sidebar .page-hero .btn-secondary,
+body.has-studio-sidebar .page-hero a.btn-secondary {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    border: 1px solid #dbe2ee !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.has-studio-sidebar .dash-hero .btn-secondary:hover,
+body.has-studio-sidebar .dash-hero a.btn-secondary:hover,
+body.has-studio-sidebar .studio-main > .dash-hero .btn-secondary:hover,
+body.has-studio-sidebar .studio-main > .dash-hero a.btn-secondary:hover,
+body.has-studio-sidebar .page-hero .btn-secondary:hover,
+body.has-studio-sidebar .page-hero a.btn-secondary:hover {
+    background: #f5f3ff !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+    border-color: rgba(109, 40, 217, 0.32) !important;
+}
+body.has-studio-sidebar .btn-ghost {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+body.has-studio-sidebar .btn-ghost:hover:not(:disabled) {
+    background: #f5f3ff !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+    border-color: rgba(109, 40, 217, 0.28) !important;
+}
+body.has-studio-sidebar .btn-ghost:disabled,
+body.has-studio-sidebar .btn-secondary:disabled {
+    opacity: 0.48 !important;
+    cursor: not-allowed !important;
+}
+body.is-admin-console .admin-filters {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+}
+body.is-admin-console .admin-filters button {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    font-weight: 600 !important;
+}
+body.is-admin-console .admin-filters button.is-on {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 6px 14px rgba(109, 40, 217, 0.25) !important;
+}
+
+/* Crisp Portal Link Pill & Copy Icon Buttons */
+body.has-studio-sidebar .sp-portal-pill {
+    background: #f5f3ff !important;
+    border: 1px solid rgba(109, 40, 217, 0.2) !important;
+    color: #334155 !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 12px !important;
+}
+body.has-studio-sidebar .sp-portal-pill > span {
+    font-weight: 600;
+    color: #4c1d95 !important;
+    -webkit-text-fill-color: #4c1d95 !important;
+}
+body.has-studio-sidebar .sp-portal-pill code {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+.sp-icon-btn,
+body.has-studio-sidebar .sp-icon-btn,
+body.has-studio-sidebar .dash-hero .sp-icon-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    border: 1px solid #dbe2ee !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease !important;
+}
+.sp-icon-btn:hover,
+body.has-studio-sidebar .sp-icon-btn:hover,
+body.has-studio-sidebar .dash-hero .sp-icon-btn:hover {
+    background: #f5f3ff !important;
+    border-color: #7c3aed !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+    transform: translateY(-1px);
+}
+.sp-icon-btn.is-copied,
+body.has-studio-sidebar .sp-icon-btn.is-copied,
+body.has-studio-sidebar .dash-hero .sp-icon-btn.is-copied {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #059669 !important;
+    -webkit-text-fill-color: #059669 !important;
+}
+.sp-icon-btn.is-danger:hover,
+body.has-studio-sidebar .sp-icon-btn.is-danger:hover {
+    background: #fef2f2 !important;
+    border-color: #ef4444 !important;
+    color: #dc2626 !important;
+    -webkit-text-fill-color: #dc2626 !important;
+}
+.sp-copy-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+.sp-copy-input-row .modern-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.sp-export-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.42rem !important;
+}
+
+/* ==========================================================================
+   14. UNIFIED SAAS PLANS & SUBSCRIPTIONS (ADMIN CONSOLE + USER DASHBOARD)
+   ========================================================================== */
+
+body.is-admin-console .admin-view[data-admin-view="billing"] {
+    grid-template-columns: 1fr !important;
+    gap: 1.2rem !important;
+}
+.sp-billing-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+.sp-billing-kpi {
+    padding: 1.05rem 1.2rem;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid #eceef6;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.sp-billing-kpi span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+.sp-billing-kpi strong {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.03em;
+}
+.sp-billing-kpi small {
+    font-size: 0.8rem;
+    color: #6d28d9;
+    font-weight: 600;
+}
+.sp-billing-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    align-items: start;
+}
+.sp-plan-grid,
+body.has-studio-sidebar .plan-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)) !important;
+    gap: 1.05rem !important;
+    margin: 0.9rem 0 !important;
+}
+.sp-plan-card,
+body.has-studio-sidebar .plan-grid .plan-card.sp-plan-card {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: left !important;
+    gap: 0.85rem !important;
+    padding: 1.35rem 1.3rem 1.2rem !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e6e9f4 !important;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease !important;
+    overflow: hidden;
+    cursor: pointer;
+}
+.sp-plan-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--plan-accent, linear-gradient(90deg, #6366f1, #8b5cf6));
+}
+.sp-plan-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(109, 40, 217, 0.38) !important;
+    box-shadow: 0 18px 36px rgba(109, 40, 217, 0.12) !important;
+}
+.sp-plan-card.is-popular {
+    background: linear-gradient(180deg, #faf8ff 0%, #ffffff 42%) !important;
+    border-color: rgba(109, 40, 217, 0.38) !important;
+    box-shadow: 0 14px 32px rgba(109, 40, 217, 0.11) !important;
+}
+.sp-plan-card.is-selected,
+.sp-plan-card.is-current {
+    border-color: #6d28d9 !important;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14), 0 14px 30px rgba(109, 40, 217, 0.14) !important;
+}
+.sp-plan-card[data-tier="starter"] { --plan-accent: linear-gradient(90deg, #3b82f6, #6366f1); }
+.sp-plan-card[data-tier="institution"] { --plan-accent: linear-gradient(90deg, #6d28d9, #a855f7); }
+.sp-plan-card[data-tier="campus"] { --plan-accent: linear-gradient(90deg, #059669, #10b981); }
+.sp-plan-card[data-tier="global"] { --plan-accent: linear-gradient(90deg, #0f172a, #4f46e5); }
+.sp-plan-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.sp-plan-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.sp-plan-title-wrap h3 {
+    margin: 0 !important;
+    font-size: 1.08rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.02em;
+}
+.sp-plan-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.sp-plan-badge.is-popular { background: #ede9fe; color: #5b21b6; }
+.sp-plan-badge.is-current { background: #ecfdf5; color: #047857; }
+.sp-plan-badge.is-off { background: #fee2e2; color: #b91c1c; }
+.sp-plan-badge.is-custom { background: #f1f5f9; color: #475569; }
+.sp-plan-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+}
+.sp-plan-price {
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.035em;
+    line-height: 1;
+}
+.sp-plan-period {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #64748b;
+}
+.sp-plan-blurb {
+    margin: 0 !important;
+    font-size: 0.84rem !important;
+    line-height: 1.48 !important;
+    color: #64748b !important;
+    min-height: 2.4em;
+}
+.sp-plan-features {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0.75rem 0 0 !important;
+    border-top: 1px solid #f1f3f9;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+}
+.sp-plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.83rem;
+    color: #334155;
+    font-weight: 500;
+}
+.sp-plan-features li svg {
+    color: #6d28d9;
+    flex-shrink: 0;
+}
+.sp-plan-foot {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.sp-plan-cta {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.62rem 0.95rem;
+    border-radius: 11px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: #f5f3ff;
+    color: #5b21b6;
+    border: 1px solid rgba(109, 40, 217, 0.22);
+    transition: background 0.16s ease, color 0.16s ease;
+}
+.sp-plan-card.is-popular .sp-plan-cta,
+.sp-plan-card.is-selected .sp-plan-cta {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6);
+    color: #ffffff;
+    border-color: transparent;
+}
+.sp-plan-card.is-current .sp-plan-cta {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+.sp-usage-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f1f5fe 100%);
+    border: 1px solid rgba(109, 40, 217, 0.16);
+    margin-bottom: 1.15rem;
+}
+.sp-usage-meter {
+    min-width: 220px;
+    flex: 0 1 280px;
+}
+.sp-usage-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-top: 0.4rem;
+}
+.sp-usage-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6d28d9, #6366f1);
+    transition: width 0.4s ease;
+}
+
+/* ==========================================================================
+   15. DIRECTORY EMPLOYEES/CLIENTS PICKER & MULTI-SELECT MESSAGING BAR
+   ========================================================================== */
+
+.sp-dir-picker {
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fafaff 0%, #ffffff 100%);
+    border: 1px solid rgba(109, 40, 217, 0.16);
+    margin-bottom: 1rem;
+}
+.sp-dir-picker-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+}
+.sp-dir-picker-head strong {
+    font-size: 0.92rem;
+    color: #0f172a;
+}
+.sp-dir-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.sp-dir-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid #dbe2ee;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.sp-dir-pill em {
+    font-style: normal;
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.sp-dir-pill:hover,
+.sp-dir-pill.is-on {
+    background: #f5f3ff;
+    border-color: #7c3aed;
+    color: #5b21b6;
+}
+.sp-dir-pill.is-on em {
+    background: #6d28d9;
+    color: #ffffff;
+}
+.sp-dir-checklist {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #eceef6;
+}
+.sp-dir-check-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+.sp-dir-check-tools input[type="search"] {
+    flex: 1 1 200px;
+}
+.sp-dir-check-list {
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    divide-y: 1px solid #f1f5f9;
+}
+.sp-dir-check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.52rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    font-size: 0.84rem;
+}
+.sp-dir-check-row:last-child { border-bottom: 0; }
+.sp-dir-check-row:hover { background: #f8f7ff; }
+.sp-dir-check-row strong { color: #0f172a; font-weight: 600; }
+.sp-dir-check-row span { color: #64748b; font-size: 0.78rem; }
+.sp-dir-check-tag {
+    margin-left: auto;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.sp-dir-check-tag.is-emp { background: #ede9fe; color: #5b21b6; }
+.sp-dir-check-tag.is-cli { background: #e0f2fe; color: #0369a1; }
+.sp-dir-check-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.7rem;
+}
+.sp-sel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    margin-bottom: 0.85rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+    border: 1px solid rgba(109, 40, 217, 0.22);
+}
+.sp-sel-bar strong {
+    color: #4c1d95;
+    font-size: 0.88rem;
+}
+.sp-sel-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+@media (max-width: 960px) {
+    .sp-billing-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-billing-split { grid-template-columns: 1fr; }
+}
+
 /* Ensure mobile toggle menu still stacks nicely below 1024px */
 @media (max-width: 1024px) {
     body.landing .land-nav .public-links {

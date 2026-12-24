@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223o">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223q">
 </head>
 <body class="is-app-loading">
 
@@ -101,6 +101,36 @@
                             <p>An internal audience, an external group, or a one-off list for this send.</p>
                         </div>
                     </header>
+
+                <div class="sp-dir-picker" id="composeDirPicker">
+                    <div class="sp-dir-picker-head">
+                        <strong>Pick recipients from your Directory (Employees &amp; Clients)</strong>
+                        <a class="btn-ghost btn-small" href="people">Import / Manage directory →</a>
+                    </div>
+                    <div class="sp-dir-pills" id="composeDirPills">
+                        <button type="button" class="sp-dir-pill" data-dir-pick="employees">All Employees <em id="pickCountEmp">0</em></button>
+                        <button type="button" class="sp-dir-pill" data-dir-pick="clients">All Clients <em id="pickCountCli">0</em></button>
+                        <button type="button" class="sp-dir-pill" data-dir-pick="all">Everyone <em id="pickCountAll">0</em></button>
+                        <button type="button" class="sp-dir-pill" id="composeToggleChecklist">Select 1 or multiple people…</button>
+                    </div>
+                    <div class="sp-dir-checklist" id="composeDirChecklist" hidden>
+                        <div class="sp-dir-check-tools">
+                            <input type="search" class="modern-input" id="composeDirSearch" placeholder="Search employees or clients by name, email, department, company…">
+                            <select class="modern-input" id="composeDirFilter" style="max-width:170px;">
+                                <option value="all">All directory</option>
+                                <option value="employees">Employees only</option>
+                                <option value="clients">Clients only</option>
+                            </select>
+                            <button type="button" class="btn-ghost btn-small" id="composeDirCheckAll">Select shown</button>
+                            <button type="button" class="btn-ghost btn-small" id="composeDirClearAll">Clear</button>
+                        </div>
+                        <div class="sp-dir-check-list" id="composeDirList"></div>
+                        <div class="sp-dir-check-foot">
+                            <span class="field-hint" id="composeDirSelCount" style="margin:0;">0 selected</span>
+                            <button type="button" class="btn-primary btn-small" id="composeDirApply">Load selected into Recipients</button>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="form-section">
                     <label for="eventSelect" class="form-label">Target audience</label>
@@ -423,8 +453,8 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223p"></script>
+    <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
-    <script src="index.js?v=20261116desk"></script>
+    <script src="index.js?v=20261223q"></script>
 </body>
 </html>

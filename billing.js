@@ -10,26 +10,34 @@ const billState = { org: null, plans: [], canTrial: false, trial: { days: 14, se
 
 function billCatalog() {
     if (billState.plans.length) {
-        return billState.plans.map((plan) => [
-            plan.id,
-            plan.name,
-            formatStudioMoney(plan.amountCents),
-            `${Number(plan.sends || 0).toLocaleString()} sends / month`,
-            plan.blurb || '',
-            Number(plan.amountCents || 0)
-        ]);
+        return billState.plans.map((plan) => ({
+            id: plan.id,
+            name: plan.name,
+            price: formatStudioMoney(plan.amountCents),
+            sends: Number(plan.sends || 0),
+            seats: Number(plan.seats || 5),
+            contacts: Number(plan.contactsLimit || 0),
+            blurb: plan.blurb || '',
+            amountCents: Number(plan.amountCents || 0)
+        }));
     }
-    return BILLING_PLANS;
+    return BILLING_PLANS.map(([id, name, price, sendsText, blurb, amountCents]) => ({
+        id, name, price,
+        sends: Number(String(sendsText).replace(/[^0-9]/g, '')) || 2000,
+        seats: id === 'starter' ? 5 : id === 'institution' ? 15 : id === 'campus' ? 50 : 200,
+        contacts: id === 'starter' ? 2000 : id === 'institution' ? 10000 : id === 'campus' ? 50000 : 250000,
+        blurb, amountCents
+    }));
 }
 
 function billPlanName(id) {
-    const plan = billCatalog().find(([key]) => key === id);
-    return plan ? plan[1] : id;
+    const plan = billCatalog().find((p) => p.id === id);
+    return plan ? plan.name : id;
 }
 
 function planPrice(id) {
-    const plan = billCatalog().find(([key]) => key === id);
-    return plan ? Number(plan[5] || 0) : 0;
+    const plan = billCatalog().find((p) => p.id === id);
+    return plan ? Number(plan.amountCents || 0) : 0;
 }
 
 function needsPurchase(id) {
@@ -51,36 +59,60 @@ function paintPlanCards(selected) {
     const field = document.getElementById('billPlan');
     if (!host || !field) return;
     const plans = billCatalog();
-    field.value = plans.some(([id]) => id === selected) ? selected : (field.value || (plans[0] ? plans[0][0] : 'institution'));
+    field.value = plans.some((p) => p.id === selected) ? selected : (field.value || (plans[0] ? plans[0].id : 'institution'));
     const current = billState.org && billState.org.plan;
+    const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
     host.innerHTML = '';
-    plans.forEach(([id, name, price, sends, blurb]) => {
+    plans.forEach((plan) => {
+        const isCurrent = plan.id === current;
+        const isPopular = plan.id === 'institution';
+        const isSelected = plan.id === field.value;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'plan-card' + (id === field.value ? ' is-selected' : '') + (id === current ? ' is-current' : '');
-        if (id === current) {
-            const tag = document.createElement('span');
-            tag.className = 'plan-current';
-            tag.textContent = billState.org.status === 'trialing' ? 'On trial' : 'Current plan';
-            card.appendChild(tag);
-        }
-        const title = document.createElement('h3');
-        title.textContent = name;
-        const cost = document.createElement('strong');
-        cost.textContent = `${price} / year`;
-        const volume = document.createElement('p');
-        volume.className = 'plan-sends';
-        volume.textContent = sends;
-        const copy = document.createElement('p');
-        copy.className = 'plan-blurb';
-        copy.textContent = blurb;
-        card.append(title, cost, volume, copy);
+        card.dataset.tier = String(plan.id || 'custom').toLowerCase();
+        card.className = 'plan-card sp-plan-card'
+            + (isSelected ? ' is-selected' : '')
+            + (isCurrent ? ' is-current' : '')
+            + (isPopular && !isCurrent ? ' is-popular' : '');
+
+        const badgeHtml = isCurrent
+            ? `<span class="sp-plan-badge is-current">${billState.org.status === 'trialing' ? 'On trial' : 'Current plan'}</span>`
+            : isPopular
+                ? '<span class="sp-plan-badge is-popular">Most popular</span>'
+                : '';
+
+        const ctaLabel = isCurrent
+            ? (billState.org.status === 'trialing' ? 'Upgrade this plan →' : 'Renew / Manage plan')
+            : billState.canTrial
+                ? `Try ${plan.name} free`
+                : `Choose ${plan.name} →`;
+
+        card.innerHTML = `
+            <div class="sp-plan-top">
+                <div class="sp-plan-title-wrap"><h3>${plan.name}</h3></div>
+                ${badgeHtml}
+            </div>
+            <div class="sp-plan-price-row">
+                <strong class="sp-plan-price">${plan.price}</strong>
+                <span class="sp-plan-period">/ year</span>
+            </div>
+            <p class="sp-plan-blurb">${plan.blurb || 'Full CRM, campaigns, analytics, and dedicated SMTP support.'}</p>
+            <ul class="sp-plan-features">
+                <li>${checkSvg}<span><strong>${plan.sends.toLocaleString()}</strong> sends / month</span></li>
+                <li>${checkSvg}<span>Up to <strong>${plan.seats.toLocaleString()}</strong> team seats</span></li>
+                <li>${checkSvg}<span>${plan.contacts > 0 ? `<strong>${plan.contacts.toLocaleString()}</strong> contacts` : 'Unlimited contacts'}</span></li>
+                <li>${checkSvg}<span>Own SMTP + full Nkabom CRM suite</span></li>
+            </ul>
+            <div class="sp-plan-foot">
+                <span class="sp-plan-cta">${ctaLabel}</span>
+            </div>
+        `;
         card.addEventListener('click', () => {
-            if (needsPurchase(id)) {
-                openCheckout(id);
+            if (needsPurchase(plan.id)) {
+                openCheckout(plan.id);
                 return;
             }
-            paintPlanCards(id);
+            paintPlanCards(plan.id);
             paintAction();
         });
         host.appendChild(card);
@@ -122,6 +154,11 @@ function paintBilling(org) {
     const left = daysLeft(current);
     const end = current.subscriptionEnds ? formatStudioDate(current.subscriptionEnds) : 'no end date';
     const usage = `${Number(current.sentThisMonth || 0).toLocaleString()} of ${Number(current.monthlyQuota || 0).toLocaleString()} sends this month`;
+    const pct = current.monthlyQuota > 0 ? Math.min(100, Math.round((Number(current.sentThisMonth || 0) / Number(current.monthlyQuota)) * 100)) : 0;
+    const pctEl = document.getElementById('billUsagePct');
+    const fillEl = document.getElementById('billUsageFill');
+    if (pctEl) pctEl.textContent = `${pct}% (${Number(current.sentThisMonth || 0).toLocaleString()} / ${Number(current.monthlyQuota || 0).toLocaleString()})`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
     let status = `${billPlanName(current.plan || 'plan')} plan · ${current.status || 'unknown'} · ${left != null && left <= 0 ? 'ended' : 'renews'} ${end} · ${usage}.`;
     if (needsPlan) status = 'No plan yet.';
     else if (current.status === 'trialing') status = left > 0 ? `${billPlanName(current.plan)} free trial · ${left} day${left === 1 ? '' : 's'} left · ${usage}.` : `Your ${billPlanName(current.plan)} trial ended on ${end}.`;

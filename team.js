@@ -457,6 +457,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('teamImportConfirm').addEventListener('click', confirmTeamImport);
     }
 
+    const expTeamBtn = document.getElementById('teamExportCsv');
+    if (expTeamBtn) {
+        expTeamBtn.addEventListener('click', () => {
+            const members = (teamState.team && teamState.team.members) || [];
+            window.studioExportCsv(
+                'team-members',
+                ['Name', 'Email', 'Role', 'Department', 'Job Title', 'Status', 'Last Sign-In'],
+                members.map((m) => [m.name || '', m.email || '', TEAM_ROLE_LABELS[m.role] || m.role || '', m.department || '', m.jobTitle || '', m.status || 'active', m.lastLoginAt ? new Date(Number(m.lastLoginAt)).toISOString() : 'Never'])
+            );
+        });
+    }
+
     loadTeam().catch((err) => showToast(err.message, 'error'));
 });
 

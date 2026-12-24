@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
 <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
     <link rel="stylesheet" href="dashboard-glow.css?v=20261201ps">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223o">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223q">
 </head>
 <body class="is-app-loading">
     <div id="toast-container"></div>
@@ -27,13 +27,24 @@
             <p class="page-lead" id="billLead">Click any plan and pay with Paystack or Stripe. That plan takes effect when the payment is confirmed.</p>
         </div>
         <section class="glass-card dash-panel" id="billCard">
-            <h2 id="billTitle">This institution</h2>
-            <p id="billStatus"></p>
+            <div class="sp-usage-banner">
+                <div>
+                    <h2 id="billTitle" style="margin:0 0 0.25rem;">This institution</h2>
+                    <p id="billStatus" style="margin:0;color:#475569;font-size:0.9rem;"></p>
+                </div>
+                <div class="sp-usage-meter" id="billUsageMeter">
+                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;color:#334155;">
+                        <span>Monthly send usage</span>
+                        <span id="billUsagePct">0%</span>
+                    </div>
+                    <div class="sp-usage-track"><div class="sp-usage-fill" id="billUsageFill" style="width:0%"></div></div>
+                </div>
+            </div>
             <div class="dash-banner hidden bill-request" id="billRequest" role="status"></div>
             <form id="billForm">
                 <div class="form-section">
-                    <label class="form-label">Plan</label>
-                    <div class="plan-grid" id="billPlans"></div>
+                    <label class="form-label" style="font-size:0.95rem;font-weight:700;color:#0f172a;">Choose your plan</label>
+                    <div class="plan-grid sp-plan-grid" id="billPlans"></div>
                     <input type="hidden" id="billPlan" value="institution">
                 </div>
                 <div class="form-section" id="billNoteWrap">
@@ -53,8 +64,8 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223p"></script>
+    <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
-    <script src="billing.js?v=20261223g"></script>
+    <script src="billing.js?v=20261223q"></script>
 </body>
 </html>

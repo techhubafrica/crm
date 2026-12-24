@@ -322,6 +322,18 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('unitImportReset').addEventListener('click', resetUnitImport);
     document.getElementById('unitImportConfirm').addEventListener('click', confirmUnitImport);
 
+    const expUnitsBtn = document.getElementById('departmentsExportCsv');
+    if (expUnitsBtn) {
+        expUnitsBtn.addEventListener('click', () => {
+            const byId = new Map(units.map((u) => [Number(u.id), u.name]));
+            window.studioExportCsv(
+                'departments-units',
+                ['ID', 'Name', 'Type', 'Parent Unit', 'Members'],
+                units.map((u) => [u.id || '', u.name || '', UNIT_KIND[u.kind] || u.kind || '', byId.get(Number(u.parentId)) || '', u.memberCount || u.peopleCount || 0])
+            );
+        });
+    }
+
     loadUnits().catch((err) => showToast(err.message, 'error'));
 });
 

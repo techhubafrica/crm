@@ -328,6 +328,17 @@ document.addEventListener('DOMContentLoaded', () => {
             loadReplies();
         });
     }
+    const expBtn = document.getElementById('responsesExportCsv');
+    if (expBtn) {
+        expBtn.addEventListener('click', () => {
+            const list = Array.isArray(inboxReplies) ? inboxReplies : [];
+            window.studioExportCsv(
+                'responses-inbox',
+                ['ID', 'From Name', 'From Email', 'Subject', 'Status', 'Starred', 'Message', 'Received At'],
+                list.map((r) => [r.id || '', r.fromName || '', r.fromEmail || '', r.subject || '', r.status || 'open', r.starred ? 'Yes' : 'No', r.body || '', r.createdAt ? new Date(Number(r.createdAt)).toISOString() : ''])
+            );
+        });
+    }
     loadReplies().catch((err) => showToast(err.message, 'error'));
 });
 

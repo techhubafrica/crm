@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223o">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223q">
 </head>
 <body class="is-app-loading">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -807,13 +807,13 @@
                         <p class="field-hint">This link is locked strictly to your account. No one else can sign in to their dashboard using your unique link.</p>
                         <div class="sp-portal-row">
                             <input class="modern-input" id="myPortalInput" type="text" readonly>
-                            <button type="button" class="btn-secondary" id="myPortalCopy">Copy link</button>
+                            <button type="button" class="sp-icon-btn" id="myPortalCopy" aria-label="Copy your unique sign-in link" title="Copy your unique sign-in link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                         </div>
                         <div id="orgPortalWrap" hidden style="margin-top:0.85rem;">
                             <p class="field-hint" style="margin-bottom:0.35rem;"><strong>Organization portal link</strong> (only members of your institution may sign in here):</p>
                             <div class="sp-portal-row">
                                 <input class="modern-input" id="orgPortalInput" type="text" readonly>
-                                <button type="button" class="btn-secondary" id="orgPortalCopy">Copy org link</button>
+                                <button type="button" class="sp-icon-btn" id="orgPortalCopy" aria-label="Copy organization portal link" title="Copy organization portal link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                             </div>
                         </div>
                     </div>
@@ -892,7 +892,7 @@
                                         <span class="tfa-manual-label">Can't scan? Enter this key</span>
                                         <div class="tfa-secret-row">
                                             <code id="twoFactorSecret" class="tfa-secret"></code>
-                                            <button type="button" class="btn-secondary btn-small" id="twoFactorCopy" aria-label="Copy secret key">Copy</button>
+                                            <button type="button" class="sp-icon-btn" id="twoFactorCopy" aria-label="Copy secret key" title="Copy secret key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                                         </div>
                                     </div>
                                     <label class="set-field">
@@ -951,11 +951,11 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223p"></script>
+    <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
     <script src="mail-guides.js?v=20261223p"></script>
-    <script src="settings.js?v=20261223p"></script>
+    <script src="settings.js?v=20261223q"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const host = document.getElementById('orgMailAssistant');
@@ -1063,11 +1063,8 @@
                     const full = window.location.origin + userPath;
                     inp.value = full;
                     box.hidden = false;
-                    if (copyBtn && !copyBtn.dataset.bound) {
-                        copyBtn.dataset.bound = '1';
-                        copyBtn.addEventListener('click', async () => {
-                            try { await navigator.clipboard.writeText(full); copyBtn.textContent = 'Copied!'; window.setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1800); } catch {}
-                        });
+                    if (copyBtn && typeof studioBindCopyIconBtn === 'function') {
+                        studioBindCopyIconBtn(copyBtn, () => full, 'Copy your unique sign-in link');
                     }
                 }
                 const orgWrap = document.getElementById('orgPortalWrap');
@@ -1077,11 +1074,8 @@
                     const fullOrg = window.location.origin + orgPath;
                     orgInp.value = fullOrg;
                     orgWrap.hidden = false;
-                    if (orgCopy && !orgCopy.dataset.bound) {
-                        orgCopy.dataset.bound = '1';
-                        orgCopy.addEventListener('click', async () => {
-                            try { await navigator.clipboard.writeText(fullOrg); orgCopy.textContent = 'Copied!'; window.setTimeout(() => { orgCopy.textContent = 'Copy org link'; }, 1800); } catch {}
-                        });
+                    if (orgCopy && typeof studioBindCopyIconBtn === 'function') {
+                        studioBindCopyIconBtn(orgCopy, () => fullOrg, 'Copy organization portal link');
                     }
                 }
             };

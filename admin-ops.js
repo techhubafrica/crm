@@ -40,9 +40,30 @@ async function deletePlans(ids) {
     if (payload.warning) showToast(payload.warning, 'info');
 }
 
+function paintBillingKpis(plans, board) {
+    const host = document.getElementById('adminBillingKpis');
+    if (!host) return;
+    const orgs = ((board || adminState.board || {}).organizations || []).filter((o) => Number(o.id) !== 1);
+    const active = orgs.filter((o) => o.status === 'active').length;
+    const trials = orgs.filter((o) => o.status === 'trialing').length;
+    const subs = ((board || adminState.board || {}).subscriptions || []).length;
+    const activePlans = (plans || []).filter((p) => p.active !== false).length;
+    const estArr = orgs.filter((o) => o.status === 'active').reduce((sum, o) => {
+        const match = (plans || []).find((p) => p.id === o.plan);
+        return sum + Number((match && match.amountCents) || 0);
+    }, 0);
+    host.innerHTML = [
+        { label: 'Active Plans', value: String(activePlans), sub: `${(plans || []).length} total in catalog` },
+        { label: 'Paid Institutions', value: String(active), sub: `${trials} on free trial` },
+        { label: 'Est. Annual Value', value: typeof formatStudioMoney === 'function' ? formatStudioMoney(estArr) : `$${(estArr / 100).toFixed(0)}`, sub: 'Active subscriptions' },
+        { label: 'Billing Records', value: String(subs), sub: 'Tracked terms & renewals' }
+    ].map((k) => `<div class="sp-billing-kpi"><span>${k.label}</span><strong>${k.value}</strong><small>${k.sub}</small></div>`).join('');
+}
+
 function paintPlanCatalog(plans) {
     const host = document.getElementById('adminPlanList');
     if (!host) return;
+    paintBillingKpis(plans || [], adminState.board || {});
     if (Array.isArray(plans) && plans.length) {
         const pickers = ['orgPlan', 'editOrgPlan', 'noticePlan'];
         pickers.forEach((pickerId) => {
@@ -65,51 +86,89 @@ function paintPlanCatalog(plans) {
     });
     host.innerHTML = '';
     const removable = (plans || []).filter(planCanDelete);
-    const bar = adminEl('div', 'notice-tools plan-delete-tools');
-    const selectLabel = adminEl('label', 'notice-select-all');
-    const selectAll = document.createElement('input');
-    selectAll.type = 'checkbox';
-    const picked = removable.filter((plan) => planSelected.has(String(plan.id)));
-    selectAll.checked = removable.length > 0 && picked.length === removable.length;
-    selectAll.indeterminate = picked.length > 0 && picked.length < removable.length;
-    selectAll.disabled = removable.length === 0;
-    selectAll.addEventListener('change', () => {
-        removable.forEach((plan) => {
-            if (selectAll.checked) planSelected.add(String(plan.id));
-            else planSelected.delete(String(plan.id));
+    if (removable.length) {
+        const bar = adminEl('div', 'notice-tools plan-delete-tools');
+        const selectLabel = adminEl('label', 'notice-select-all');
+        const selectAll = document.createElement('input');
+        selectAll.type = 'checkbox';
+        const picked = removable.filter((plan) => planSelected.has(String(plan.id)));
+        selectAll.checked = removable.length > 0 && picked.length === removable.length;
+        selectAll.indeterminate = picked.length > 0 && picked.length < removable.length;
+        selectAll.addEventListener('change', () => {
+            removable.forEach((plan) => {
+                if (selectAll.checked) planSelected.add(String(plan.id));
+                else planSelected.delete(String(plan.id));
+            });
+            paintPlanCatalog(plans);
         });
-        paintPlanCatalog(plans);
-    });
-    selectLabel.append(selectAll, document.createTextNode(' Select'));
-    const remove = adminButton(picked.length ? `Delete ${picked.length}` : 'Delete', 'btn-ghost btn-small', () => deletePlans(picked.map((plan) => plan.id)));
-    remove.disabled = picked.length === 0;
-    bar.append(selectLabel, remove);
-    host.appendChild(bar);
+        selectLabel.append(selectAll, document.createTextNode(' Select custom plans'));
+        const remove = adminButton(picked.length ? `Delete ${picked.length}` : 'Delete selected', 'btn-ghost btn-small', () => deletePlans(picked.map((plan) => plan.id)));
+        remove.disabled = picked.length === 0;
+        bar.append(selectLabel, remove);
+        host.appendChild(bar);
+    }
+
+    const grid = adminEl('div', 'sp-plan-grid');
+    const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
     (plans || []).forEach((plan) => {
-        const card = adminEl('article', 'sub-record');
-        const head = adminEl('div', 'sub-record-head');
-        if (planCanDelete(plan)) {
+        const isPopular = String(plan.id) === 'institution';
+        const isCustom = planCanDelete(plan);
+        const card = adminEl('article', 'sp-plan-card' + (isPopular ? ' is-popular' : ''));
+        card.dataset.tier = String(plan.id || 'custom').toLowerCase();
+
+        const top = adminEl('div', 'sp-plan-top');
+        const titleWrap = adminEl('div', 'sp-plan-title-wrap');
+        if (isCustom) {
             const box = document.createElement('input');
             box.type = 'checkbox';
             box.checked = planSelected.has(String(plan.id));
             box.setAttribute('aria-label', `Select ${plan.name || plan.id}`);
+            box.addEventListener('click', (e) => e.stopPropagation());
             box.addEventListener('change', () => {
                 if (box.checked) planSelected.add(String(plan.id));
                 else planSelected.delete(String(plan.id));
                 paintPlanCatalog(plans);
             });
-            head.appendChild(box);
+            titleWrap.appendChild(box);
         }
-        head.append(
-            adminEl('strong', '', plan.name || plan.id),
-            adminEl('span', '', plan.active === false ? 'Off' : formatStudioMoney(plan.amountCents))
+        titleWrap.appendChild(adminEl('h3', '', plan.name || plan.id));
+        top.appendChild(titleWrap);
+
+        if (plan.active === false) {
+            top.appendChild(adminEl('span', 'sp-plan-badge is-off', 'Paused'));
+        } else if (isPopular) {
+            top.appendChild(adminEl('span', 'sp-plan-badge is-popular', 'Popular'));
+        } else if (isCustom) {
+            top.appendChild(adminEl('span', 'sp-plan-badge is-custom', 'Custom'));
+        } else {
+            top.appendChild(adminEl('span', 'sp-plan-badge is-current', 'Active'));
+        }
+
+        const priceRow = adminEl('div', 'sp-plan-price-row');
+        priceRow.append(
+            adminEl('strong', 'sp-plan-price', formatStudioMoney(plan.amountCents)),
+            adminEl('span', 'sp-plan-period', '/ year')
         );
-        card.append(
-            head,
-            adminEl('p', '', `${Number(plan.sends || 0).toLocaleString()} sends / month · ${plan.seats || 0} seats · ${Number(plan.contactsLimit || 0).toLocaleString()} contacts`)
-        );
-        const actions = adminEl('div', 'pulse-actions');
-        actions.appendChild(adminButton('Edit', 'btn-secondary btn-small', () => {
+
+        const blurb = adminEl('p', 'sp-plan-blurb', plan.blurb || 'Full CRM, campaigns, analytics, and dedicated SMTP support.');
+
+        const list = adminEl('ul', 'sp-plan-features');
+        const contactsVal = Number(plan.contactsLimit || 0);
+        list.innerHTML = [
+            `<li>${checkSvg}<span><strong>${Number(plan.sends || 0).toLocaleString()}</strong> sends / month</span></li>`,
+            `<li>${checkSvg}<span>Up to <strong>${Number(plan.seats || 1).toLocaleString()}</strong> team seats</span></li>`,
+            `<li>${checkSvg}<span>${contactsVal > 0 ? `<strong>${contactsVal.toLocaleString()}</strong> contacts` : 'Unlimited contacts'}</span></li>`,
+            `<li>${checkSvg}<span>Plan ID: <code>${String(plan.id || '')}</code></span></li>`
+        ].join('');
+
+        const foot = adminEl('div', 'sp-plan-foot');
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-secondary btn-small sp-export-btn';
+        editBtn.style.flex = '1';
+        editBtn.style.justifyContent = 'center';
+        editBtn.innerHTML = `${(window.STUDIO_ICONS && window.STUDIO_ICONS.edit) || ''}<span>Edit plan</span>`;
+        editBtn.addEventListener('click', () => {
             document.getElementById('planId').value = plan.id;
             document.getElementById('planName').value = plan.name || '';
             document.getElementById('planSends').value = plan.sends || 0;
@@ -117,14 +176,29 @@ function paintPlanCatalog(plans) {
             document.getElementById('planAmount').value = plan.amountCents || 0;
             document.getElementById('planContacts').value = plan.contactsLimit || 0;
             document.getElementById('planBlurb').value = plan.blurb || '';
-            document.getElementById('adminPlanForm').scrollIntoView({ behavior: 'smooth' });
-        }));
-        if (planCanDelete(plan)) {
-            actions.appendChild(adminButton('Delete', 'btn-secondary btn-small is-danger', () => deletePlans([plan.id])));
+            const f = document.getElementById('adminPlanForm');
+            if (f) {
+                f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('planName').focus();
+            }
+        });
+        foot.appendChild(editBtn);
+
+        if (isCustom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'sp-icon-btn is-danger';
+            delBtn.title = `Delete ${plan.name || plan.id}`;
+            delBtn.setAttribute('aria-label', `Delete ${plan.name || plan.id}`);
+            delBtn.innerHTML = (window.STUDIO_ICONS && window.STUDIO_ICONS.trash) || '×';
+            delBtn.addEventListener('click', () => deletePlans([plan.id]));
+            foot.appendChild(delBtn);
         }
-        card.appendChild(actions);
-        host.appendChild(card);
+
+        card.append(top, priceRow, blurb, list, foot);
+        grid.appendChild(card);
     });
+    host.appendChild(grid);
 }
 
 function paintNoticeTargets(orgs) {
@@ -809,4 +883,71 @@ document.addEventListener('DOMContentLoaded', () => {
             adminPost({ kind: 'platform', action: 'org_delete', id: org.id }, `${org.name} deleted.`).then(() => closeOrgEditor());
         });
     }
+
+    // Admin data exports (Plans, Subscriptions, Analytics, Audit, Monitoring, Logins)
+    const bindExport = (id, fn) => {
+        const btn = document.getElementById(id);
+        if (btn && !btn.dataset.exportBound) {
+            btn.dataset.exportBound = '1';
+            btn.addEventListener('click', fn);
+        }
+    };
+    bindExport('adminExportPlans', () => {
+        const plans = ((adminState.ops || {}).plans) || ((adminState.board || {}).plans) || [];
+        window.studioExportCsv(
+            'platform-plans',
+            ['Plan ID', 'Name', 'Monthly Sends', 'Seats', 'Contact Limit', 'Yearly Price (cents)', 'Formatted Price', 'Status', 'Description'],
+            plans.map((p) => [p.id, p.name, p.sends || 0, p.seats || 0, p.contactsLimit || 0, p.amountCents || 0, typeof formatStudioMoney === 'function' ? formatStudioMoney(p.amountCents) : '', p.active === false ? 'Paused' : 'Active', p.blurb || ''])
+        );
+    });
+    bindExport('adminExportSubs', () => {
+        const subs = ((adminState.board || {}).subscriptions) || [];
+        window.studioExportCsv(
+            'platform-subscriptions',
+            ['ID', 'Institution', 'Plan', 'Status', 'Amount', 'Starts', 'Ends', 'Notes'],
+            subs.map((s) => [s.id || '', s.organizationName || s.organization || '', s.plan || '', s.status || '', s.amountCents != null ? formatStudioMoney(s.amountCents) : '', s.startsAt ? new Date(Number(s.startsAt)).toISOString() : '', s.endsAt ? new Date(Number(s.endsAt)).toISOString() : '', s.note || s.reference || ''])
+        );
+    });
+    bindExport('adminExportAnalytics', () => {
+        const board = adminState.board || {};
+        const ops = adminState.ops || {};
+        const a = ops.analytics || {};
+        const rows = [];
+        rows.push(['Summary', 'Total Institutions', (board.organizations || []).length, '']);
+        rows.push(['Summary', 'Total Users', (adminState.users || []).length, '']);
+        rows.push(['Summary', 'Sends This Month', a.sentThisMonth != null ? a.sentThisMonth : (board.sentThisMonth || 0), '']);
+        rows.push(['Summary', 'Open Rate %', a.openRate != null ? a.openRate : '', '']);
+        rows.push(['Summary', 'Bounce Rate %', a.bounceRate != null ? a.bounceRate : '', '']);
+        rows.push(['Summary', 'Trial Started', a.trialStarted || 0, '']);
+        rows.push(['Summary', 'Trial Converted', a.trialConverted || 0, `${a.trialConversion || 0}%`]);
+        ((ops.mail && ops.mail.volume) || []).forEach((d) => rows.push(['Daily Volume', d.day, d.sent, 'emails sent']));
+        (board.organizations || []).forEach((o) => rows.push(['Institution', o.name, o.plan || '', `status=${o.status || ''}; sends=${o.sentThisMonth || 0}/${o.monthlyQuota || 0}`]));
+        window.studioExportCsv('platform-analytics', ['Section', 'Metric / Name', 'Value', 'Details'], rows);
+    });
+    bindExport('adminExportAudit', () => {
+        const logs = ((adminState.board || {}).audit) || ((adminState.ops || {}).audit) || [];
+        const q = (document.getElementById('adminAuditSearch') && document.getElementById('adminAuditSearch').value || '').trim().toLowerCase();
+        const filtered = q ? logs.filter((item) => JSON.stringify(item).toLowerCase().includes(q)) : logs;
+        window.studioExportCsv(
+            'platform-audit-log',
+            ['ID', 'Action', 'Actor', 'Institution', 'Detail', 'Timestamp'],
+            filtered.map((l) => [l.id || '', l.action || '', l.actorEmail || l.actor || '', l.organizationName || l.organization || '', l.detail || l.message || '', l.createdAt || l.at ? new Date(Number(l.createdAt || l.at)).toISOString() : ''])
+        );
+    });
+    bindExport('adminExportMonitor', () => {
+        const rows = monitorVisibleRows();
+        window.studioExportCsv(
+            `mail-delivery-${monitorFilter || 'recent'}`,
+            ['ID', 'Recipient', 'Institution', 'Status', 'Subject', 'Bounce Type', 'Reason', 'Opened', 'Clicked', 'Timestamp'],
+            rows.map((r) => [r.id || '', r.email || '', r.organization || '', r.status || '', r.subject || '', r.bounceType || '', r.bounceReason || r.reason || '', r.opened ? 'Yes' : 'No', r.clicked ? 'Yes' : 'No', r.at ? new Date(Number(r.at)).toISOString() : ''])
+        );
+    });
+    bindExport('adminExportLogins', () => {
+        const logins = ((adminState.ops || {}).logins) || [];
+        window.studioExportCsv(
+            'platform-login-history',
+            ['ID', 'Email', 'Outcome', 'Institution', 'IP Address', 'User Agent', 'Timestamp'],
+            logins.map((l) => [l.id || '', l.email || '', l.outcome || l.status || '', l.organizationName || l.organization || '', l.ip || l.ipAddress || '', l.userAgent || '', l.createdAt || l.at ? new Date(Number(l.createdAt || l.at)).toISOString() : ''])
+        );
+    });
 });

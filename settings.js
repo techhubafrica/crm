@@ -1631,25 +1631,9 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTwoFactorSetup();
         paintTwoFactor();
     });
-    $('twoFactorCopy').addEventListener('click', async () => {
-        const secret = ($('twoFactorSecret').textContent || '').trim();
-        if (!secret) return;
-        try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(secret);
-            } else {
-                const area = document.createElement('textarea');
-                area.value = secret;
-                document.body.appendChild(area);
-                area.select();
-                document.execCommand('copy');
-                area.remove();
-            }
-            showToast('Secret key copied.', 'success');
-        } catch (err) {
-            showToast('Could not copy the key.', 'error');
-        }
-    });
+    if (typeof studioBindCopyIconBtn === 'function') {
+        studioBindCopyIconBtn($('twoFactorCopy'), () => ($('twoFactorSecret').textContent || '').trim(), 'Copy 2FA secret key');
+    }
     $('twoFactorCode').addEventListener('input', () => {
         const input = $('twoFactorCode');
         input.value = input.value.replace(/\D/g, '').slice(0, 6);

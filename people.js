@@ -54,6 +54,7 @@ const dir = {
     filter: '',
     shown: DIR_PAGE,
     editing: null,
+    selectedEmails: new Set(),
     importPeople: [],
     importHasUnits: false,
     importUnitNames: [],
@@ -289,19 +290,40 @@ const ICON_EDIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" s
 const ICON_MOVE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
 
+function updateDirSelectionBar() {
+    const bar = document.getElementById('dirSelBar');
+    const countEl = document.getElementById('dirSelCount');
+    if (!bar || !countEl) return;
+    const n = dir.selectedEmails.size;
+    bar.classList.toggle('hidden', n === 0);
+    countEl.textContent = `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'} selected`;
+}
+
+function openComposeWithPeople(peopleList, label) {
+    const valid = (peopleList || []).filter((p) => p && p.email && !p.suppressed && p.lifecycle !== 'inactive');
+    if (!valid.length) {
+        showToast('No active people with email addresses in that selection.', 'info');
+        return;
+    }
+    const payload = valid.map((p) => ({ name: p.name || '', email: p.email }));
+    try {
+        sessionStorage.setItem('tha_compose_recipients', JSON.stringify({ label: label || '', people: payload }));
+    } catch { /* ignore */ }
+    window.location.href = 'compose?from=people';
+}
+
 function renderList() {
     const head = document.getElementById('dirHead');
     const body = document.getElementById('dirBody');
     const internal = dir.tab === 'internal';
     const unsub = dir.tab === 'unsubscribed';
     const manager = isManager();
-    const labels = unsub
-        ? ['Person', 'List', 'Tags', '']
-        : internal
-            ? ['Employee', 'Role', 'Office', 'Tags', '']
-            : ['Contact', 'Company', 'Relationship', 'Location', 'Tags', ''];
-    head.textContent = '';
-    labels.forEach((label) => head.appendChild(el('th', '', label)));
+    const msgAllBtn = document.getElementById('dirMessageAll');
+    const msgAllLbl = document.getElementById('dirMessageAllLabel');
+    const impLbl = document.getElementById('dirImportLabel');
+    if (msgAllBtn) msgAllBtn.classList.toggle('hidden', unsub);
+    if (msgAllLbl) msgAllLbl.textContent = internal ? 'Message all employees' : 'Message all clients';
+    if (impLbl) impLbl.textContent = internal ? 'Import employees' : 'Import clients';
 
     const visible = dir.people.filter(listMatches);
     const total = dir.people.filter((person) => personDirectory(person) === dir.tab).length;
@@ -309,11 +331,39 @@ function renderList() {
         ? `${total.toLocaleString()} ${total === 1 ? 'person' : 'people'}`
         : `${visible.length.toLocaleString()} of ${total.toLocaleString()}`;
 
+    const labels = unsub
+        ? ['Person', 'List', 'Tags', '']
+        : internal
+            ? ['Employee', 'Role', 'Office', 'Tags', '']
+            : ['Contact', 'Company', 'Relationship', 'Location', 'Tags', ''];
+    head.textContent = '';
+    if (!unsub) {
+        const thCheck = el('th', 'row-check');
+        const allBox = document.createElement('input');
+        allBox.type = 'checkbox';
+        allBox.setAttribute('aria-label', 'Select all visible people');
+        const selectable = visible.slice(0, dir.shown).filter((p) => p.email);
+        allBox.checked = selectable.length > 0 && selectable.every((p) => dir.selectedEmails.has(p.email.toLowerCase()));
+        allBox.addEventListener('change', () => {
+            selectable.forEach((p) => {
+                const em = p.email.toLowerCase();
+                if (allBox.checked) dir.selectedEmails.add(em);
+                else dir.selectedEmails.delete(em);
+            });
+            updateDirSelectionBar();
+            renderList();
+        });
+        thCheck.appendChild(allBox);
+        head.appendChild(thCheck);
+    }
+    labels.forEach((label) => head.appendChild(el('th', '', label)));
+    updateDirSelectionBar();
+
     body.textContent = '';
     if (!visible.length) {
         const row = el('tr', 'dir-empty-row');
         const cell = el('td');
-        cell.colSpan = labels.length;
+        cell.colSpan = labels.length + (unsub ? 0 : 1);
         const empty = el('div', 'dir-empty');
         empty.innerHTML = '<svg viewBox="0 0 64 64" width="56" height="56" fill="none"><circle cx="28" cy="28" r="16" stroke="currentColor" stroke-width="3"/><path d="M40 40l12 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
         empty.appendChild(el('p', '', dir.search || dir.filter ? 'Nobody matches that search.' : dirCopy(dir.tab).empty));
@@ -331,6 +381,22 @@ function renderList() {
     visible.slice(0, dir.shown).forEach((person, index) => {
         const row = el('tr', 'dir-row');
         row.style.setProperty('--i', String(Math.min(index, 12)));
+        if (!unsub) {
+            const checkTd = el('td', 'row-check');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            const emKey = String(person.email || '').toLowerCase();
+            cb.checked = dir.selectedEmails.has(emKey);
+            cb.setAttribute('aria-label', `Select ${person.name || person.email}`);
+            cb.addEventListener('click', (event) => event.stopPropagation());
+            cb.addEventListener('change', () => {
+                if (cb.checked) dir.selectedEmails.add(emKey);
+                else dir.selectedEmails.delete(emKey);
+                updateDirSelectionBar();
+            });
+            checkTd.appendChild(cb);
+            row.appendChild(checkTd);
+        }
         row.appendChild(personCell(person));
         if (unsub) {
             row.appendChild(textCell(personDirectory(person) === 'internal' ? 'Internal employee' : 'External contact', person.suppressReason || ''));
@@ -670,7 +736,7 @@ function normalizeImported(person, kind) {
     });
     const tags = String(person.tags || '').split(/[,;]/).map((tag) => tag.trim()).filter((tag) => tag && !/^(dir|status):/i.test(tag));
     tags.push(kind === 'internal' ? 'dir:internal' : 'dir:external');
-    if (kind === 'external' && status) tags.push(`status:${status}`);
+    if (kind === 'external') tags.push(`status:${status || 'client'}`);
     out.tags = tags.join(', ');
     return out;
 }
@@ -841,10 +907,51 @@ function resetImport() {
     dir.importHasUnits = false;
     dir.importUnitNames = [];
     document.getElementById('dirDrop').classList.remove('hidden');
+    const pasteWrap = document.getElementById('dirQuickPasteWrap');
+    if (pasteWrap) pasteWrap.classList.remove('hidden');
+    const pasteBox = document.getElementById('dirQuickPaste');
+    if (pasteBox) pasteBox.value = '';
     document.getElementById('importResult').classList.add('hidden');
     document.getElementById('dirFile').value = '';
     const assign = document.getElementById('importAssign');
     if (assign) assign.classList.add('hidden');
+}
+
+function previewPastedImport() {
+    const box = document.getElementById('dirQuickPaste');
+    const raw = (box && box.value || '').trim();
+    if (!raw) {
+        showToast('Paste at least one email address first.', 'error');
+        return;
+    }
+    const kind = dir.tab === 'internal' ? 'internal' : 'external';
+    const parsed = typeof parseRecipients === 'function'
+        ? parseRecipients(raw)
+        : raw.split(/\n+/).map((line) => {
+            const parts = line.split(/[,\t;]+/).map((s) => s.trim()).filter(Boolean);
+            const email = parts.find((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p)) || '';
+            const name = parts.find((p) => p !== email) || '';
+            return email ? { name, email } : null;
+        }).filter(Boolean);
+    if (!parsed.length) {
+        showToast('No valid email addresses found in the pasted text.', 'error');
+        return;
+    }
+    dir.importPeople = parsed.map((person) => normalizeImported(person, kind));
+    dir.importUnitNames = [];
+    dir.importHasUnits = false;
+    const known = new Set(dir.people.map((person) => person.email.toLowerCase()));
+    const updates = dir.importPeople.filter((person) => known.has(person.email.toLowerCase())).length;
+    document.getElementById('dirDrop').classList.add('hidden');
+    const pasteWrap = document.getElementById('dirQuickPasteWrap');
+    if (pasteWrap) pasteWrap.classList.add('hidden');
+    document.getElementById('importResult').classList.remove('hidden');
+    document.getElementById('importSummary').textContent = `${dir.importPeople.length.toLocaleString()} ${dir.importPeople.length === 1 ? 'person' : 'people'} ready from pasted list. ${(dir.importPeople.length - updates).toLocaleString()} new, ${updates.toLocaleString()} existing will be updated.`;
+    paintImportAssign();
+    const sample = document.getElementById('importSample');
+    sample.textContent = '';
+    dir.importPeople.slice(0, 6).forEach((person) => sample.appendChild(sampleItem(person)));
+    document.getElementById('importConfirm').textContent = `Import as ${kind === 'internal' ? 'employees' : 'clients'}`;
 }
 
 async function confirmImport() {
@@ -1273,12 +1380,53 @@ document.addEventListener('DOMContentLoaded', () => {
         renderList();
     });
     document.getElementById('dirExport').addEventListener('click', exportCsv);
+    const msgAllBtn = document.getElementById('dirMessageAll');
+    if (msgAllBtn) {
+        msgAllBtn.addEventListener('click', () => {
+            const list = dir.people.filter(listMatches);
+            openComposeWithPeople(list, dir.tab === 'internal' ? 'All Employees' : 'All Clients');
+        });
+    }
+    const msgSelBtn = document.getElementById('dirMessageSelected');
+    if (msgSelBtn) {
+        msgSelBtn.addEventListener('click', () => {
+            const list = dir.people.filter((p) => p.email && dir.selectedEmails.has(p.email.toLowerCase()));
+            openComposeWithPeople(list, `${list.length} selected`);
+        });
+    }
+    const clearSelBtn = document.getElementById('dirClearSelected');
+    if (clearSelBtn) {
+        clearSelBtn.addEventListener('click', () => {
+            dir.selectedEmails.clear();
+            updateDirSelectionBar();
+            renderList();
+        });
+    }
+    const sampleCsvBtn = document.getElementById('dirSampleCsv');
+    if (sampleCsvBtn) {
+        sampleCsvBtn.addEventListener('click', () => {
+            const internal = dir.tab === 'internal';
+            if (internal) {
+                window.studioExportCsv('sample-employees', ['Name', 'Email', 'Department', 'Job Title', 'Phone', 'Employee ID'], [
+                    ['Ama Mensah', 'ama.mensah@yourcompany.com', 'Finance', 'Accountant', '+233240000001', 'EMP-001'],
+                    ['Kwame Boateng', 'kwame.boateng@yourcompany.com', 'Operations', 'Coordinator', '+233240000002', 'EMP-002']
+                ]);
+            } else {
+                window.studioExportCsv('sample-clients', ['Name', 'Email', 'Company', 'Phone', 'Country', 'Relationship'], [
+                    ['Esi Adjei', 'esi@partnercorp.com', 'Partner Corp', '+233200000011', 'Ghana', 'client'],
+                    ['Daniel Osei', 'daniel@clientorg.org', 'Client Org', '+233200000012', 'Ghana', 'client']
+                ]);
+            }
+        });
+    }
+    const pasteBtn = document.getElementById('dirQuickPasteBtn');
+    if (pasteBtn) pasteBtn.addEventListener('click', previewPastedImport);
     document.getElementById('dirAdd').addEventListener('click', () => openForm(null));
     document.getElementById('dirImport').addEventListener('click', () => {
         resetImport();
         const kind = dir.tab === 'internal' ? 'internal' : 'external';
         document.getElementById('drawerKicker').textContent = 'Import';
-        document.getElementById('drawerTitle').textContent = kind === 'internal' ? 'Import employees' : 'Import external contacts';
+        document.getElementById('drawerTitle').textContent = kind === 'internal' ? 'Import employees' : 'Import clients & contacts';
         document.getElementById('importHint').textContent = DIR_COPY[kind].importHint;
         openDrawer('import');
     });

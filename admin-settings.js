@@ -780,7 +780,21 @@ function loadPlatformEmailStudio() {
     }).catch(() => {});
 }
 
+let adminContactMessagesCache = [];
+
 function renderContactMessages(messages) {
+    adminContactMessagesCache = Array.isArray(messages) ? messages : [];
+    const expBtn = document.getElementById('adminExportContacts');
+    if (expBtn && !expBtn.dataset.exportBound) {
+        expBtn.dataset.exportBound = '1';
+        expBtn.addEventListener('click', () => {
+            window.studioExportCsv(
+                'public-contact-inquiries',
+                ['ID', 'Name', 'Email', 'Organization', 'Subject', 'Message', 'Status', 'Delivered To', 'Created At'],
+                adminContactMessagesCache.map((m) => [m.id || '', m.name || '', m.email || '', m.organization || '', m.subject || '', m.message || '', m.status || '', m.deliveredTo || '', m.createdAt ? new Date(Number(m.createdAt)).toISOString() : ''])
+            );
+        });
+    }
     const host = document.getElementById('adminContactList');
     const countEl = document.getElementById('adminContactCount');
     if (!host) return;
@@ -927,7 +941,15 @@ function buildPaymentSettingsForm() {
     psGrid.appendChild(payField('Paystack public key', 'platPaystackPublic', 'text', '', 'pk_live_... or pk_test_...'));
     psGrid.appendChild(payField('Paystack secret key', 'platPaystackSecret', 'password', 'Leave blank to keep the saved key.', 'sk_live_... or sk_test_...'));
     const paystackHook = payField('Paystack webhook URL', 'platPaystackHook', 'text', 'Paste this into your Paystack Dashboard → Settings → API Keys & Webhooks.');
-    paystackHook.querySelector('input').readOnly = true;
+    const psInput = paystackHook.querySelector('input');
+    psInput.readOnly = true;
+    const psRow = platSetEl('div', 'sp-copy-input-row');
+    const psCopyBtn = document.createElement('button');
+    psCopyBtn.type = 'button';
+    psCopyBtn.className = 'sp-icon-btn';
+    psInput.replaceWith(psRow);
+    psRow.append(psInput, psCopyBtn);
+    if (typeof studioBindCopyIconBtn === 'function') studioBindCopyIconBtn(psCopyBtn, () => psInput.value, 'Copy Paystack webhook URL');
     psGrid.appendChild(paystackHook);
     psGrid.appendChild(payToggleRow('platPaystackClear', 'Remove the saved Paystack secret'));
     psBox.appendChild(psGrid);
@@ -942,7 +964,15 @@ function buildPaymentSettingsForm() {
     stGrid.appendChild(payField('Stripe secret key', 'platStripeSecret', 'password', 'Leave blank to keep the saved key.', 'sk_live_... or sk_test_...'));
     stGrid.appendChild(payField('Stripe webhook signing secret', 'platStripeWebhook', 'password', 'Starts with whsec_. Leave blank to keep the saved secret.'));
     const stripeHook = payField('Stripe webhook URL', 'platStripeHook', 'text', 'Paste into Stripe Dashboard → Developers → Webhooks for checkout.session.completed.');
-    stripeHook.querySelector('input').readOnly = true;
+    const stInput = stripeHook.querySelector('input');
+    stInput.readOnly = true;
+    const stRow = platSetEl('div', 'sp-copy-input-row');
+    const stCopyBtn = document.createElement('button');
+    stCopyBtn.type = 'button';
+    stCopyBtn.className = 'sp-icon-btn';
+    stInput.replaceWith(stRow);
+    stRow.append(stInput, stCopyBtn);
+    if (typeof studioBindCopyIconBtn === 'function') studioBindCopyIconBtn(stCopyBtn, () => stInput.value, 'Copy Stripe webhook URL');
     stGrid.appendChild(stripeHook);
     stGrid.appendChild(payToggleRow('platStripeClear', 'Remove the saved Stripe secret'));
     stGrid.appendChild(payToggleRow('platStripeWebhookClear', 'Remove the saved Stripe webhook secret'));

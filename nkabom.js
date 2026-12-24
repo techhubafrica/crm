@@ -199,13 +199,22 @@ async function nkRenderKnow() {
     const engRate = allPeople.length ? Math.min(99, Math.round(((hotCount + Math.max(1, allPeople.length - coolCount)) / Math.max(1, allPeople.length)) * 78)) : 78;
 
     const periodPill = nkEl('span', 'nk-period-pill', 'Last 30 days');
+    const expKnowBtn = nkButton('Export CSV', 'nk-btn-soft');
+    expKnowBtn.type = 'button';
+    expKnowBtn.addEventListener('click', () => {
+        window.studioExportCsv(
+            'crm-contacts',
+            ['Name', 'Email', 'Phone', 'Organization / Department', 'Tags', 'Score'],
+            allPeople.map((p) => [p.name || '', p.email || '', p.phone || '', p.company || p.department || '', p.tags || '', p.score || ''])
+        );
+    });
     const addBtn = nkButton('+ Add Contact', 'nk-btn-violet');
     addBtn.type = 'button';
     root.appendChild(nkHeadBar(
         'Know',
         'Understand every person through rich insights, health scores, and unified timelines.',
         '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-        [periodPill, addBtn]
+        [periodPill, expKnowBtn, addBtn]
     ));
 
     // 5 Pastel Sparkline KPI Cards
@@ -576,24 +585,32 @@ async function nkRenderKnow() {
     pTick.append(nkField('Subject', tickTitle), nkField('Detail', tickDetail), saveTick);
     panes.ticket = pTick;
 
-    // Pane 5: Import
+    // Pane 5: Import (Employees or Clients)
     const pImp = nkEl('div', 'nk-form');
+    const impType = nkSelect('nkImpType', [['client', 'Clients / External contacts'], ['employee', 'Employees / Internal staff']]);
     const impBox = document.createElement('textarea');
     impBox.className = 'modern-input'; impBox.rows = 3;
     impBox.placeholder = 'Ama Mensah, ama@example.com, 0244000000, Harbor School';
-    const saveImp = nkButton('Import contacts', 'nk-btn-soft');
+    const saveImp = nkButton('Import people', 'nk-btn-soft');
     saveImp.type = 'button';
     saveImp.addEventListener('click', async () => {
-        const rows = impBox.value.split(/\n+/).map((l) => l.split(/[,\t]/).map((x) => x.trim())).filter((p) => p.some(Boolean)).map((p) => ({ name: p[0] || '', email: p[1] || p[0] || '', phone: p[2] || '', company: p[3] || '' }));
+        const isEmp = impType.value === 'employee';
+        const rows = impBox.value.split(/\n+/).map((l) => l.split(/[,\t]/).map((x) => x.trim())).filter((p) => p.some(Boolean)).map((p) => ({
+            name: p[0] || '',
+            email: p[1] || p[0] || '',
+            phone: p[2] || '',
+            company: p[3] || '',
+            tags: isEmp ? 'dir:internal' : 'dir:external, status:client'
+        }));
         if (!rows.length) {
             if (typeof showToast === 'function') showToast('Paste at least one CSV contact row.', 'error');
             return;
         }
         const saved = await nkCall('import', { rows });
-        if (saved && typeof showToast === 'function') showToast(`Imported ${saved.saved} people.`, 'success');
+        if (saved && typeof showToast === 'function') showToast(`Imported ${saved.saved} ${isEmp ? 'employees' : 'clients'}.`, 'success');
         if (saved) nkRenderKnow();
     });
-    pImp.append(nkField('Paste CSV rows (Name, Email, Phone, Organization)', impBox), saveImp);
+    pImp.append(nkField('Import as', impType), nkField('Paste CSV rows (Name, Email, Phone, Organization)', impBox), saveImp);
     panes.import = pImp;
 
     // Pane 6: Tasks
@@ -655,11 +672,20 @@ async function nkRenderReach() {
     const pages = (pagesData && pagesData.pages) || [];
     const orgSlug = (pagesData && pagesData.organizationSlug) || '';
 
+    const expReachBtn = nkButton('Export CSV', 'nk-btn-soft');
+    expReachBtn.type = 'button';
+    expReachBtn.addEventListener('click', () => {
+        window.studioExportCsv(
+            'reach-journeys',
+            ['ID', 'Name', 'Channel', 'Trigger', 'Status'],
+            journeys.map((j) => [j.id || '', j.name || '', j.channel || '', j.trigger || '', j.status || 'active'])
+        );
+    });
     root.appendChild(nkHeadBar(
         'Reach',
         'Communicate across WhatsApp, SMS, voice, email, and automated customer journeys.',
         '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
-        [nkEl('span', 'nk-period-pill', 'Last 30 days'), Object.assign(nkEl('a', 'nk-btn-violet', 'Start Campaign →'), { href: 'compose' })]
+        [nkEl('span', 'nk-period-pill', 'Last 30 days'), expReachBtn, Object.assign(nkEl('a', 'nk-btn-violet', 'Start Campaign →'), { href: 'compose' })]
     ));
 
     const kpiRow = nkEl('div', 'nk-kpi-row');
@@ -719,7 +745,27 @@ async function nkRenderReach() {
     const outMsg = document.createElement('textarea');
     outMsg.className = 'modern-input'; outMsg.rows = 4; outMsg.placeholder = 'Write your message in the language your contacts read…';
     const outEmails = document.createElement('textarea');
-    outEmails.className = 'modern-input'; outEmails.rows = 3; outEmails.placeholder = 'One recipient email per line';
+    outEmails.className = 'modern-input'; outEmails.rows = 3; outEmails.placeholder = 'One recipient email per line (or click a quick audience button above)';
+    const quickReachRow = nkEl('div', 'sp-dir-pills');
+    const fillReachGroup = (mode) => {
+        const all = peopleList || [];
+        const isEmp = (p) => String(p.tags || '').toLowerCase().includes('dir:internal');
+        const list = mode === 'employees' ? all.filter(isEmp) : mode === 'clients' ? all.filter((p) => !isEmp(p)) : all;
+        const emails = list.map((p) => p.email).filter(Boolean);
+        if (!emails.length) {
+            if (typeof showToast === 'function') showToast(`No ${mode} found yet. Import them under People first.`, 'info');
+            return;
+        }
+        outEmails.value = emails.join('\n');
+        if (typeof showToast === 'function') showToast(`Loaded ${emails.length} ${mode} into recipients.`, 'success');
+    };
+    [['employees', 'All Employees'], ['clients', 'All Clients'], ['all', 'Everyone']].forEach(([m, lbl]) => {
+        const b = nkEl('button', 'sp-dir-pill', lbl);
+        b.type = 'button';
+        b.addEventListener('click', () => fillReachGroup(m));
+        quickReachRow.appendChild(b);
+    });
+    outPane.appendChild(quickReachRow);
     const sendOut = nkButton('Send / Log on timeline');
     sendOut.type = 'button';
     sendOut.addEventListener('click', async () => {
@@ -884,11 +930,21 @@ async function nkRenderListen() {
 
     const createBtn = nkButton('+ Create Survey', 'nk-btn-violet');
     createBtn.type = 'button';
+    const expListenBtn = nkButton('Export CSV', 'nk-btn-soft');
+    expListenBtn.type = 'button';
+    expListenBtn.addEventListener('click', () => {
+        const arr = (data && data.surveys) || [];
+        window.studioExportCsv(
+            'listen-surveys',
+            ['ID', 'Title', 'Language', 'Channel', 'Responses'],
+            arr.map((s) => [s.id || '', s.title || '', s.language || '', s.channel || '', s.responses || 0])
+        );
+    });
     root.appendChild(nkHeadBar(
         'Listen',
         'Collect feedback in English, Twi, Ga, Ewe, and French — low scores become action tasks.',
         '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/>',
-        [createBtn]
+        [expListenBtn, createBtn]
     ));
 
     const kpiRow = nkEl('div', 'nk-kpi-row');
@@ -1038,13 +1094,22 @@ async function nkRenderRevenue() {
     const totalAmt = paidInvoices.reduce((s, i) => s + (parseFloat(String(i.amount).replace(/[^0-9.]/g, '')) || 0), 0);
     const currencyCode = (invoices[0] && String(invoices[0].amount).match(/[A-Z]{3}/)?.[0]) || 'GHS';
 
+    const expRevBtn = nkButton('Export CSV', 'nk-btn-soft');
+    expRevBtn.type = 'button';
+    expRevBtn.addEventListener('click', () => {
+        window.studioExportCsv(
+            'revenue-invoices',
+            ['ID', 'Title', 'Email', 'Amount', 'Status', 'Created At'],
+            invoices.map((i) => [i.id || '', i.title || '', i.email || '', i.amount || '', i.status || '', i.createdAt ? new Date(Number(i.createdAt)).toISOString() : ''])
+        );
+    });
     const newLinkBtn = nkButton('+ New Payment Link', 'nk-btn-violet');
     newLinkBtn.type = 'button';
     root.appendChild(nkHeadBar(
         'Get Paid',
         'Collect money through Mobile Money, cards, bank transfers, and campaign payment links.',
         '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
-        [newLinkBtn]
+        [expRevBtn, newLinkBtn]
     ));
 
     const kpiRow = nkEl('div', 'nk-kpi-row');

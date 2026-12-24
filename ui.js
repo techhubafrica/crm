@@ -2252,6 +2252,86 @@ document.addEventListener('tha-workspace', () => {
 
 window.addEventListener('hashchange', () => syncNavActive());
 
+window.STUDIO_ICONS = {
+    copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+    download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+};
+
+window.studioBindCopyIconBtn = function studioBindCopyIconBtn(btn, getText, label) {
+    if (!btn) return;
+    const tip = label || btn.getAttribute('aria-label') || 'Copy';
+    btn.classList.add('sp-icon-btn');
+    btn.setAttribute('aria-label', tip);
+    btn.title = tip;
+    btn.innerHTML = window.STUDIO_ICONS.copy;
+    if (btn.dataset.copyBound === '1') {
+        btn._getCopyText = getText;
+        return;
+    }
+    btn.dataset.copyBound = '1';
+    btn._getCopyText = getText;
+    btn.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const val = typeof btn._getCopyText === 'function' ? String(btn._getCopyText() || '') : String(btn._getCopyText || '');
+        if (!val) {
+            if (typeof showToast === 'function') showToast('Nothing to copy yet.', 'info');
+            return;
+        }
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(val);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = val;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            btn.classList.add('is-copied');
+            btn.innerHTML = window.STUDIO_ICONS.check;
+            btn.title = 'Copied!';
+            if (typeof showToast === 'function') showToast('Copied to clipboard.', 'success');
+            window.clearTimeout(btn._copyTimer);
+            btn._copyTimer = window.setTimeout(() => {
+                btn.classList.remove('is-copied');
+                btn.innerHTML = window.STUDIO_ICONS.copy;
+                btn.title = tip;
+            }, 1800);
+        } catch {
+            if (typeof showToast === 'function') showToast('Could not copy automatically. Select and copy manually.', 'error');
+        }
+    });
+};
+
+window.studioExportCsv = function studioExportCsv(filename, headers, rows) {
+    const safeCell = (value) => {
+        const text = String(value == null ? '' : value).replace(/\r?\n/g, ' ');
+        return /[",]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const list = Array.isArray(rows) ? rows : [];
+    const lines = [headers, ...list].map((row) => row.map(safeCell).join(','));
+    const blob = new Blob([`\uFEFF${lines.join('\n')}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const base = String(filename || 'export').replace(/\.csv$/i, '');
+    link.download = `${base}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (typeof showToast === 'function') {
+        showToast(`Exported ${list.length.toLocaleString()} row${list.length === 1 ? '' : 's'} to CSV.`, 'success');
+    }
+};
+
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         document.querySelectorAll('.pretty-select.open').forEach((wrap) => wrap.classList.remove('open'));

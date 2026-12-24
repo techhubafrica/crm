@@ -199,6 +199,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.dataTransfer.files[0]) mergeFile(e.dataTransfer.files[0]);
     });
 
+    const expEventsBtn = document.getElementById('eventsExportCsv');
+    if (expEventsBtn) {
+        expEventsBtn.addEventListener('click', () => {
+            const all = typeof loadEvents === 'function' ? loadEvents() : [];
+            const rows = [];
+            all.forEach((ev) => {
+                const people = Array.isArray(ev.people) && ev.people.length ? ev.people : (Array.isArray(ev.emails) ? ev.emails.map((e) => ({ name: '', email: e })) : []);
+                if (!people.length) {
+                    rows.push([ev.name || '', ev.description || '', '', '']);
+                } else {
+                    people.forEach((p) => rows.push([ev.name || '', ev.description || '', p.name || '', p.email || '']));
+                }
+            });
+            window.studioExportCsv('events-audiences', ['Event Name', 'Description', 'Person Name', 'Email'], rows);
+        });
+    }
+
     updateCount();
 
     document.addEventListener('tha-library-changed', () => {

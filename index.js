@@ -263,6 +263,166 @@ class BulkMailerApp {
             this.DOM.templateSelect.value = templateId;
             this.applySelectedTemplate();
         }
+        try {
+            const raw = sessionStorage.getItem('tha_compose_recipients');
+            if (raw) {
+                sessionStorage.removeItem('tha_compose_recipients');
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.people) && parsed.people.length) {
+                    this.DOM.recipients.value = formatPeopleList(parsed.people);
+                    this.updateRecipientCount();
+                    if (typeof showToast === 'function') {
+                        showToast(`Loaded ${parsed.people.length.toLocaleString()} recipient${parsed.people.length === 1 ? '' : 's'}${parsed.label ? ` (${parsed.label})` : ''}.`, 'success');
+                    }
+                }
+            }
+        } catch { /* ignore */ }
+        this.initDirectoryPicker();
+    }
+
+    initDirectoryPicker() {
+        const picker = document.getElementById('composeDirPicker');
+        if (!picker || picker.dataset.bound === '1') return;
+        picker.dataset.bound = '1';
+        this._dirContacts = [];
+        this._dirSelected = new Set();
+
+        const isEmployee = (c) => String(c.tags || '').split(',').some((t) => t.trim().toLowerCase() === 'dir:internal');
+        const activeList = (mode) => this._dirContacts.filter((c) => {
+            if (!c || !c.email || c.suppressed || c.lifecycle === 'inactive') return false;
+            if (mode === 'employees') return isEmployee(c);
+            if (mode === 'clients') return !isEmployee(c);
+            return true;
+        });
+
+        const paintCounts = () => {
+            const emp = activeList('employees').length;
+            const cli = activeList('clients').length;
+            const all = activeList('all').length;
+            const eEl = document.getElementById('pickCountEmp');
+            const cEl = document.getElementById('pickCountCli');
+            const aEl = document.getElementById('pickCountAll');
+            if (eEl) eEl.textContent = String(emp);
+            if (cEl) cEl.textContent = String(cli);
+            if (aEl) aEl.textContent = String(all);
+        };
+
+        const renderChecklist = () => {
+            const listEl = document.getElementById('composeDirList');
+            const selCount = document.getElementById('composeDirSelCount');
+            if (!listEl) return;
+            const mode = (document.getElementById('composeDirFilter') && document.getElementById('composeDirFilter').value) || 'all';
+            const q = ((document.getElementById('composeDirSearch') && document.getElementById('composeDirSearch').value) || '').trim().toLowerCase();
+            const items = activeList(mode).filter((c) => {
+                if (!q) return true;
+                return `${c.name || ''} ${c.email || ''} ${c.department || ''} ${c.tags || ''} ${(c.custom && c.custom.company) || ''}`.toLowerCase().includes(q);
+            });
+            listEl.innerHTML = '';
+            if (!items.length) {
+                listEl.innerHTML = '<div style="padding:0.9rem;color:#64748b;font-size:0.84rem;">No matching active people found. Import employees or clients on the People page first.</div>';
+            } else {
+                items.slice(0, 250).forEach((c) => {
+                    const row = document.createElement('label');
+                    row.className = 'sp-dir-check-row';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    const em = String(c.email).toLowerCase();
+                    cb.checked = this._dirSelected.has(em);
+                    cb.addEventListener('change', () => {
+                        if (cb.checked) this._dirSelected.add(em);
+                        else this._dirSelected.delete(em);
+                        if (selCount) selCount.textContent = `${this._dirSelected.size} selected`;
+                    });
+                    const emp = isEmployee(c);
+                    const info = document.createElement('div');
+                    info.style.display = 'flex';
+                    info.style.flexDirection = 'column';
+                    const st = document.createElement('strong');
+                    st.textContent = c.name || c.email;
+                    const sp = document.createElement('span');
+                    sp.textContent = [c.email, c.department || (c.custom && c.custom.company) || ''].filter(Boolean).join(' · ');
+                    info.append(st, sp);
+                    const tag = document.createElement('span');
+                    tag.className = `sp-dir-check-tag ${emp ? 'is-emp' : 'is-cli'}`;
+                    tag.textContent = emp ? 'Employee' : 'Client';
+                    row.append(cb, info, tag);
+                    listEl.appendChild(row);
+                });
+            }
+            if (selCount) selCount.textContent = `${this._dirSelected.size} selected`;
+        };
+
+        const loadContacts = async () => {
+            if (typeof studioFetchView !== 'function') return;
+            try {
+                const payload = await studioFetchView('contacts');
+                this._dirContacts = (payload && payload.contacts) || [];
+                paintCounts();
+                renderChecklist();
+            } catch { /* ignore */ }
+        };
+
+        picker.querySelectorAll('[data-dir-pick]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.dirPick;
+                const list = activeList(mode);
+                if (!list.length) {
+                    showToast(`No active ${mode === 'all' ? 'contacts' : mode} yet. Import them under People first.`, 'info');
+                    return;
+                }
+                picker.querySelectorAll('[data-dir-pick]').forEach((b) => b.classList.toggle('is-on', b === btn));
+                this.DOM.recipients.value = formatPeopleList(list.map((c) => ({ name: c.name || '', email: c.email })));
+                this.updateRecipientCount();
+                showToast(`Loaded ${list.length.toLocaleString()} ${mode === 'all' ? 'people' : mode} into Recipients.`, 'success');
+            });
+        });
+
+        const toggleBtn = document.getElementById('composeToggleChecklist');
+        const box = document.getElementById('composeDirChecklist');
+        if (toggleBtn && box) {
+            toggleBtn.addEventListener('click', () => {
+                box.hidden = !box.hidden;
+                toggleBtn.classList.toggle('is-on', !box.hidden);
+                if (!box.hidden) renderChecklist();
+            });
+        }
+        const searchIn = document.getElementById('composeDirSearch');
+        const filterSel = document.getElementById('composeDirFilter');
+        if (searchIn) searchIn.addEventListener('input', renderChecklist);
+        if (filterSel) filterSel.addEventListener('change', renderChecklist);
+        const checkAll = document.getElementById('composeDirCheckAll');
+        if (checkAll) {
+            checkAll.addEventListener('click', () => {
+                const mode = (filterSel && filterSel.value) || 'all';
+                const q = ((searchIn && searchIn.value) || '').trim().toLowerCase();
+                activeList(mode).filter((c) => !q || `${c.name || ''} ${c.email || ''} ${c.department || ''}`.toLowerCase().includes(q))
+                    .forEach((c) => this._dirSelected.add(String(c.email).toLowerCase()));
+                renderChecklist();
+            });
+        }
+        const clearAll = document.getElementById('composeDirClearAll');
+        if (clearAll) {
+            clearAll.addEventListener('click', () => {
+                this._dirSelected.clear();
+                renderChecklist();
+            });
+        }
+        const applyBtn = document.getElementById('composeDirApply');
+        if (applyBtn) {
+            applyBtn.addEventListener('click', () => {
+                const picked = this._dirContacts.filter((c) => c.email && this._dirSelected.has(String(c.email).toLowerCase()));
+                if (!picked.length) {
+                    showToast('Select at least one person first.', 'error');
+                    return;
+                }
+                this.DOM.recipients.value = formatPeopleList(picked.map((c) => ({ name: c.name || '', email: c.email })));
+                this.updateRecipientCount();
+                box.hidden = true;
+                if (toggleBtn) toggleBtn.classList.remove('is-on');
+                showToast(`Loaded ${picked.length.toLocaleString()} selected ${picked.length === 1 ? 'person' : 'people'} into Recipients.`, 'success');
+            });
+        }
+        loadContacts();
     }
 
     selectedEvent() {

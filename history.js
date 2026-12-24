@@ -538,6 +538,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof loadHistory === 'function') renderList();
     });
 
+    const exportCsvBtn = document.getElementById('historyExportCsv');
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', () => {
+            const entries = typeof loadHistory === 'function' ? loadHistory() : [];
+            const rows = [];
+            entries.forEach((entry) => {
+                const opens = entry.recipientOpens || {};
+                const sent = Array.isArray(entry.sentEmails) ? entry.sentEmails : [];
+                const failed = Array.isArray(entry.failedEmails) ? entry.failedEmails : [];
+                const when = entry.createdAt ? new Date(Number(entry.createdAt)).toISOString() : '';
+                if (!sent.length && !failed.length) {
+                    rows.push([entry.subject || '', '', 'summary', 0, '', entry.fromEmail || '', when]);
+                }
+                sent.forEach((em) => {
+                    const o = opens[String(em).toLowerCase()] || {};
+                    rows.push([entry.subject || '', em, o.openCount ? 'opened' : 'sent', Number(o.openCount || 0), o.openedAt ? new Date(Number(o.openedAt)).toISOString() : '', entry.fromEmail || '', when]);
+                });
+                failed.forEach((item) => {
+                    const em = typeof item === 'string' ? item : (item && item.email) || '';
+                    const reason = typeof item === 'object' && item ? (item.reason || '') : '';
+                    rows.push([entry.subject || '', em, 'failed', 0, reason, entry.fromEmail || '', when]);
+                });
+            });
+            window.studioExportCsv('campaign-history', ['Subject', 'Recipient Email', 'Status', 'Opens', 'Opened At / Reason', 'From Email', 'Sent At'], rows);
+        });
+    }
+
     renderList();
     window.studioLiveRefresh = () => refreshOpens({ silent: true });
     refreshOpens({ silent: true });

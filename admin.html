@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261201drop">
     <link rel="stylesheet" href="admin-stage.css?v=20261201google2">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223o">
+    <link rel="stylesheet" href="studio-polish.css?v=20261223q">
 </head>
 <body class="is-app-loading is-glass-dash is-admin-console">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -46,7 +46,7 @@
                     <div class="sp-portal-pill" id="adminPortalCard" hidden>
                         <span>Your unique admin link:</span>
                         <code id="adminPortalUrl"></code>
-                        <button type="button" class="btn-secondary btn-small" id="adminPortalCopy">Copy link</button>
+                        <button type="button" class="sp-icon-btn" id="adminPortalCopy" aria-label="Copy unique admin link" title="Copy unique admin link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                     </div>
                 </div>
                 <div class="dash-hero-actions">
@@ -142,7 +142,10 @@
                 <section class="glass-card dash-panel">
                     <div class="dash-panel-head">
                         <h2>Institution pulse</h2>
-                        <span class="dash-panel-link" id="adminPulseCount"></span>
+                        <div class="dash-panel-tools">
+                            <span class="dash-panel-link" id="adminPulseCount"></span>
+                            <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportActivity"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
+                        </div>
                     </div>
                     <div class="admin-tools">
                         <input class="modern-input" id="adminPulseSearch" type="search" placeholder="Search institutions" aria-label="Search institution activity">
@@ -485,44 +488,58 @@
             </div>
 
             <div class="admin-view" data-admin-view="billing" hidden>
+                <div class="sp-billing-kpis" id="adminBillingKpis"></div>
                 <article class="glass-card dash-panel">
-                    <h2>Plans</h2>
-                    <p class="field-hint">Starter, Institution, Campus, and Global ship as defaults. Change send limits, seats, and price, or add another plan.</p>
-                    <form id="adminPlanForm" class="admin-add-user">
+                    <div class="dash-panel-head">
+                        <div>
+                            <h2>Subscription Plans</h2>
+                            <p class="field-hint" style="margin:0.2rem 0 0;">Customize pricing, monthly send limits, seats, and contact caps — changes reflect immediately on user dashboards and public pricing.</p>
+                        </div>
+                        <div class="dash-panel-tools">
+                            <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportPlans"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export Plans CSV</span></button>
+                            <button type="button" class="btn-primary btn-small" id="planResetBtn">+ New plan</button>
+                        </div>
+                    </div>
+                    <div class="sp-plan-catalog-wrap" id="adminPlanList"></div>
+                    <form id="adminPlanForm" class="admin-add-user" style="margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid #eceef6;">
+                        <h3 style="margin:0 0 0.7rem;font-size:0.98rem;">Create or edit a plan</h3>
                         <div class="add-user-grid">
-                            <div class="form-section"><label class="form-label" for="planId">Id</label><input class="modern-input" id="planId" placeholder="starter" required></div>
-                            <div class="form-section"><label class="form-label" for="planName">Name</label><input class="modern-input" id="planName" placeholder="Starter" required></div>
+                            <div class="form-section"><label class="form-label" for="planId">Plan ID</label><input class="modern-input" id="planId" placeholder="starter" required></div>
+                            <div class="form-section"><label class="form-label" for="planName">Display Name</label><input class="modern-input" id="planName" placeholder="Starter" required></div>
                             <div class="form-section"><label class="form-label" for="planSends">Monthly sends</label><input class="modern-input" id="planSends" type="number" min="100" value="2000"></div>
-                            <div class="form-section"><label class="form-label" for="planSeats">Seats</label><input class="modern-input" id="planSeats" type="number" min="1" value="5"></div>
+                            <div class="form-section"><label class="form-label" for="planSeats">Team seats</label><input class="modern-input" id="planSeats" type="number" min="1" value="5"></div>
                             <div class="form-section"><label class="form-label" for="planAmount">Yearly price (cents)</label><input class="modern-input" id="planAmount" type="number" min="0" value="4900"></div>
                             <div class="form-section"><label class="form-label" for="planContacts">Contact limit</label><input class="modern-input" id="planContacts" type="number" min="0" value="2000"></div>
                         </div>
-                        <div class="form-section"><label class="form-label" for="planBlurb">Blurb</label><input class="modern-input" id="planBlurb" maxlength="300"></div>
+                        <div class="form-section"><label class="form-label" for="planBlurb">Short description</label><input class="modern-input" id="planBlurb" maxlength="300" placeholder="Ideal for growing organizations sending regular campaigns."></div>
                         <div class="form-actions">
                             <button class="btn-primary" type="submit">Save plan</button>
-                            <button class="btn-secondary" type="button" id="planResetBtn">New plan</button>
                         </div>
                     </form>
-                    <div class="sub-list" id="adminPlanList"></div>
                 </article>
-                <article class="glass-card dash-panel">
-                    <div class="dash-panel-head">
-                        <h2>Payment methods &amp; checkouts</h2>
-                        <a class="btn-secondary btn-small" href="admin#settings/payments">Configure payment methods</a>
-                    </div>
-                    <p class="field-hint">Configure Paystack, Stripe, Mobile Money, and Bank Transfer under Platform settings → Payment methods. Online payments activate the institution plan automatically.</p>
-                    <div id="adminPayStatus" class="admin-pay-bar"></div>
-                    <div class="sub-list" id="adminCheckouts"></div>
-                </article>
-                <article class="glass-card dash-panel">
-                    <h2>Billing records</h2>
-                    <p class="field-hint">Subscription rows for each institution. Deleting a row does not change the institution's current plan.</p>
-                    <div class="log-tools">
-                        <label class="notice-select-all"><input type="checkbox" id="adminSubSelect"> Select</label>
-                        <button type="button" class="btn-ghost btn-small" id="adminDeleteSubs" disabled>Delete</button>
-                    </div>
-                    <div class="sub-list" id="adminSubs"></div>
-                </article>
+                <div class="sp-billing-split">
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head">
+                            <h2>Payment methods &amp; checkouts</h2>
+                            <a class="btn-secondary btn-small" href="admin#settings/payments">Configure payment methods</a>
+                        </div>
+                        <p class="field-hint">Configure Paystack, Stripe, Mobile Money, and Bank Transfer under Platform settings → Payment methods. Online payments activate the institution plan automatically.</p>
+                        <div id="adminPayStatus" class="admin-pay-bar"></div>
+                        <div class="sub-list" id="adminCheckouts"></div>
+                    </article>
+                    <article class="glass-card dash-panel">
+                        <div class="dash-panel-head">
+                            <h2>Billing records</h2>
+                            <div class="dash-panel-tools">
+                                <label class="notice-select-all"><input type="checkbox" id="adminSubSelect"> Select</label>
+                                <button type="button" class="btn-ghost btn-small" id="adminDeleteSubs" disabled>Delete</button>
+                                <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportSubs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
+                            </div>
+                        </div>
+                        <p class="field-hint">Subscription rows for each institution. Deleting a row does not change the institution's current plan.</p>
+                        <div class="sub-list" id="adminSubs"></div>
+                    </article>
+                </div>
             </div>
 
             <div class="admin-view" data-admin-view="signin" hidden>
@@ -586,6 +603,7 @@
                     <div class="log-tools">
                         <label class="notice-select-all"><input type="checkbox" id="adminLoginSelect"> Select</label>
                         <button type="button" class="btn-ghost btn-small" id="adminDeleteLogins" disabled>Delete</button>
+                        <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportLogins"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
                     </div>
                     <div class="access-log" id="adminLogins"></div>
                 </article>
@@ -597,6 +615,7 @@
                     <h2>Public Contact Us messages</h2>
                     <div class="dash-panel-actions">
                         <span class="dash-panel-link" id="adminContactCount"></span>
+                        <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportContacts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
                         <a class="btn-secondary btn-small" href="admin#settings/email">Receiving email settings</a>
                     </div>
                 </div>
@@ -704,7 +723,10 @@
             <section class="glass-card dash-panel">
                 <div class="dash-panel-head">
                     <h2>Audit log</h2>
-                    <span class="dash-panel-link" id="adminAuditCount"></span>
+                    <div class="dash-panel-tools">
+                        <span class="dash-panel-link" id="adminAuditCount"></span>
+                        <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportAudit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
+                    </div>
                 </div>
                 <p class="field-hint">Sign-ins, plan changes, user changes, and institution changes across the platform. Passwords are never written here.</p>
                 <div class="admin-tools">
@@ -750,7 +772,10 @@
                 <article class="glass-card dash-panel">
                     <div class="dash-panel-head">
                         <h2>Queue and delivery</h2>
-                        <span class="dash-panel-link" id="monitorQueue"></span>
+                        <div class="dash-panel-tools">
+                            <span class="dash-panel-link" id="monitorQueue"></span>
+                            <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportMonitor"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export CSV</span></button>
+                        </div>
                     </div>
                     <div class="log-tools">
                         <label class="notice-select-all"><input type="checkbox" id="monitorSelect"> Select</label>
@@ -772,6 +797,10 @@
             </div>
 
             <div class="admin-view" data-admin-view="analytics" hidden>
+                <div class="dash-panel-head" style="margin-bottom:0.2rem;">
+                    <div><h2 style="margin:0;font-size:1.1rem;">Platform Analytics</h2></div>
+                    <button type="button" class="btn-secondary btn-small sp-export-btn" id="adminExportAnalytics"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export Analytics CSV</span></button>
+                </div>
                 <section class="dash-bento" id="analyticsMetrics"></section>
                 <section class="dash-split dash-split--wide">
                     <article class="glass-card dash-panel">
@@ -805,13 +834,13 @@
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
     <script src="i18n.js?v=20261116notes"></script>
-    <script src="ui.js?v=20261223p"></script>
+    <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="mail-guides.js?v=20261223p"></script>
-    <script src="admin.js?v=20261223h"></script>
+    <script src="admin.js?v=20261223q"></script>
     <script src="notifications.js?v=20261201noreq"></script>
-    <script src="admin-settings.js?v=20261223p"></script>
-    <script src="admin-ops.js?v=20261223g"></script>
+    <script src="admin-settings.js?v=20261223q"></script>
+    <script src="admin-ops.js?v=20261223q"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const card = document.getElementById('adminPortalCard');
@@ -824,15 +853,8 @@
                 const full = window.location.origin + path;
                 codeEl.textContent = full;
                 card.hidden = false;
-                if (copyBtn && !copyBtn.dataset.bound) {
-                    copyBtn.dataset.bound = '1';
-                    copyBtn.addEventListener('click', async () => {
-                        try {
-                            await navigator.clipboard.writeText(full);
-                            copyBtn.textContent = 'Copied!';
-                            window.setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1800);
-                        } catch { /* ignore */ }
-                    });
+                if (copyBtn && typeof studioBindCopyIconBtn === 'function') {
+                    studioBindCopyIconBtn(copyBtn, () => full, 'Copy unique admin link');
                 }
             };
             paint();

@@ -189,6 +189,25 @@ async function loadInsights() {
 
 document.addEventListener('DOMContentLoaded', () => {
     loadInsights().catch((err) => showToast(err.message, 'error'));
+    const expBtn = document.getElementById('insightsExportCsv');
+    if (expBtn) {
+        expBtn.addEventListener('click', () => {
+            const d = lastInsights || {};
+            const rows = [
+                ['Summary', 'Delivered', d.delivered || 0, '', '', '', ''],
+                ['Summary', 'Pending', d.pending || 0, '', '', '', ''],
+                ['Summary', 'Opened', d.opened || 0, `${d.openRate || 0}%`, '', '', ''],
+                ['Summary', 'Clicked', d.clicked || 0, `${d.clickRate || 0}%`, '', '', ''],
+                ['Summary', 'Replied', d.replied || 0, `${d.replyRate || 0}%`, '', '', ''],
+                ['Summary', 'Bounced', d.bounced || 0, `${d.bounceRate || 0}%`, '', '', ''],
+                ['Summary', 'Unsubscribed', d.unsubscribed || 0, '', '', '', '']
+            ];
+            (d.campaigns || []).forEach((c) => {
+                rows.push(['Campaign', c.subject || '', c.sent || c.delivered || 0, c.opened || 0, c.clicked || 0, c.replied || 0, c.createdAt ? new Date(Number(c.createdAt)).toISOString() : '']);
+            });
+            window.studioExportCsv('institution-reports', ['Section', 'Metric / Subject', 'Delivered / Value', 'Opened / Rate', 'Clicked', 'Replied', 'Date'], rows);
+        });
+    }
 });
 document.addEventListener('tha-locale', () => {
     if (lastInsights) paintReports(lastInsights);

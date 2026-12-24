@@ -1585,23 +1585,50 @@ function studio_nkabom_dispatch($action, $body) {
             if (isset($row['company']) && trim((string) $row['company']) !== '') {
                 $patch['company'] = $row['company'];
             }
+            if (isset($row['tags']) && trim((string) $row['tags']) !== '') {
+                $patch['tags'] = $row['tags'];
+            }
             if (count($patch) > 1) {
                 $phone = isset($patch['phone']) ? nkabom_text($patch['phone'], 40) : null;
                 $company = isset($patch['company']) ? nkabom_text($patch['company'], 160) : null;
+                $newTags = isset($patch['tags']) ? nkabom_text($patch['tags'], 300) : null;
                 $current = nkabom_contact_row($org, $email);
                 $phoneValue = $phone !== null ? $phone : ($current ? (string) $current['phone'] : '');
                 $companyValue = $company !== null ? $company : '';
+                $curLookup = db()->prepare('SELECT company, tags FROM contacts WHERE organization_id = ? AND email = ?');
+                $curLookup->bind_param('is', $org, $email);
+                $curLookup->execute();
+                $curRow = $curLookup->get_result()->fetch_assoc();
                 if ($company === null) {
-                    $companyLookup = db()->prepare('SELECT company FROM contacts WHERE organization_id = ? AND email = ?');
-                    $companyLookup->bind_param('is', $org, $email);
-                    $companyLookup->execute();
-                    $companyRow = $companyLookup->get_result()->fetch_assoc();
-                    $companyValue = $companyRow ? (string) $companyRow['company'] : '';
+                    $companyValue = $curRow ? (string) $curRow['company'] : '';
+                }
+                $tagsValue = $curRow ? (string) $curRow['tags'] : '';
+                if ($newTags !== null) {
+                    $existing = array_filter(array_map('trim', explode(',', $tagsValue)));
+                    $incoming = array_filter(array_map('trim', explode(',', $newTags)));
+                    $hasDir = false;
+                    foreach ($incoming as $t) {
+                        if (stripos($t, 'dir:') === 0) {
+                            $hasDir = true;
+                            break;
+                        }
+                    }
+                    $merged = array();
+                    foreach ($existing as $t) {
+                        if ($hasDir && stripos($t, 'dir:') === 0) {
+                            continue;
+                        }
+                        $merged[strtolower($t)] = $t;
+                    }
+                    foreach ($incoming as $t) {
+                        $merged[strtolower($t)] = $t;
+                    }
+                    $tagsValue = implode(', ', array_values($merged));
                 }
                 $consentValue = $current && (int) $current['consent'] === 1 ? 1 : 1;
                 $now = db_now();
-                $upd = db()->prepare('UPDATE contacts SET phone = ?, company = ?, consent = ?, updated_at = ? WHERE organization_id = ? AND email = ?');
-                $upd->bind_param('ssiiis', $phoneValue, $companyValue, $consentValue, $now, $org, $email);
+                $upd = db()->prepare('UPDATE contacts SET phone = ?, company = ?, tags = ?, consent = ?, updated_at = ? WHERE organization_id = ? AND email = ?');
+                $upd->bind_param('sssiiis', $phoneValue, $companyValue, $tagsValue, $consentValue, $now, $org, $email);
                 $upd->execute();
             }
             $saved += 1;
