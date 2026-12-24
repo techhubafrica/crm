@@ -1970,8 +1970,8 @@ body.has-studio-sidebar .studio-topbar {
 .studio-user-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.62rem;
-    padding: 4px 10px 4px 5px;
+    gap: 0;
+    padding: 3px;
     border-radius: 999px;
     background: transparent;
     text-decoration: none;
@@ -1979,19 +1979,53 @@ body.has-studio-sidebar .studio-topbar {
     cursor: pointer;
     font: inherit;
     text-align: left;
-    transition: background 0.16s ease, border-color 0.16s ease;
+    transition: background 0.22s ease, border-color 0.22s ease, padding 0.26s cubic-bezier(0.22, 1, 0.36, 1), gap 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .studio-user-chip:hover,
+.studio-user-menu-wrap:hover .studio-user-chip,
 .studio-user-menu-wrap.is-open .studio-user-chip {
+    gap: 0.58rem;
+    padding: 4px 12px 4px 4px;
     background: #f5f3ff;
-    border-color: rgba(109, 40, 217, 0.2);
+    border-color: rgba(109, 40, 217, 0.22);
+}
+.studio-user-chip .studio-topbar-id {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-user-chip .studio-user-chev {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    color: #64748b;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.22s ease, color 0.16s ease;
+}
+.studio-user-menu-wrap:hover .studio-user-chip .studio-topbar-id,
+.studio-user-menu-wrap.is-open .studio-user-chip .studio-topbar-id {
+    max-width: 210px;
+    opacity: 1;
+    transform: translateX(0);
+}
+.studio-user-menu-wrap:hover .studio-user-chip .studio-user-chev,
+.studio-user-menu-wrap.is-open .studio-user-chip .studio-user-chev {
+    width: 14px;
+    opacity: 1;
 }
 .studio-user-menu-wrap.is-open .studio-user-chev {
     transform: rotate(180deg);
     color: #5b21b6;
 }
-.studio-user-chev {
-    transition: transform 0.2s ease, color 0.16s ease;
+#studioAvatar,
+.studio-avatar {
+    display: none !important;
 }
 .studio-user-dropdown {
     position: absolute;

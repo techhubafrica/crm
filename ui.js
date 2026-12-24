@@ -1507,30 +1507,9 @@ function paintBrandMark(brand, workspace, name) {
     }
 }
 
-function paintTopbarAvatar(src, label) {
-    const host = document.querySelector('.studio-topbar-user');
-    if (!host) return;
-    let avatar = document.getElementById('studioAvatar');
-    const onAdminConsole = (typeof isStudioAdminPage === 'function' && isStudioAdminPage())
-        || /admin\.html$/i.test(pageFileName(window.location.href));
-    const adminHome = onAdminConsole && !platformAwayFromHome();
-    if (!avatar) {
-        avatar = document.createElement('a');
-        avatar.id = 'studioAvatar';
-        avatar.className = 'studio-avatar';
-        avatar.setAttribute('aria-label', 'Your profile');
-        host.appendChild(avatar);
-    }
-    avatar.href = adminHome ? 'admin#settings' : 'settings#profile';
-    avatar.textContent = '';
-    if (src) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        avatar.appendChild(img);
-    } else {
-        avatar.textContent = studioInitials(label);
-    }
+function paintTopbarAvatar() {
+    const stale = document.getElementById('studioAvatar');
+    if (stale) stale.remove();
 }
 
 function askRetentionChoice(label) {
