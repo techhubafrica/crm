@@ -1401,8 +1401,29 @@ body:not(.landing) .btn-primary:hover:not(:disabled) {
 .mail-guide-card-head p { margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--sp-muted); }
 .mail-guide-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .mail-guide-specs { display: flex; flex-wrap: wrap; gap: 0.65rem 1.2rem; margin: 0.85rem 0; padding: 0.65rem 0.85rem; border-radius: 10px; background: #f1f5f9; font-size: 0.8rem; color: #1e293b; }
-.mail-guide-steps { margin: 0.65rem 0; padding-left: 1.2rem; font-size: 0.84rem; color: #334155; line-height: 1.55; }
-.mail-guide-steps li + li { margin-top: 0.35rem; }
+.mail-guide-steps { margin: 0.65rem 0; padding-left: 1.2rem; font-size: 0.84rem; color: #334155; line-height: 1.65; }
+.mail-guide-steps li + li { margin-top: 0.48rem; }
+.mail-step-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.08rem 0.45rem;
+    margin: 0 0.1rem;
+    border-radius: 6px;
+    background: #f5f3ff;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+    font-weight: 700;
+    font-size: 0.81rem;
+    text-decoration: none;
+    border: 1px solid rgba(109, 40, 217, 0.2);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.mail-step-link:hover {
+    background: #ede9fe;
+    border-color: rgba(109, 40, 217, 0.42);
+    text-decoration: underline;
+}
 .mail-guide-tips { margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px dashed rgba(15, 23, 42, 0.12); font-size: 0.8rem; color: #475569; line-height: 1.5; }
 .mail-guide-tips p { margin: 0.25rem 0; }
 

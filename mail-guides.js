@@ -19,10 +19,10 @@
             portalLabel: 'Open Google App Passwords',
             portalUrl: 'https://myaccount.google.com/apppasswords',
             steps: [
-                'Open your Google Account → Security → turn on 2-Step Verification if it is not enabled yet.',
-                'Open Google App Passwords (link below), enter a name like "Campaign Studio", and click Create.',
+                'Open [Google Account → Security](https://myaccount.google.com/security) and turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv) if it is not enabled yet.',
+                'Open [Google App Passwords](https://myaccount.google.com/apppasswords), enter a name like "Campaign Studio", and click Create.',
                 'Copy the 16-character App Password Google generates (spaces are ignored automatically).',
-                'Enter your Gmail address as Username and paste the 16-character App Password, then click Check & Connect.'
+                'Enter your Gmail address and paste the 16-character App Password in the form below, then click Verify & connect Gmail.'
             ],
             dnsTip: 'No DNS changes are needed for @gmail.com addresses. If you use Google Workspace on your own domain, confirm SPF includes include:_spf.google.com.',
             troubleshooting: 'If Google says "535 Username and Password not accepted", make sure you pasted the 16-character App Password rather than your normal Gmail login password.'
@@ -40,10 +40,10 @@
             portalLabel: 'Open GoDaddy Email & Office',
             portalUrl: 'https://productivity.godaddy.com/',
             steps: [
-                'Sign in to GoDaddy → My Products → Email & Office → click Manage next to your email plan.',
-                'Click Manage next to your mailbox, open Advanced Settings, toggle SMTP Authentication ON, and save.',
-                'If MFA is enabled, visit mysignins.microsoft.com/security-info → Add sign-in method → App password.',
-                'Click Apply Settings below, enter your full domain email + password/App Password, and click Check & Connect.'
+                'Sign in to [GoDaddy Email & Office](https://productivity.godaddy.com/) and click Manage next to your email plan.',
+                'Click Manage next to your mailbox, open Advanced Settings, toggle SMTP Authentication ON, and save ([SMTP AUTH help](https://www.godaddy.com/help/enable-smtp-authentication-40981)).',
+                'If MFA is enabled, open [Microsoft Security Info](https://mysignins.microsoft.com/security-info) → Add sign-in method → App password.',
+                'Click Apply GoDaddy settings above, enter your full domain email + password/App Password below, and click Check & Save.'
             ],
             dnsTip: 'Ensure SPF includes include:spf.protection.outlook.com and verify DMARC under Domain settings.',
             troubleshooting: 'If you receive "535 Authentication unsuccessful", verify SMTP AUTH is enabled on that mailbox in GoDaddy Email & Office.'
@@ -61,10 +61,10 @@
             portalLabel: 'Open GoDaddy My Products',
             portalUrl: 'https://product.godaddy.com/',
             steps: [
-                'GoDaddy → My Products → Web Hosting → Manage → cPanel Admin.',
-                'Open Email → Email Accounts, find or create your mailbox, and click Connect Devices.',
+                'Open [GoDaddy My Products](https://product.godaddy.com/) → Web Hosting → Manage → cPanel Admin.',
+                'Open Email → Email Accounts, find or create your mailbox, and click Connect Devices ([cPanel docs](https://docs.cpanel.net/cpanel/email/email-accounts/)).',
                 'Use your cPanel Outgoing Server (usually mail.yourdomain.com:465 SSL or smtpout.secureserver.net:465 SSL).',
-                'Enter your full email address and mailbox password below, then click Check & Connect.'
+                'Click Apply GoDaddy settings above, enter your full email address and mailbox password below, then click Check & Save.'
             ],
             dnsTip: 'Check cPanel → Email Deliverability to ensure SPF and DKIM TXT records are active.',
             troubleshooting: 'On shared cPanel hosting, replace smtpout.secureserver.net with mail.yourdomain.com if connections are refused.'
@@ -82,9 +82,9 @@
             portalLabel: 'Open Namecheap Private Email',
             portalUrl: 'https://ap.www.namecheap.com/domains/privateemail/',
             steps: [
-                'Sign in to Namecheap → Private Email → Manage → confirm your mailbox and password.',
-                'Confirm Advanced DNS → Mail Settings is set to Private Email so MX and SPF records stay active.',
-                'Click Apply Settings below (mail.privateemail.com, port 587 STARTTLS), enter credentials, and connect.'
+                'Sign in to [Namecheap Private Email](https://ap.www.namecheap.com/domains/privateemail/) → Manage → confirm your mailbox and password.',
+                'Open [Namecheap Domain List](https://ap.www.namecheap.com/domains/list/) → Advanced DNS and confirm Mail Settings is set to Private Email so MX and SPF records stay active.',
+                'Click Apply Namecheap settings above (mail.privateemail.com, port 587 STARTTLS), enter credentials below, and connect.'
             ],
             dnsTip: 'SPF should include include:spf.privateemail.com.',
             troubleshooting: 'If port 587 STARTTLS times out, switch Security to SSL/TLS on port 465 with the same host.'
@@ -102,9 +102,9 @@
             portalLabel: 'Open Hostinger hPanel',
             portalUrl: 'https://hpanel.hostinger.com/',
             steps: [
-                'Open Hostinger hPanel → Emails → select your domain → Email Accounts.',
-                'Confirm your mailbox password and verify SMTP access is enabled under Connect Apps & Devices.',
-                'Click Apply Settings below (smtp.hostinger.com, port 465 SSL/TLS), enter credentials, and connect.'
+                'Open [Hostinger hPanel Emails](https://hpanel.hostinger.com/emails) → select your domain → Email Accounts.',
+                'Confirm your mailbox password and verify SMTP access under Connect Apps & Devices ([Hostinger SMTP guide](https://support.hostinger.com/en/articles/1583241-how-to-get-email-account-configuration-details)).',
+                'Click Apply Hostinger settings above (smtp.hostinger.com, port 465 SSL/TLS), enter credentials below, and connect.'
             ],
             dnsTip: 'Verify SPF TXT v=spf1 include:_spf.mail.hostinger.com ~all in Hostinger DNS Zone Editor.',
             troubleshooting: 'If your Hostinger mailbox runs on Titan Mail, use smtp.titan.email on port 465 SSL.'
@@ -122,9 +122,9 @@
             portalLabel: 'Open Zoho Security / App Passwords',
             portalUrl: 'https://accounts.zoho.com/home#security/security_pwd',
             steps: [
-                'In Zoho Mail Settings → Mail Accounts, make sure SMTP Access is enabled.',
-                'If 2FA is active, create an Application-Specific Password in Zoho Accounts → Security.',
-                'Click Apply Settings below (smtp.zoho.com, port 465 SSL/TLS), enter your full email + password, and connect.'
+                'Open [Zoho Mail Accounts](https://mail.zoho.com/zm/#settings/all/mailaccounts) and make sure SMTP Access is enabled for your mailbox.',
+                'If 2FA is active, create an Application-Specific Password in [Zoho Account Security](https://accounts.zoho.com/home#security/security_pwd).',
+                'Click Apply Zoho settings above (smtp.zoho.com, port 465 SSL/TLS), enter your full email + password below, and connect.'
             ],
             dnsTip: 'Use smtp.zoho.eu or smtp.zoho.in if your Zoho workspace is hosted in the EU or India region.',
             troubleshooting: 'Zoho requires the From address to match the authenticated Zoho mailbox or verified alias.'
@@ -142,9 +142,9 @@
             portalLabel: 'cPanel Email Docs',
             portalUrl: 'https://docs.cpanel.net/cpanel/email/email-accounts/',
             steps: [
-                'Log in to cPanel → Email → Email Accounts → click Connect Devices next to your mailbox.',
+                'Log in to your hosting cPanel → Email → Email Accounts → click Connect Devices next to your mailbox ([cPanel Email Accounts docs](https://docs.cpanel.net/cpanel/email/email-accounts/)).',
                 'Copy the Outgoing Server hostname (typically mail.yourdomain.com) and port (465 SSL/TLS or 587 STARTTLS).',
-                'Enter your full mailbox address as Username and its mailbox password, then click Check & Connect.'
+                'Verify SPF and DKIM under Email Deliverability ([cPanel Deliverability docs](https://docs.cpanel.net/cpanel/email/email-deliverability/)), then enter your mailbox username and password below and click Check & Save.'
             ],
             dnsTip: 'In cPanel → Email Deliverability, click Repair to auto-install valid SPF and DKIM records.',
             troubleshooting: 'If mail.yourdomain.com fails TLS verification, use the server hostname listed in Connect Devices.'
@@ -379,7 +379,25 @@
             `;
 
             const ol = el('ol', 'mail-guide-steps');
-            active.steps.forEach((step) => ol.appendChild(el('li', '', step)));
+            active.steps.forEach((step) => {
+                const li = document.createElement('li');
+                const re = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+                let last = 0;
+                let m;
+                while ((m = re.exec(step)) !== null) {
+                    if (m.index > last) li.appendChild(document.createTextNode(step.slice(last, m.index)));
+                    const a = document.createElement('a');
+                    a.className = 'mail-step-link';
+                    a.href = m[2];
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.textContent = `${m[1]} ↗`;
+                    li.appendChild(a);
+                    last = m.index + m[0].length;
+                }
+                if (last < step.length) li.appendChild(document.createTextNode(step.slice(last)));
+                ol.appendChild(li);
+            });
 
             const tips = el('div', 'mail-guide-tips');
             if (mode !== 'gmail' && active.dnsTip) {
