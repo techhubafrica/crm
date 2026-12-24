@@ -1962,19 +1962,168 @@ body.has-studio-sidebar .studio-topbar {
     height: 18px !important;
     border: 2px solid #ffffff !important;
 }
+.studio-user-menu-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
 .studio-user-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.62rem;
     padding: 4px 10px 4px 5px;
     border-radius: 999px;
+    background: transparent;
     text-decoration: none;
     border: 1px solid transparent;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
     transition: background 0.16s ease, border-color 0.16s ease;
 }
-.studio-user-chip:hover {
-    background: #f8f9fc;
-    border-color: #eceef6;
+.studio-user-chip:hover,
+.studio-user-menu-wrap.is-open .studio-user-chip {
+    background: #f5f3ff;
+    border-color: rgba(109, 40, 217, 0.2);
+}
+.studio-user-menu-wrap.is-open .studio-user-chev {
+    transform: rotate(180deg);
+    color: #5b21b6;
+}
+.studio-user-chev {
+    transition: transform 0.2s ease, color 0.16s ease;
+}
+.studio-user-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 276px;
+    background: #ffffff;
+    border: 1px solid #e6e8f2;
+    border-radius: 16px;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+    padding: 0.45rem;
+    z-index: 160;
+    animation: spUserDdIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[dir="rtl"] .studio-user-dropdown {
+    right: auto;
+    left: 0;
+}
+@keyframes spUserDdIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.studio-user-dd-head {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    padding: 0.65rem 0.7rem 0.75rem;
+    border-bottom: 1px solid #eef0f6;
+    margin-bottom: 0.35rem;
+}
+.studio-user-dd-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6d28d9, #4f46e5);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.22);
+}
+.studio-user-dd-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.studio-user-dd-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+.studio-user-dd-who strong {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.studio-user-dd-who span {
+    font-size: 0.76rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.studio-user-dd-who em {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-style: normal;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.studio-user-dd-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.studio-user-dd-foot {
+    margin-top: 0.35rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid #eef0f6;
+}
+.studio-user-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.56rem 0.72rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+.studio-user-dd-item svg {
+    color: #64748b;
+    flex-shrink: 0;
+}
+.studio-user-dd-item:hover {
+    background: #f5f3ff;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+.studio-user-dd-item:hover svg {
+    color: #6d28d9;
+}
+.studio-user-dd-item.is-danger {
+    color: #dc2626 !important;
+    -webkit-text-fill-color: #dc2626 !important;
+}
+.studio-user-dd-item.is-danger svg {
+    color: #dc2626;
+}
+.studio-user-dd-item.is-danger:hover {
+    background: #fef2f2;
 }
 .studio-user-avatar {
     width: 36px;

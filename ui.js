@@ -501,11 +501,23 @@ function ensureStudioStage() {
         '<div class="studio-notify-list" id="studioNotifyList"></div>',
         '<a class="studio-notify-foot" href="notifications">See all</a>',
         '</div></div>',
-        '<a class="studio-user-chip" href="settings" id="studioUserChip">',
+        '<div class="studio-user-menu-wrap" id="studioUserMenuWrap">',
+        '<button type="button" class="studio-user-chip" id="studioUserChip" aria-haspopup="menu" aria-expanded="false">',
         '<span class="studio-user-avatar" id="studioUserAvatar" aria-hidden="true">U</span>',
         '<div class="studio-topbar-id"><strong id="studioUserName"></strong><span id="studioUserMeta"></span></div>',
         '<svg class="studio-user-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-        '</a>',
+        '</button>',
+        '<div class="studio-user-dropdown" id="studioUserDropdown" role="menu" hidden>',
+        '<div class="studio-user-dd-head">',
+        '<span class="studio-user-dd-avatar" id="studioUserDdAvatar" aria-hidden="true">U</span>',
+        '<div class="studio-user-dd-who"><strong id="studioUserDdName"></strong><span id="studioUserDdEmail"></span><em id="studioUserDdRole"></em></div>',
+        '</div>',
+        '<div class="studio-user-dd-links" id="studioUserDdLinks"></div>',
+        '<div class="studio-user-dd-foot">',
+        '<button type="button" class="studio-user-dd-item is-danger" id="studioUserDdLogout" role="menuitem">',
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        '<span>Sign out</span></button>',
+        '</div></div></div>',
         '</div>'
     ].join('');
 
@@ -524,6 +536,128 @@ function ensureStudioStage() {
     main.appendChild(stage);
     mountStudioPillarTabs();
     bindStudioGlobalSearch();
+    bindStudioUserDropdown();
+}
+
+function bindStudioUserDropdown() {
+    const wrap = document.getElementById('studioUserMenuWrap');
+    const trigger = document.getElementById('studioUserChip');
+    const menu = document.getElementById('studioUserDropdown');
+    const logoutBtn = document.getElementById('studioUserDdLogout');
+    if (!wrap || !trigger || !menu || wrap.dataset.bound === '1') return;
+    wrap.dataset.bound = '1';
+
+    let closeTimer = 0;
+    const setOpen = (open) => {
+        window.clearTimeout(closeTimer);
+        wrap.classList.toggle('is-open', open);
+        menu.hidden = !open;
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    wrap.addEventListener('pointerenter', () => {
+        if (window.matchMedia('(hover: hover)').matches) setOpen(true);
+    });
+    wrap.addEventListener('pointerleave', () => {
+        if (window.matchMedia('(hover: hover)').matches) {
+            closeTimer = window.setTimeout(() => setOpen(false), 160);
+        }
+    });
+    trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(menu.hidden);
+    });
+    document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+    });
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            const onAdmin = pageFileName(window.location.href) === 'admin.html';
+            if (typeof logoutStudio === 'function') logoutStudio(onAdmin ? 'platform' : 'workspace');
+            window.location.replace(onAdmin ? 'admin-login' : 'login');
+        });
+    }
+}
+
+function populateStudioUserDropdown(workspace, user, displayName, email, roleLabel, avatarSrc, initials) {
+    const ddAvatar = document.getElementById('studioUserDdAvatar');
+    const ddName = document.getElementById('studioUserDdName');
+    const ddEmail = document.getElementById('studioUserDdEmail');
+    const ddRole = document.getElementById('studioUserDdRole');
+    const ddLinks = document.getElementById('studioUserDdLinks');
+    if (!ddLinks) return;
+
+    if (ddName) ddName.textContent = displayName;
+    if (ddEmail) ddEmail.textContent = email || '';
+    if (ddRole) ddRole.textContent = roleLabel || '';
+    if (ddAvatar) {
+        if (avatarSrc) {
+            ddAvatar.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = avatarSrc;
+            img.alt = displayName;
+            img.onerror = () => { ddAvatar.textContent = initials; };
+            ddAvatar.appendChild(img);
+        } else {
+            ddAvatar.textContent = initials;
+        }
+    }
+
+    const onAdmin = pageFileName(window.location.href) === 'admin.html';
+    const items = onAdmin
+        ? [
+            ['Platform overview', 'admin#overview', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+            ['Users & testing accounts', 'admin#users', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
+            ['Platform Email & SMTP', 'admin#settings/email', '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>'],
+            ['Payment methods', 'admin#settings/payments', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'],
+            ['Platform settings', 'admin#settings/general', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>']
+        ]
+        : [
+            ['Profile & AI portrait', 'settings#profile', '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>'],
+            ['Email & SMTP setup', 'settings#sender', '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>'],
+            ['Security & 2FA', 'settings#security', '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
+            ['Billing & plan', 'billing', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'],
+            ['Help & support', 'help', '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>']
+        ];
+
+    ddLinks.innerHTML = '';
+    items.forEach(([label, href, svg]) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'studio-user-dd-item';
+        a.setAttribute('role', 'menuitem');
+        a.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg><span>${label}</span>`;
+        a.addEventListener('click', () => {
+            const w = document.getElementById('studioUserMenuWrap');
+            const m = document.getElementById('studioUserDropdown');
+            if (w) w.classList.remove('is-open');
+            if (m) m.hidden = true;
+        });
+        ddLinks.appendChild(a);
+    });
+
+    const portalUrl = user && user.portalUrl ? user.portalUrl : '';
+    if (portalUrl) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'studio-user-dd-item';
+        btn.setAttribute('role', 'menuitem');
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1"/></svg><span>Copy unique portal link</span>';
+        btn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.origin + portalUrl);
+                if (typeof showToast === 'function') showToast('Your unique portal link was copied.', 'success');
+            } catch { /* ignore */ }
+            const w = document.getElementById('studioUserMenuWrap');
+            const m = document.getElementById('studioUserDropdown');
+            if (w) w.classList.remove('is-open');
+            if (m) m.hidden = true;
+        });
+        ddLinks.appendChild(btn);
+    }
 }
 
 function mountStudioPillarTabs() {
@@ -1267,6 +1401,8 @@ function paintWorkspaceChip() {
         } else {
             avatarEl.textContent = initials;
         }
+        const metaText = (userMeta && userMeta.textContent) || roleName || '';
+        populateStudioUserDropdown(workspace, user, displayName, email || user.email || '', metaText, src, initials);
     }
     const member = typeof isStudioMember === 'function' && isStudioMember();
     if (userMeta) {
