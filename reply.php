@@ -23,14 +23,20 @@ function reply_json($payload, $code = 200) {
     exit;
 }
 
-function reply_contact_name($email) {
+function reply_contact_name($email, $orgId = 0) {
     $email = strtolower(trim((string) $email));
+    $orgId = (int) $orgId;
     if ($email === '' || !function_exists('db') || !function_exists('db_available') || !db_available()) {
         return '';
     }
     try {
-        $stmt = db()->prepare('SELECT name FROM contacts WHERE email = ? ORDER BY updated_at DESC LIMIT 1');
-        $stmt->bind_param('s', $email);
+        if ($orgId > 0) {
+            $stmt = db()->prepare('SELECT name FROM contacts WHERE organization_id = ? AND email = ? ORDER BY updated_at DESC LIMIT 1');
+            $stmt->bind_param('is', $orgId, $email);
+        } else {
+            $stmt = db()->prepare('SELECT name FROM contacts WHERE email = ? ORDER BY updated_at DESC LIMIT 1');
+            $stmt->bind_param('s', $email);
+        }
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         if ($row && trim((string) $row['name']) !== '') {
@@ -61,13 +67,14 @@ if ($method === 'GET') {
         reply_json(array('ok' => false, 'error' => 'This response link is no longer valid.'), 404);
     }
     $email = (string) $row['email'];
+    $orgId = (int) $row['organization_id'];
     reply_json(array(
         'ok' => true,
         'token' => (string) $row['open_token'],
         'fromEmail' => $email,
-        'fromName' => reply_contact_name($email),
+        'fromName' => reply_contact_name($email, $orgId),
         'subject' => (string) $row['subject'],
-        'organizationId' => (int) $row['organization_id']
+        'organizationId' => $orgId
     ));
 }
 
@@ -118,7 +125,7 @@ try {
     $fromEmail = isset($body['fromEmail']) ? (string) $body['fromEmail'] : (string) $row['email'];
     $fromName = isset($body['fromName']) ? (string) $body['fromName'] : '';
     if (trim($fromName) === '') {
-        $fromName = reply_contact_name($fromEmail);
+        $fromName = reply_contact_name($fromEmail, (int) $row['organization_id']);
     }
     $result = studio_save_reply(array(
         'token' => $token,

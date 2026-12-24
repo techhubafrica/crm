@@ -162,10 +162,19 @@ class BulkMailerApp {
         hint.classList.toggle('is-warn', !sender.ready);
     }
 
+    officialSenderName() {
+        const ws = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
+        const orgName = ws && ws.organization && Number(ws.organization.id) > 1 && ws.organization.name
+            ? String(ws.organization.name).trim()
+            : '';
+        const sender = studioSender();
+        return orgName || sender.fromName || '';
+    }
+
     loadCampaignFields() {
         const saved = loadCampaignConfig();
         const sender = studioSender();
-        this.DOM.fromName.value = sender.fromName;
+        this.DOM.fromName.value = this.officialSenderName();
         this.DOM.fromEmail.value = sender.fromEmail;
         this.DOM.senderEmail.value = sender.replyTo;
         this.paintSenderHint();
@@ -543,8 +552,12 @@ class BulkMailerApp {
     }
 
     readSendFields() {
+        const official = this.officialSenderName();
+        if (official && this.DOM.fromName.value.trim() !== official) {
+            this.DOM.fromName.value = official;
+        }
         return {
-            fromName: this.DOM.fromName.value.trim(),
+            fromName: official || this.DOM.fromName.value.trim(),
             fromEmail: this.DOM.fromEmail.value.trim(),
             senderEmail: this.DOM.senderEmail.value.trim(),
             repliesEnabled: this.repliesAreEnabled()

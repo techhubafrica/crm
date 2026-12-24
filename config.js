@@ -658,7 +658,8 @@ const WORKSPACE_CACHE_KEYS = [
     'tha_library_tombstones',
     'tha_library_seeded',
     'tha_notice_dismissed',
-    'tha_studio_workspace'
+    'tha_studio_workspace',
+    'nkabom_offline_notes'
 ];
 
 /** Workspace data cached in this browser belongs to one institution and must never sync into another. */
@@ -669,6 +670,7 @@ function clearWorkspaceCaches() {
     try {
         sessionStorage.removeItem('tha_mail_track_url');
         sessionStorage.removeItem('tha_warm');
+        sessionStorage.removeItem('tha_compose_recipients');
         localStorage.removeItem(WORKSPACE_CACHE_OWNER_KEY);
     } catch { /* ignore */ }
 }
@@ -808,6 +810,7 @@ function logoutStudio(scope) {
         sessionStorage.removeItem(keys.session);
         localStorage.removeItem(keys.token);
         localStorage.removeItem(keys.workspace);
+        if (active === 'workspace') clearWorkspaceCaches();
     } catch {
         /* Private mode can block storage. */
     }

@@ -496,7 +496,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const paintSender = () => {
         const ws = workspace();
         const sender = ws.sender || {};
-        $('sdName').value = sender.fromName || (ws.organization || {}).name || '';
+        const officialName = (ws.organization && ws.organization.name) || sender.fromName || '';
+        $('sdName').value = orgId() > 1 ? officialName : (sender.fromName || officialName);
+        $('sdName').readOnly = orgId() > 1;
         $('sdReply').value = sender.replyTo || '';
         $('sdFrom').value = sender.fromEmail || '';
         $('sdNoreply').value = sender.noreplyEmail || '';
@@ -506,11 +508,10 @@ document.addEventListener('DOMContentLoaded', () => {
         badge.classList.toggle('ok', Boolean(sender.ready));
         badge.classList.toggle('warn', !sender.ready);
         badge.title = sender.problem || '';
-        $('ownTag').textContent = sender.ownReady ? 'Connected' : 'Not connected';
-        $('ownTag').classList.toggle('is-on', Boolean(sender.ownReady));
-        const relayRow = $('relayAllowedRow');
-        if (relayRow) relayRow.hidden = true;
-        if ($('sdRelayAllowed')) $('sdRelayAllowed').checked = false;
+        if ($('ownTag')) {
+            $('ownTag').textContent = sender.ownReady ? 'Connected' : 'Not connected';
+            $('ownTag').classList.toggle('is-on', Boolean(sender.ownReady));
+        }
         applyModeVisibility();
         mountOrgMailAssistant();
     };
@@ -528,7 +529,8 @@ document.addEventListener('DOMContentLoaded', () => {
         orgMailAssistantApi = mountMailSetupAssistant(host, {
             idPrefix: 'orgQg',
             initialMode: orgMailUiMode,
-            defaultSenderName: sender.fromName || orgName,
+            defaultSenderName: orgName,
+            lockSenderName: true,
             onModeChange(mode) {
                 syncOrgMailModeVisibility(mode);
             },
@@ -622,8 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
         }
-        if (orgId() > 1) item.deliveryMode = currentMode;
-        if (isPlatform() && orgId() > 1) item.relayAllowed = $('sdRelayAllowed').checked;
+        if (orgId() > 1) item.deliveryMode = 'own';
         withBusy($('senderSave'), async () => {
             try {
                 await studioAction({ kind: 'institution', action: 'sender', item });

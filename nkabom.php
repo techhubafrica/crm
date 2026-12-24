@@ -836,8 +836,8 @@ function nkabom_pipelines($org) {
             $stages[] = array('id' => (int) $stage['id'], 'name' => (string) $stage['name'], 'sort' => (int) $stage['sort_order']);
         }
         $deals = array();
-        $dealStmt = db()->prepare('SELECT id, stage_id, email, title, value_cents, currency, note FROM nk_deals WHERE pipeline_id = ? ORDER BY updated_at DESC');
-        $dealStmt->bind_param('i', $id);
+        $dealStmt = db()->prepare('SELECT id, stage_id, email, title, value_cents, currency, note FROM nk_deals WHERE pipeline_id = ? AND organization_id = ? ORDER BY updated_at DESC');
+        $dealStmt->bind_param('ii', $id, $org);
         $dealStmt->execute();
         $dealRows = $dealStmt->get_result();
         while ($deal = $dealRows->fetch_assoc()) {

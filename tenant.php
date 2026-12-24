@@ -5222,7 +5222,9 @@ function studio_org_profile($orgId = 0, $fresh = false) {
         $relayAllowed = false;
     }
     $relay = studio_relay_sender();
-    $fromName = trim((string) (isset($raw['fromName']) ? $raw['fromName'] : ''));
+    $fromName = $orgId > 1
+        ? $orgName
+        : trim((string) (isset($raw['fromName']) ? $raw['fromName'] : ''));
     if ($fromName === '') {
         $fromName = $orgName;
     }

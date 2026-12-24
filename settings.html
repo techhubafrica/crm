@@ -179,9 +179,9 @@
                     <form id="senderForm" class="set-form" novalidate>
                         <div class="set-grid">
                             <label class="set-field">
-                                <span>Sender name</span>
-                                <input class="modern-input" id="sdName" maxlength="120" required>
-                                <small>Shown as the display name in the recipient’s inbox.</small>
+                                <span>Sender name (Official institution name)</span>
+                                <input class="modern-input" id="sdName" maxlength="120" readonly required>
+                                <small>Always uses your institution’s official registered name on the system.</small>
                             </label>
                             <label class="set-field">
                                 <span>Reply-To email</span>
@@ -199,43 +199,6 @@
                                 <small>Only if you own the domain and want a separate no-reply From. Skip for Gmail.</small>
                             </label>
                         </div>
-
-                        <fieldset class="delivery-modes" id="deliveryModes" data-when="shared own">
-                            <legend>How your mail is delivered</legend>
-                            <label class="mode-card">
-                                <input type="radio" name="deliveryMode" value="shared">
-                                <span class="mode-body">
-                                    <span class="mode-icon" aria-hidden="true">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4Z"></path></svg>
-                                    </span>
-                                    <strong>Shared sender</strong>
-                                    <span>No mail server needed. Mail leaves through the platform under your name; replies go to Reply-To. To show Gmail or your domain as Sent-from, use Your own mail server.</span>
-                                    <em class="mode-tag">Platform mailer</em>
-                                </span>
-                            </label>
-                            <label class="mode-card">
-                                <input type="radio" name="deliveryMode" value="own">
-                                <span class="mode-body">
-                                    <span class="mode-icon" aria-hidden="true">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"></rect><rect x="2" y="13" width="20" height="8" rx="2"></rect><path d="M6 7h.01M6 17h.01"></path></svg>
-                                    </span>
-                                    <strong>Your own mail server</strong>
-                                    <span>Required to send as Gmail, or from your own domain via Google Workspace, Microsoft 365, webmail, Zoho, or custom SMTP.</span>
-                                    <em class="mode-tag" id="ownTag">Not connected</em>
-                                </span>
-                            </label>
-                        </fieldset>
-
-                        <label class="switch-row set-relay-toggle" for="sdRelayAllowed" id="relayAllowedRow" hidden>
-                            <span class="switch">
-                                <input type="checkbox" id="sdRelayAllowed">
-                                <span class="switch-ui" aria-hidden="true"></span>
-                            </span>
-                            <span class="switch-copy">
-                                <strong>Allow this institution to use the shared sender</strong>
-                                <span>Platform admin only. Turn off to require their own mail server.</span>
-                            </span>
-                        </label>
 
                         <div class="set-actions">
                             <button type="submit" class="btn-primary" id="senderSave">Save sender</button>
@@ -947,7 +910,7 @@
         </footer>
     </main>
 
-    <script src="config.js?v=20261223l"></script>
+    <script src="config.js?v=20261223u"></script>
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
@@ -955,8 +918,8 @@
     <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
-    <script src="mail-guides.js?v=20261223t"></script>
-    <script src="settings.js?v=20261223s"></script>
+    <script src="mail-guides.js?v=20261223u"></script>
+    <script src="settings.js?v=20261223u"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const paintPortalLinks = () => {

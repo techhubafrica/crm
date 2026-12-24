@@ -223,8 +223,8 @@
             </div>
             <div class="set-grid">
                 <label class="set-field">
-                    <span>Sender display name</span>
-                    <input class="modern-input" id="${qId}SenderName" placeholder="${options.defaultSenderName || 'Tech Hub Africa'}" maxlength="120">
+                    <span>Sender display name${options.lockSenderName ? ' (Official institution name)' : ''}</span>
+                    <input class="modern-input" id="${qId}SenderName" placeholder="${options.defaultSenderName || 'Tech Hub Africa'}" value="${options.lockSenderName && options.defaultSenderName ? options.defaultSenderName : ''}" maxlength="120"${options.lockSenderName ? ' readonly' : ''}>
                 </label>
                 <label class="set-field">
                     <span>Gmail / Google Workspace address</span>

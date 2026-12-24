@@ -518,9 +518,14 @@ function brevo_embed_org_logo($mail, $html, $payload = array(), $brandName = '')
 function brevo_resolve_identity($profile, $payload) {
     $requestedFrom = brevo_valid_email(isset($payload['from_email']) ? $payload['from_email'] : '');
     $noReply = !empty($payload['no_reply']) || ($requestedFrom !== '' && preg_match('/^no-?reply@/i', $requestedFrom));
-    $name = brevo_clean_text(isset($payload['from_name']) ? str_replace(array('"', '<', '>'), '', $payload['from_name']) : '', 120);
-    if ($name === '') {
-        $name = $profile['fromName'];
+    if (!empty($profile['organizationId']) && (int) $profile['organizationId'] > 1 && !empty($profile['organizationName'])) {
+        /* Institution messages always carry the institution's official registered name. */
+        $name = brevo_clean_text(str_replace(array('"', '<', '>'), '', (string) $profile['organizationName']), 120);
+    } else {
+        $name = brevo_clean_text(isset($payload['from_name']) ? str_replace(array('"', '<', '>'), '', $payload['from_name']) : '', 120);
+        if ($name === '') {
+            $name = $profile['fromName'];
+        }
     }
     $from = $noReply ? $profile['effectiveNoreply'] : $profile['effectiveFrom'];
     if ($profile['deliveryMode'] === 'platform' && $requestedFrom !== '') {

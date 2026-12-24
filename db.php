@@ -655,7 +655,16 @@ function db_events() {
     $eventStmt->execute();
     $result = $eventStmt->get_result();
     $peopleByEvent = array();
-    $people = db()->query('SELECT event_id, name, email FROM event_people ORDER BY id ASC');
+    $peopleStmt = db()->prepare(
+        'SELECT ep.event_id, ep.name, ep.email
+         FROM event_people ep
+         INNER JOIN events e ON e.id = ep.event_id
+         WHERE e.organization_id = ? AND e.lifecycle = \'active\'
+         ORDER BY ep.id ASC'
+    );
+    $peopleStmt->bind_param('i', $org);
+    $peopleStmt->execute();
+    $people = $peopleStmt->get_result();
     while ($row = $people->fetch_assoc()) {
         $eventId = (string) $row['event_id'];
         if (!isset($peopleByEvent[$eventId])) {
