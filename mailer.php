@@ -30,7 +30,7 @@ function brevo_secrets_file() {
 
 function brevo_default_config() {
     return array(
-        'host' => 'smtp-relay.brevo.com',
+        'host' => '',
         'port' => 587,
         'encryption' => 'tls',
         'username' => '',
@@ -184,9 +184,6 @@ function brevo_smtp_provider_from_host($host) {
     if (strpos($host, 'office365.com') !== false || strpos($host, 'outlook.com') !== false) {
         return 'microsoft';
     }
-    if (strpos($host, 'brevo.com') !== false || strpos($host, 'sendinblue') !== false) {
-        return 'brevo';
-    }
     if (strpos($host, 'mailgun') !== false) {
         return 'mailgun';
     }
@@ -198,7 +195,7 @@ function brevo_smtp_provider_from_host($host) {
 
 function brevo_save_secrets($partial) {
     $current = brevo_config();
-    $allowedProviders = array('webmail', 'google', 'microsoft', 'brevo', 'mailgun', 'zoho', 'custom');
+    $allowedProviders = array('webmail', 'google', 'microsoft', 'mailgun', 'zoho', 'custom');
     $provider = isset($partial['provider']) ? strtolower(trim((string) $partial['provider'])) : '';
     if ($provider === '' || !in_array($provider, $allowedProviders, true)) {
         $provider = isset($current['provider']) ? (string) $current['provider'] : '';
@@ -233,9 +230,6 @@ function brevo_save_secrets($partial) {
     if ($next['username'] === '' || $next['password'] === '') {
         throw new RuntimeException('The SMTP username and password are required.');
     }
-    if (stripos($next['host'], 'brevo.com') !== false && !filter_var($next['username'], FILTER_VALIDATE_EMAIL)) {
-        throw new RuntimeException('Brevo SMTP logins look like an email, for example 123abc@smtp-brevo.com.');
-    }
     $smtpLoginEmail = filter_var($next['username'], FILTER_VALIDATE_EMAIL) ? strtolower($next['username']) : '';
     brevo_verify_smtp($next);
     $next['updatedAt'] = function_exists('db_now') ? db_now() : (int) round(microtime(true) * 1000);
@@ -265,11 +259,11 @@ function brevo_save_secrets($partial) {
     $file = brevo_secrets_file();
     $fp = fopen($file, 'c+');
     if (!$fp) {
-        throw new RuntimeException('Could not save Brevo SMTP settings on the server.');
+        throw new RuntimeException('Could not save SMTP settings on the server.');
     }
     try {
         if (!flock($fp, LOCK_EX)) {
-            throw new RuntimeException('Could not save Brevo SMTP settings on the server.');
+            throw new RuntimeException('Could not save SMTP settings on the server.');
         }
         ftruncate($fp, 0);
         rewind($fp);
@@ -277,7 +271,7 @@ function brevo_save_secrets($partial) {
         fflush($fp);
         flock($fp, LOCK_UN);
         if ($written === false) {
-            throw new RuntimeException('Could not save Brevo SMTP settings on the server.');
+            throw new RuntimeException('Could not save SMTP settings on the server.');
         }
     } finally {
         fclose($fp);
@@ -330,21 +324,13 @@ function brevo_phpmailer($config) {
 
 function brevo_auth_error_message($detail, $username, $host = '') {
     $text = trim((string) $detail);
-    $login = strtolower(trim((string) $username));
-    $isBrevo = $host === '' || stripos((string) $host, 'brevo.com') !== false;
     if (preg_match('/connect\(\)|could not connect|connection refused|timed out|getaddrinfo/i', $text)) {
         return 'Could not reach the mail server' . ($host !== '' ? ' at ' . $host : '') . '. Check the host, port, and encryption.';
     }
     if (!preg_match('/authenticate|535|invalid credentials|username and password/i', $text)) {
         return $text !== '' ? $text : 'The mail server rejected the login.';
     }
-    if (!$isBrevo) {
-        return 'The mail server rejected that username or password. Some providers need an app password instead of your normal password.';
-    }
-    if ($login !== '' && !preg_match('/@smtp-brevo\.com$/i', $login)) {
-        return 'Brevo rejected the SMTP login. Use the Login shown on Brevo → SMTP & API (it ends in @smtp-brevo.com). The password must be an SMTP key, not an API key.';
-    }
-    return 'Brevo rejected the SMTP key. Paste the SMTP key from Settings → SMTP & API (not an API key, and with no spaces). If the key is 64 characters and still fails, generate a short SMTP key.';
+    return 'The mail server rejected that username or password. For Gmail or Microsoft 365 with 2-Step Verification, use a 16-character App Password instead of your normal password.';
 }
 
 function brevo_verify_smtp($config) {

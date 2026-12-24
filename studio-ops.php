@@ -1216,7 +1216,7 @@ function studio_dns_provider_catalog() {
             'openSteps' => array(
                 'Sign in to GoDaddy and open My Products → Domains.',
                 'Select the domain, then DNS or Manage DNS.',
-                'Add each record with Add. Type TXT for SPF and DMARC; use the type Brevo shows for DKIM.'
+                'Add each record with Add. Type TXT for SPF and DMARC; use the type your mail provider shows for DKIM.'
             )
         ),
         'namecheap' => array(
@@ -1225,7 +1225,7 @@ function studio_dns_provider_catalog() {
             'color' => '#de3723',
             'login' => 'https://ap.www.namecheap.com/domains/list/',
             'panel' => 'Advanced DNS',
-            'hostHint' => 'Host is @ for root SPF, _dmarc for DMARC, and mail._domainkey (or Brevo’s host) for DKIM. Namecheap appends the domain.',
+            'hostHint' => 'Host is @ for root SPF, _dmarc for DMARC, and mail._domainkey (or your mail provider’s host) for DKIM. Namecheap appends the domain.',
             'openSteps' => array(
                 'Sign in to Namecheap → Domain List → Manage for this domain.',
                 'Open the Advanced DNS tab.',

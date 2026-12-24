@@ -154,7 +154,7 @@
                     <header class="set-head">
                         <div>
                             <h2 data-i18n="set.sender">Email &amp; sending</h2>
-                            <p>Connect your own mail server (Gmail App Password, Google Workspace, Microsoft 365, cPanel/Webmail, Brevo, or Zoho) so your workspace can send emails and receive replies in your own inbox.</p>
+                            <p>Connect your own mail server (Gmail App Password, Google Workspace, Microsoft 365, cPanel/Webmail, or Zoho) so your workspace can send emails and receive replies in your own inbox.</p>
                         </div>
                         <span class="badge" id="senderBadge">Checking…</span>
                     </header>
@@ -220,7 +220,7 @@
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"></rect><rect x="2" y="13" width="20" height="8" rx="2"></rect><path d="M6 7h.01M6 17h.01"></path></svg>
                                     </span>
                                     <strong>Your own mail server</strong>
-                                    <span>Required to send as Gmail, or from your own domain via Google Workspace, Microsoft 365, webmail, Brevo, or Mailgun.</span>
+                                    <span>Required to send as Gmail, or from your own domain via Google Workspace, Microsoft 365, webmail, Zoho, or custom SMTP.</span>
                                     <em class="mode-tag" id="ownTag">Not connected</em>
                                 </span>
                             </label>
@@ -258,9 +258,9 @@
                                 <strong>Microsoft 365 / GoDaddy</strong>
                                 <span>smtp.office365.com · work mailbox on your organization’s custom domain.</span>
                             </button>
-                            <button type="button" class="smtp-provider" data-provider="brevo" data-host="smtp-relay.brevo.com" data-port="587" data-enc="tls" aria-pressed="false">
-                                <strong>Brevo (Domain Relay)</strong>
-                                <span>smtp-relay.brevo.com · high-volume sending authenticated for your domain.</span>
+                            <button type="button" class="smtp-provider" data-provider="zoho" data-host="smtp.zoho.com" data-port="465" data-enc="ssl" aria-pressed="false">
+                                <strong>Zoho Mail</strong>
+                                <span>smtp.zoho.com · custom domain email via Zoho Workplace.</span>
                             </button>
                         </div>
                         <p class="field-hint smtp-provider-hint" id="smtpProviderHint">Pick a provider to fill in the server details, then enter your username and password.</p>
@@ -398,7 +398,7 @@
                         <div class="set-grid set-grid-4">
                             <label class="set-field set-span-2">
                                 <span>SMTP host</span>
-                                <input class="modern-input" id="relayHost" value="smtp-relay.brevo.com">
+                                <input class="modern-input" id="relayHost" placeholder="mail.yourdomain.com">
                             </label>
                             <label class="set-field">
                                 <span>Port</span>
@@ -413,7 +413,7 @@
                             </label>
                             <label class="set-field set-span-2">
                                 <span>SMTP login</span>
-                                <input class="modern-input" id="relayUser" placeholder="123abc@smtp-brevo.com">
+                                <input class="modern-input" id="relayUser" placeholder="you@yourdomain.com">
                             </label>
                             <div class="set-field set-span-2">
                                 <span>SMTP key</span>
@@ -431,7 +431,7 @@
                     </form>
                     <form id="relaySenderForm" class="set-form set-sub" novalidate>
                         <h3>Shared sender address</h3>
-                        <p class="setup-help">Institutions on the shared sender send from this verified address with their own name, and replies go to them. Authenticate this domain in Brevo (Senders, domains &amp; IPs → Domains) so recipients do not see a <code>*.brevosend.com</code> From.</p>
+                        <p class="setup-help">Authenticate your sending domain with SPF, DKIM, and DMARC at your DNS provider for clean inbox delivery.</p>
                         <div class="set-grid">
                             <label class="set-field">
                                 <span>Relay From address</span>
@@ -721,7 +721,7 @@
                         </div>
                     </header>
                     <div class="set-links">
-                        <a class="set-link-card" href="settings#sender"><strong>Mail servers</strong><span>Google Workspace, Microsoft 365, Brevo, Mailgun, or any SMTP service.</span></a>
+                        <a class="set-link-card" href="settings#sender"><strong>Mail servers</strong><span>Gmail, Google Workspace, Microsoft 365, cPanel/Webmail, Zoho, or any custom SMTP service.</span></a>
                         <a class="set-link-card" href="settings#security"><strong>Google sign-in</strong><span>If the platform has enabled it, people can sign in with Google.</span></a>
                     </div>
                     <p class="field-hint">CRM, webhooks, and other apps can be connected here when they are offered on your plan.</p>
@@ -955,8 +955,8 @@
     <script src="ui.js?v=20261223q"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
-    <script src="mail-guides.js?v=20261223r"></script>
-    <script src="settings.js?v=20261223r"></script>
+    <script src="mail-guides.js?v=20261223s"></script>
+    <script src="settings.js?v=20261223s"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const paintPortalLinks = () => {

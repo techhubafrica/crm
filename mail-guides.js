@@ -110,27 +110,6 @@
             troubleshooting: 'If your Hostinger mailbox runs on Titan Mail, use smtp.titan.email on port 465 SSL.'
         },
         {
-            id: 'brevo-relay',
-            category: 'domain',
-            name: 'Brevo (Transactional SMTP)',
-            badge: 'High Volume',
-            subtitle: 'Recommended for high-volume institutional campaigns & platform relay',
-            provider: 'brevo',
-            host: 'smtp-relay.brevo.com',
-            port: 587,
-            encryption: 'tls',
-            portalLabel: 'Open Brevo SMTP & API Keys',
-            portalUrl: 'https://app.brevo.com/settings/keys/smtp',
-            steps: [
-                'Sign in to Brevo → Settings → SMTP & API → open the SMTP tab.',
-                'Copy your SMTP Login (e.g. xxxxx@smtp-brevo.com) and generate a new SMTP Key.',
-                'Verify your sending domain under Senders, Domains & IPs → Domains so messages show your domain.',
-                'Click Apply Settings below, paste your SMTP Login & SMTP Key, and click Check & Connect.'
-            ],
-            dnsTip: 'Authenticate your domain in Brevo with DKIM & DMARC to avoid "via brevosend.com" headers.',
-            troubleshooting: 'Use a Brevo SMTP Key (not your Brevo account password or REST API v3 key).'
-        },
-        {
             id: 'zoho-mail',
             category: 'domain',
             name: 'Zoho Mail',
@@ -199,7 +178,7 @@
         const switcherHead = el('div', 'mail-assist-head');
         switcherHead.append(
             el('h4', '', 'Choose how you want to set up email'),
-            el('p', '', 'No cPanel or custom domain? Use Quick Gmail Setup with a Google App Password — or switch to Own Domain / cPanel / Brevo / GoDaddy / Namecheap.')
+            el('p', '', 'No cPanel or custom domain? Use Quick Gmail Setup with a Google App Password — or switch to Own Domain / cPanel / GoDaddy / Namecheap / Zoho.')
         );
         const modeGrid = el('div', 'mail-mode-grid');
 
@@ -223,8 +202,8 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>
             </span>
             <span class="mail-mode-copy">
-                <span class="mail-mode-row"><strong>Own Domain / cPanel / Brevo / SMTP</strong><em class="mail-pill-muted">Custom server</em></span>
-                <small>GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365, Brevo, Zoho, or Mailgun.</small>
+                <span class="mail-mode-row"><strong>Own Domain / cPanel / Custom SMTP</strong><em class="mail-pill-muted">Custom server</em></span>
+                <small>GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365, Zoho, or any custom SMTP server.</small>
             </span>`;
 
         modeGrid.append(gmailBtn, domainBtn);
@@ -340,7 +319,7 @@
                 if (chev) chev.textContent = guideOpen ? 'Hide guide' : 'Show guide';
             } else {
                 if (titleEl) titleEl.textContent = 'Own domain & SMTP provider setup guides';
-                if (subEl) subEl.textContent = 'GoDaddy, Namecheap, Hostinger, cPanel, Brevo & Zoho';
+                if (subEl) subEl.textContent = 'GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365 & Zoho';
                 if (chev) chev.textContent = guideOpen ? 'Hide guides' : 'Show guides';
             }
             guideToggle.setAttribute('aria-expanded', guideOpen ? 'true' : 'false');

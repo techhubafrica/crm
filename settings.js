@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentMode === 'platform') {
             note.classList.add('is-platform');
             title.textContent = 'Platform relay Sent-from';
-            body.textContent = 'Use the verified platform address (usually on your platform domain). Authenticate that domain in Brevo so recipients do not see *.brevosend.com.';
+            body.textContent = 'Use your verified platform sending address and authenticate your domain with SPF, DKIM, and DMARC.';
         } else if (fromIsPublic || currentMode === 'own') {
             note.classList.add('is-own');
             if (fromIsPublic) {
@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body.textContent = `Connect ${from || 'that mailbox'} under Your own mail server — for Gmail use smtp.gmail.com and an App Password. Recipients will see that address as Sent-from.`;
             } else {
                 title.textContent = 'Sending from your organization domain';
-                body.textContent = 'Connect your mail server (Google Workspace, Microsoft 365, webmail, Brevo, Mailgun…). Then authenticate the domain under Domain for the best inbox placement.';
+                body.textContent = 'Connect your mail server (Google Workspace, Microsoft 365, cPanel/Webmail, Zoho, or custom SMTP). Then authenticate the domain under Domain for the best inbox placement.';
             }
         } else {
             note.classList.add('is-shared');
@@ -481,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
             input.closest('.mode-card').classList.toggle('is-selected', input.checked);
         });
         $('sdFromHint').textContent = currentMode === 'platform'
-            ? 'The verified address the platform workspace sends from. Authenticate this domain under Platform mail relay / Brevo.'
+            ? 'The verified address the platform workspace sends from. Authenticate this domain with SPF, DKIM, and DMARC.'
             : 'Use an address on your organization’s domain that your mail server is allowed to send as.';
         const noreplyField = $('sdNoreplyField');
         if (noreplyField) {
@@ -668,7 +668,6 @@ document.addEventListener('DOMContentLoaded', () => {
         webmail: 'Enter the SMTP host from your webmail or hosting panel (often smtp.yourdomain.com), then your full email and password.',
         google: 'Use your Gmail or Google Workspace address. Create an App Password under Google Account → Security if 2-Step Verification is enabled.',
         microsoft: 'Use your Outlook.com or Microsoft 365 work email and password (or an app password if your admin requires it).',
-        brevo: 'Use your Brevo SMTP login (looks like an email) and SMTP key.',
         mailgun: 'Use your Mailgun SMTP credentials from the Sending → Domain settings.',
         zoho: 'Use smtp.zoho.com with your Zoho Mail address and password or app password.'
     };
@@ -678,7 +677,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!value) return 'webmail';
         if (value.includes('gmail.com') || value.includes('google.com')) return 'google';
         if (value.includes('office365.com') || value.includes('outlook.com') || value.includes('microsoft')) return 'microsoft';
-        if (value.includes('brevo.com') || value.includes('sendinblue')) return 'brevo';
         if (value.includes('mailgun')) return 'mailgun';
         if (value.includes('zoho')) return 'zoho';
         return 'webmail';
@@ -702,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 $('smtpPort').value = card.dataset.port || '587';
                 $('smtpEnc').value = card.dataset.enc || 'tls';
             } else if (id === 'webmail' && !options.keepHost) {
-                if (!$('smtpHost').value || /gmail\.com|office365\.com|brevo|mailgun|zoho/i.test($('smtpHost').value)) {
+                if (!$('smtpHost').value || /gmail\.com|office365\.com|mailgun|zoho/i.test($('smtpHost').value)) {
                     $('smtpHost').value = '';
                     $('smtpPort').value = '587';
                     $('smtpEnc').value = 'tls';
@@ -911,10 +909,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const mailAuthHints = (domain) => {
         const status = mailerStatusCache || {};
         const mailHost = String(status.host || '').toLowerCase();
-        let spf = 'v=spf1 include:spf.brevo.com ~all';
+        let spf = `v=spf1 a mx include:${domain} ~all`;
         let dkim = 'Paste the DKIM value your mail provider shows for this domain';
         let dkimType = 'TXT / CNAME';
-        let dkimHint = `In your mail provider, open domain authentication for ${domain} and copy the DKIM host and value exactly. Create that record (usually TXT or CNAME under something._domainkey).`;
+        let dkimHint = `In your mail provider or cPanel → Email Deliverability, open domain authentication for ${domain} and publish the DKIM record shown.`;
         let mailLabel = 'your mail provider';
 
         if (currentMode === 'own' && mailHost) {
@@ -934,15 +932,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 spf = 'v=spf1 include:zoho.com ~all';
                 mailLabel = 'Zoho Mail';
                 dkimHint = `In Zoho Mail → Domains → Email Authentication, copy the DKIM TXT for ${domain} and publish it.`;
-            } else if (!mailHost.includes('brevo')) {
-                spf = `v=spf1 a mx include:${mailHost.replace(/^smtp\./, '')} ~all`;
+            } else {
+                spf = `v=spf1 a mx include:${mailHost.replace(/^(smtp|mail)\./, '')} ~all`;
             }
-        }
-        if (mailHost.includes('brevo') || currentMode === 'shared') {
-            dkim = 'Add this domain in Brevo → Senders, domains & IPs, then copy the DKIM CNAME Brevo shows';
-            dkimType = 'CNAME';
-            mailLabel = 'Brevo';
-            dkimHint = `In Brevo → Senders, domains & IPs, add ${domain}. Copy Brevo’s DKIM CNAME host and target exactly (often mail._domainkey → a Brevo hostname). SPF should include spf.brevo.com.`;
         }
         return { spf, dkim, dkimType, dkimHint, mailLabel };
     };

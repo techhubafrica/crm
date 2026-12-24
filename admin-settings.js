@@ -592,20 +592,20 @@ function buildPlatformEmailStudio() {
     assistHost.id = 'pmAssistHost';
     wrap.appendChild(assistHost);
 
-    // 3. Custom / Own Domain / Brevo SMTP Form
+    // 3. Custom / Own Domain SMTP Form
     const smtpForm = document.createElement('form');
     smtpForm.className = 'set-form';
     smtpForm.id = 'pmSmtpForm';
     smtpForm.autocomplete = 'off';
     smtpForm.innerHTML = `
         <fieldset class="set-sub">
-            <h3>Platform SMTP server (Own Domain / cPanel / Brevo / GoDaddy / Namecheap / Zoho)</h3>
+            <h3>Platform SMTP server (Own Domain / cPanel / GoDaddy / Namecheap / Hostinger / Zoho)</h3>
             <p class="field-hint">Credentials are verified live against your mail server and stored only on the server.</p>
-            <input type="hidden" id="pmProvider" value="brevo">
+            <input type="hidden" id="pmProvider" value="webmail">
             <div class="set-grid set-grid-4">
                 <label class="set-field set-span-2">
                     <span>SMTP host</span>
-                    <input class="modern-input" id="pmHost" placeholder="smtp-relay.brevo.com or mail.yourdomain.com">
+                    <input class="modern-input" id="pmHost" placeholder="mail.yourdomain.com or smtp.office365.com">
                 </label>
                 <label class="set-field">
                     <span>Port</span>
@@ -620,7 +620,7 @@ function buildPlatformEmailStudio() {
                 </label>
                 <label class="set-field set-span-2">
                     <span>SMTP username / login</span>
-                    <input class="modern-input" id="pmUser" autocomplete="off" placeholder="you@yourdomain.com or login@smtp-brevo.com">
+                    <input class="modern-input" id="pmUser" autocomplete="off" placeholder="you@yourdomain.com">
                 </label>
                 <label class="set-field set-span-2">
                     <span>SMTP password / app key</span>

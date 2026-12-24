@@ -96,7 +96,7 @@ class BulkMailerApp {
 
     async init() {
         if (window.location.protocol === 'file:') {
-            showToast('Open this app through XAMPP or another PHP server, not as a file. Brevo SMTP runs on the server.', 'error');
+            showToast('Open this app through your web server, not as a local file. SMTP runs on the server.', 'error');
         }
         this.loadCampaignFields();
         this.bindEvents();
@@ -1638,7 +1638,7 @@ class BulkMailerApp {
         if (this.sending) return;
 
         const status = await this.updateConfigStatus();
-        if (!status && mailerStatusCache && /smtp login|smtp key|not configured|add your brevo/i.test(String(mailerStatusCache.error || ''))) {
+        if (!status && mailerStatusCache && /smtp login|smtp key|not configured|mail server/i.test(String(mailerStatusCache.error || ''))) {
             showToast(mailerStatusCache.error, 'error');
             return;
         }
@@ -1885,13 +1885,13 @@ class BulkMailerApp {
 
     noteMailFailure(reason) {
         if (/authentication|535|invalid credentials|smtp login|smtp key/i.test(reason)) {
-            showToast('Brevo rejected the SMTP login. Check the SMTP login and SMTP key on Settings.', 'error');
+            showToast('The mail server rejected the SMTP login. Check your SMTP username and password in Settings.', 'error');
         }
         if (/sender|unauthorised|unauthorized|not verified|not allowed/i.test(reason)) {
-            showToast('Verify this From address in Brevo under Senders, domains, and IP.', 'error');
+            showToast('Verify this From address on your mail server under Settings → Email & sending.', 'error');
         }
         if (/attachment/i.test(reason) && this.attachments.length) {
-            showToast('Brevo could not send the attachment. Use a smaller file and try again.', 'error');
+            showToast('The mail server could not send the attachment. Use a smaller file and try again.', 'error');
         }
     }
 

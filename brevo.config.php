@@ -1,11 +1,7 @@
 <?php
 /**
- * Optional file-based Brevo SMTP settings.
- * Settings → Email service can also save login and key to brevo.secrets.json.
- *
- * SMTP login and SMTP key come from Brevo → Settings → SMTP & API.
- * The password must be an SMTP key, not the Brevo account password or an API key.
- * The From address used in campaigns must be a verified sender in Brevo.
+ * Optional file-based SMTP settings.
+ * Credentials are managed from Platform Settings → Email & Contact and stored in the database.
  */
 if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__)) {
     http_response_code(403);
@@ -15,7 +11,7 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FIL
 }
 
 return array(
-    'host' => 'smtp-relay.brevo.com',
+    'host' => '',
     'port' => 587,
     'encryption' => 'tls',
     'username' => '',
