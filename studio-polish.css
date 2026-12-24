@@ -2196,58 +2196,10 @@ html[dir="rtl"] .studio-user-dropdown {
     color: #64748b;
 }
 
-/* Horizontal Pillar Tab Bar right beneath Topbar (Know · Reach · Listen · Get Paid · Grow / Admin Tabs) */
+/* Redundant horizontal pillar tab bar removed (all sections live in the left sidebar) */
+#studioPillarTabs,
 .sp-pillar-tabs {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0 clamp(1rem, 2.4vw, 1.85rem);
-    background: #ffffff;
-    border-bottom: 1px solid #eceef6;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.sp-pillar-tabs::-webkit-scrollbar { display: none; }
-.sp-pillar-tabs a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.46rem;
-    padding: 0.82rem 1.05rem;
-    font-size: 0.87rem;
-    font-weight: 600;
-    color: #475569;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.18s ease;
-}
-.sp-pillar-tabs a svg {
-    color: #64748b;
-    transition: color 0.18s ease, transform 0.18s ease;
-}
-.sp-pillar-tabs a:hover {
-    color: #5b21b6;
-}
-.sp-pillar-tabs a:hover svg {
-    color: #6d28d9;
-    transform: translateY(-1px);
-}
-.sp-pillar-tabs a.is-active {
-    color: #5b21b6;
-    font-weight: 700;
-}
-.sp-pillar-tabs a.is-active svg {
-    color: #6d28d9;
-}
-.sp-pillar-tabs a.is-active::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 0;
-    height: 2.5px;
-    border-radius: 3px 3px 0 0;
-    background: linear-gradient(90deg, #6d28d9, #7c3aed);
+    display: none !important;
 }
 
 /* Crisp Light Page Header Row (replaces heavy dark-green dash-hero block!) */
@@ -2684,10 +2636,6 @@ body.has-studio-sidebar .app-container {
 }
 body.has-studio-sidebar .studio-topbar {
     min-height: 64px !important;
-    contain: layout style;
-}
-body.has-studio-sidebar .sp-pillar-tabs {
-    min-height: 45px !important;
     contain: layout style;
 }
 body.has-studio-sidebar .app-loader {

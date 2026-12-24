@@ -521,20 +521,14 @@ function ensureStudioStage() {
         '</div>'
     ].join('');
 
-    const pillarBar = document.createElement('nav');
-    pillarBar.id = 'studioPillarTabs';
-    pillarBar.className = 'sp-pillar-tabs';
-    pillarBar.setAttribute('aria-label', 'Workspace sections');
-
     const body = document.createElement('div');
     body.className = 'studio-stage-body';
     [...main.children].forEach((child) => {
         if (child.classList.contains('app-header') || child.id === 'sidebarToggle' || child.id === 'sidebarBackdrop') return;
         body.appendChild(child);
     });
-    stage.append(top, pillarBar, body);
+    stage.append(top, body);
     main.appendChild(stage);
-    mountStudioPillarTabs();
     bindStudioGlobalSearch();
     bindStudioUserDropdown();
 }
@@ -658,48 +652,6 @@ function populateStudioUserDropdown(workspace, user, displayName, email, roleLab
         });
         ddLinks.appendChild(btn);
     }
-}
-
-function mountStudioPillarTabs() {
-    const bar = document.getElementById('studioPillarTabs');
-    if (!bar) return;
-    const here = pageFileName(window.location.href);
-    const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-    const onAdmin = here === 'admin.html';
-    const tabs = onAdmin
-        ? [
-            { id: 'overview', href: 'admin#overview', label: 'Overview', svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
-            { id: 'institutions', href: 'admin#institutions', label: 'Institutions', svg: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>' },
-            { id: 'users', href: 'admin#users', label: 'Users', svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
-            { id: 'billing', href: 'admin#billing', label: 'Plans & Billing', svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' },
-            { id: 'support', href: 'admin#support', label: 'Support', svg: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>' },
-            { id: 'settings', href: 'admin#settings/general', label: 'Settings', svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>' }
-        ]
-        : [
-            { id: 'know', href: 'know', file: 'know.html', label: 'Know', svg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
-            { id: 'reach', href: 'reach', file: 'reach.html', label: 'Reach', svg: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>' },
-            { id: 'listen', href: 'listen', file: 'listen.html', label: 'Listen', svg: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>' },
-            { id: 'revenue', href: 'revenue', file: 'revenue.html', label: 'Get Paid', svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' },
-            { id: 'grow', href: 'grow', file: 'grow.html', label: 'Grow', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' }
-        ];
-    bar.innerHTML = '';
-    tabs.forEach((tab) => {
-        const a = document.createElement('a');
-        a.href = tab.href;
-        a.dataset.pillarTab = tab.id;
-        let isActive = false;
-        if (onAdmin) {
-            const view = hash.split('/')[0] || 'overview';
-            isActive = view === tab.id;
-        } else {
-            isActive = here === tab.file;
-        }
-        if (isActive) a.classList.add('is-active');
-        a.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.svg}</svg><span>${tab.label}</span>`;
-        bar.appendChild(a);
-    });
-    const chip = document.getElementById('studioUserChip');
-    if (chip && onAdmin) chip.href = 'admin#settings/general';
 }
 
 function bindStudioGlobalSearch() {
@@ -890,7 +842,6 @@ function syncNavActive() {
             else link.removeAttribute('aria-current');
         });
     }
-    mountStudioPillarTabs();
 }
 
 function appendNavLink(parent, item, activeAttr) {
