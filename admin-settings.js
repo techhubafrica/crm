@@ -690,13 +690,17 @@ function buildPlatformEmailStudio() {
     });
     wrap.appendChild(testStrip);
 
-    // Mount Succession-style assistant
+    // Mount Succession-style assistant with strict Gmail vs Own Domain isolation
     if (typeof mountMailSetupAssistant === 'function') {
         wrap._assistant = mountMailSetupAssistant(assistHost, {
             idPrefix: 'platQg',
             initialMode: 'gmail',
             defaultSenderName: 'Tech Hub Africa',
+            onModeChange(mode) {
+                smtpForm.hidden = mode !== 'advanced';
+            },
             onApplyGuide(guide) {
+                smtpForm.hidden = false;
                 document.getElementById('pmProvider').value = guide.provider || 'webmail';
                 document.getElementById('pmHost').value = guide.host || '';
                 document.getElementById('pmPort').value = String(guide.port || 587);
@@ -770,6 +774,11 @@ function fillPlatformEmailStudio(mail) {
     const studio = document.getElementById('platMailStudio');
     if (studio && studio._assistant) {
         studio._assistant.prefillQuickGmail(mail.fromName, mail.fromEmail);
+        if (!studio.dataset.modeSynced) {
+            studio.dataset.modeSynced = '1';
+            const isDomainHost = Boolean(mail.ready && mail.host && !/gmail\.com/i.test(String(mail.host)));
+            studio._assistant.setMode(isDomainHost ? 'advanced' : 'gmail');
+        }
     }
 }
 

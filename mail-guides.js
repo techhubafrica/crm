@@ -313,52 +313,61 @@
             }
         });
 
-        // 3. Interactive Step-by-Step Setup Guides Drawer
+        // 3. Interactive Step-by-Step Setup Guides Drawer (placed BEFORE the configuration form)
         const guideWrap = el('div', 'mail-guide-drawer');
         const guideToggle = document.createElement('button');
         guideToggle.type = 'button';
         guideToggle.className = 'mail-guide-toggle';
+        guideToggle.setAttribute('aria-expanded', 'false');
         guideToggle.innerHTML = `
             <span class="mail-guide-toggle-l">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                <strong>Step-by-step provider setup guides</strong>
-                <span>GoDaddy, Namecheap, Hostinger, cPanel, Gmail, Brevo &amp; Zoho</span>
+                <strong class="mail-guide-title">Gmail App Password setup guide</strong>
+                <span class="mail-guide-sub">How to turn on 2-Step Verification and generate your 16-character App Password</span>
             </span>
-            <em class="mail-guide-chevron">Show guides</em>`;
+            <em class="mail-guide-chevron">Show guide</em>`;
 
         const guideBody = el('div', 'mail-guide-body');
         guideBody.hidden = true;
 
+        function syncGuideHeader() {
+            const titleEl = guideToggle.querySelector('.mail-guide-title');
+            const subEl = guideToggle.querySelector('.mail-guide-sub');
+            const chev = guideToggle.querySelector('.mail-guide-chevron');
+            if (mode === 'gmail') {
+                if (titleEl) titleEl.textContent = 'Gmail App Password setup guide';
+                if (subEl) subEl.textContent = 'Turn on 2-Step Verification and generate a 16-character Google App Password';
+                if (chev) chev.textContent = guideOpen ? 'Hide guide' : 'Show guide';
+            } else {
+                if (titleEl) titleEl.textContent = 'Own domain & SMTP provider setup guides';
+                if (subEl) subEl.textContent = 'GoDaddy, Namecheap, Hostinger, cPanel, Brevo & Zoho';
+                if (chev) chev.textContent = guideOpen ? 'Hide guides' : 'Show guides';
+            }
+            guideToggle.setAttribute('aria-expanded', guideOpen ? 'true' : 'false');
+        }
+
         function renderGuideBody() {
             guideBody.innerHTML = '';
-            const catBar = el('div', 'mail-guide-cats');
-            [['free', 'Free / Gmail'], ['domain', 'Own Domain / Hosting']].forEach(([id, label]) => {
-                const b = el('button', 'mail-guide-cat' + (guideCat === id ? ' is-on' : ''), label);
-                b.type = 'button';
-                b.addEventListener('click', () => {
-                    guideCat = id;
-                    const first = STUDIO_MAIL_GUIDES.find((g) => g.category === guideCat);
-                    if (first) selectedGuideId = first.id;
-                    renderGuideBody();
-                });
-                catBar.appendChild(b);
-            });
-            guideBody.appendChild(catBar);
+            // Strict mode isolation: Gmail mode shows ONLY Gmail guide; Own Domain mode shows ONLY domain/hosting guides.
+            const list = mode === 'gmail'
+                ? STUDIO_MAIL_GUIDES.filter((g) => g.category === 'free')
+                : STUDIO_MAIL_GUIDES.filter((g) => g.category === 'domain');
 
-            const list = STUDIO_MAIL_GUIDES.filter((g) => g.category === guideCat);
-            const pills = el('div', 'mail-guide-pills');
-            list.forEach((g) => {
-                const p = el('button', 'mail-guide-pill' + (g.id === selectedGuideId ? ' is-on' : ''), g.name);
-                p.type = 'button';
-                p.addEventListener('click', () => {
-                    selectedGuideId = g.id;
-                    renderGuideBody();
+            if (list.length > 1) {
+                const pills = el('div', 'mail-guide-pills');
+                list.forEach((g) => {
+                    const p = el('button', 'mail-guide-pill' + (g.id === selectedGuideId ? ' is-on' : ''), g.name);
+                    p.type = 'button';
+                    p.addEventListener('click', () => {
+                        selectedGuideId = g.id;
+                        renderGuideBody();
+                    });
+                    pills.appendChild(p);
                 });
-                pills.appendChild(p);
-            });
-            guideBody.appendChild(pills);
+                guideBody.appendChild(pills);
+            }
 
-            const active = STUDIO_MAIL_GUIDES.find((g) => g.id === selectedGuideId) || list[0];
+            const active = list.find((g) => g.id === selectedGuideId) || list[0];
             if (!active) return;
 
             const card = el('div', 'mail-guide-card');
@@ -366,23 +375,21 @@
             const titleCol = el('div');
             titleCol.append(el('strong', '', active.name), el('p', '', active.subtitle));
             const actionsCol = el('div', 'mail-guide-card-actions');
-            const applyBtn = el('button', 'btn-secondary btn-sm', `Apply ${active.name.split(' ')[0]} settings`);
-            applyBtn.type = 'button';
-            applyBtn.addEventListener('click', () => {
-                if (active.id === 'free-gmail') {
-                    setMode('gmail');
-                } else {
-                    setMode('advanced');
-                }
-                if (typeof options.onApplyGuide === 'function') {
-                    options.onApplyGuide(active);
-                }
-            });
+            if (mode !== 'gmail') {
+                const applyBtn = el('button', 'btn-secondary btn-small', `Apply ${active.name.split(' ')[0]} settings`);
+                applyBtn.type = 'button';
+                applyBtn.addEventListener('click', () => {
+                    if (typeof options.onApplyGuide === 'function') {
+                        options.onApplyGuide(active);
+                    }
+                });
+                actionsCol.appendChild(applyBtn);
+            }
             const portalA = el('a', 'mail-portal-link', `${active.portalLabel} ↗`);
             portalA.href = active.portalUrl;
             portalA.target = '_blank';
             portalA.rel = 'noopener';
-            actionsCol.append(applyBtn, portalA);
+            actionsCol.appendChild(portalA);
             top.append(titleCol, actionsCol);
 
             const specs = el('div', 'mail-guide-specs');
@@ -396,7 +403,7 @@
             active.steps.forEach((step) => ol.appendChild(el('li', '', step)));
 
             const tips = el('div', 'mail-guide-tips');
-            if (active.dnsTip) {
+            if (mode !== 'gmail' && active.dnsTip) {
                 const t1 = el('p', '');
                 t1.innerHTML = `<strong>DNS tip:</strong> ${active.dnsTip}`;
                 tips.appendChild(t1);
@@ -414,7 +421,7 @@
         guideToggle.addEventListener('click', () => {
             guideOpen = !guideOpen;
             guideBody.hidden = !guideOpen;
-            guideToggle.querySelector('.mail-guide-chevron').textContent = guideOpen ? 'Hide guides' : 'Show guides';
+            syncGuideHeader();
             if (guideOpen) renderGuideBody();
         });
 
@@ -428,10 +435,13 @@
             if (mode === 'gmail') {
                 guideCat = 'free';
                 selectedGuideId = 'free-gmail';
-            } else if (guideCat === 'free') {
+            } else {
                 guideCat = 'domain';
-                selectedGuideId = 'godaddy-m365';
+                if (!STUDIO_MAIL_GUIDES.some((g) => g.category === 'domain' && g.id === selectedGuideId)) {
+                    selectedGuideId = 'godaddy-m365';
+                }
             }
+            syncGuideHeader();
             if (guideOpen) renderGuideBody();
             if (typeof options.onModeChange === 'function') {
                 options.onModeChange(mode);
@@ -441,13 +451,15 @@
         gmailBtn.addEventListener('click', () => setMode('gmail'));
         domainBtn.addEventListener('click', () => setMode('advanced'));
 
-        root.append(switcherHead, modeGrid, quickBox, guideWrap);
+        // Order: Header -> Mode Switcher -> Show Guide Drawer -> Quick Gmail Form
+        root.append(switcherHead, modeGrid, guideWrap, quickBox);
         container.appendChild(root);
 
         setMode(mode);
 
         return {
             setMode,
+            getMode() { return mode; },
             prefillQuickGmail(senderName, email) {
                 const n = quickBox.querySelector(`#${qId}SenderName`);
                 const e = quickBox.querySelector(`#${qId}Email`);

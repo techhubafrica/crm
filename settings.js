@@ -69,6 +69,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let pendingLogo = null;
     let pendingAvatar = null;
     let currentMode = 'own';
+    let orgMailAssistantApi = null;
+    let orgMailUiMode = 'gmail';
+    let orgMailModeSynced = false;
+
+    const syncOrgMailModeVisibility = (mode) => {
+        orgMailUiMode = mode === 'advanced' ? 'advanced' : 'gmail';
+        if (orgId() <= 1) return;
+        const isGmailMode = orgMailUiMode === 'gmail';
+        if ($('senderForm')) $('senderForm').hidden = isGmailMode;
+        if ($('smtpBox')) $('smtpBox').hidden = isGmailMode;
+        if ($('domainAuthBox')) $('domainAuthBox').hidden = isGmailMode;
+        if ($('sendPathNote')) $('sendPathNote').hidden = true;
+    };
 
     /* ---------- Which sections each role sees ---------- */
     const allowed = (scope) => {
@@ -457,25 +470,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const modes = $('deliveryModes');
         if (modes) modes.hidden = true;
-        if ($('smtpBox')) $('smtpBox').hidden = currentMode !== 'own';
+        if (currentMode === 'own') {
+            syncOrgMailModeVisibility(orgMailUiMode);
+        } else {
+            if ($('smtpBox')) $('smtpBox').hidden = true;
+            if ($('senderForm')) $('senderForm').hidden = false;
+        }
         document.querySelectorAll('input[name="deliveryMode"]').forEach((input) => {
             input.checked = input.value === currentMode;
             input.closest('.mode-card').classList.toggle('is-selected', input.checked);
         });
         $('sdFromHint').textContent = currentMode === 'platform'
             ? 'The verified address the platform workspace sends from. Authenticate this domain under Platform mail relay / Brevo.'
-            : fromIsPublic
-                ? 'Gmail (or similar) works directly — connect that mailbox below with an App Password so mail leaves as this address.'
-                : 'Use a Gmail address, or an address on your organization’s domain that your mail server is allowed to send as.';
-        /* No-reply only for platform admins or own-domain From — not for Gmail. */
+            : 'Use an address on your organization’s domain that your mail server is allowed to send as.';
         const noreplyField = $('sdNoreplyField');
         if (noreplyField) {
-            noreplyField.hidden = !(currentMode === 'platform' || (currentMode === 'own' && from && !fromIsPublic));
+            noreplyField.hidden = !(currentMode === 'platform' || (currentMode === 'own' && orgMailUiMode === 'advanced'));
         }
-        const domainAuth = $('domainAuthBox');
-        if (domainAuth) domainAuth.hidden = fromIsPublic;
         const skipNote = $('domainSkipNote');
-        if (skipNote) skipNote.hidden = currentMode === 'own' && !fromIsPublic;
+        if (skipNote) skipNote.hidden = true;
         paintSendPathNote();
         paintPreview();
     };
@@ -511,11 +524,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const ws = workspace();
         const orgName = (ws.organization && ws.organization.name) || 'Your Organization';
-        mountMailSetupAssistant(host, {
+        const sender = ws.sender || {};
+        orgMailAssistantApi = mountMailSetupAssistant(host, {
             idPrefix: 'orgQg',
-            initialMode: 'gmail',
-            defaultSenderName: orgName,
+            initialMode: orgMailUiMode,
+            defaultSenderName: sender.fromName || orgName,
+            onModeChange(mode) {
+                syncOrgMailModeVisibility(mode);
+            },
             onApplyGuide(guide) {
+                syncOrgMailModeVisibility('advanced');
                 const provider = guide.provider || 'webmail';
                 selectSmtpProvider(provider);
                 if (guide.host) $('smtpHost').value = guide.host;
@@ -537,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     item: {
                         fromName,
                         fromEmail: email,
-                        replyTo: $('sdReply').value.trim() || email,
+                        replyTo: email,
                         deliveryMode: 'own'
                     }
                 });
@@ -558,6 +576,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `Connected ${email} via smtp.gmail.com (587 STARTTLS).`;
             }
         });
+        if (orgMailAssistantApi) {
+            orgMailAssistantApi.prefillQuickGmail(sender.fromName || orgName, sender.fromEmail || '');
+        }
     };
 
     document.querySelectorAll('input[name="deliveryMode"]').forEach((input) => {
@@ -703,6 +724,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (status && status.username && !$('smtpUser').value) $('smtpUser').value = status.username;
         const provider = status && status.provider ? status.provider : detectSmtpProvider(status && status.host);
         selectSmtpProvider(provider);
+        const qgStatus = $('orgQgStatus');
+        if (qgStatus && connected && /gmail\.com/i.test(String(status.host || ''))) {
+            qgStatus.textContent = `Connected as ${status.username} via smtp.gmail.com`;
+            qgStatus.className = 'mail-quick-status is-ok';
+        }
+        if (!orgMailModeSynced && orgMailAssistantApi && status) {
+            orgMailModeSynced = true;
+            const isDomainHost = Boolean(status.ownReady && status.host && !/gmail\.com/i.test(String(status.host)));
+            orgMailAssistantApi.setMode(isDomainHost ? 'advanced' : 'gmail');
+        }
     };
 
     const applyPresetButton = (button, { focusUser = true } = {}) => {
