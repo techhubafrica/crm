@@ -843,10 +843,7 @@ class BulkMailerApp {
         const subjectB = this.DOM.subjectB ? this.DOM.subjectB.value.trim() : '';
         if (alt) {
             if (subjectB) {
-                let next = applyTemplateVars(subjectB, vars);
-                if (!replies && typeof NOREPLY_SUBJECT_PREFIX === 'string') {
-                    next = `${NOREPLY_SUBJECT_PREFIX} ${next.replace(/^noreply\s*:\s*/i, '')}`.trim();
-                }
+                const next = applyTemplateVars(subjectB, vars);
                 const bPersonal = personalizeCampaignCopy(next, composed.message, sample);
                 alt.textContent = `Half the list sees: ${bPersonal.subject}`;
                 alt.classList.remove('hidden');
@@ -1701,9 +1698,6 @@ class BulkMailerApp {
         let subjectB = this.DOM.subjectB ? this.DOM.subjectB.value.trim() : '';
         if (subjectB) {
             subjectB = applyTemplateVars(subjectB, vars);
-            if (!repliesEnabled && typeof NOREPLY_SUBJECT_PREFIX === 'string') {
-                subjectB = `${NOREPLY_SUBJECT_PREFIX} ${subjectB.replace(/^noreply\s*:\s*/i, '')}`.trim();
-            }
         }
 
         if (!fromName) {
@@ -1716,10 +1710,6 @@ class BulkMailerApp {
         if (!senderState.ready || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
             showToast(senderState.problem || 'Sending is not set up yet. Open Settings to choose how your mail is sent.', 'error');
             return;
-        }
-
-        if (!repliesEnabled) {
-            showToast('No-reply mail uses a NoReply: subject and an inbox preview that the mailbox is not monitored.', 'info');
         }
 
         if (repliesEnabled && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) {

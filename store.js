@@ -751,17 +751,15 @@ function isEmbeddableLogo(value) {
 }
 
 function splitNoReplyNotice(message) {
-    const notice = typeof NOREPLY_INBOX_NOTICE === 'string'
-        ? NOREPLY_INBOX_NOTICE
-        : 'This inbox is not monitored. You will not receive a reply.';
+    const legacy = 'This inbox is not monitored. You will not receive a reply.';
     const text = String(message || '');
-    if (!text.toLowerCase().startsWith(notice.toLowerCase())) {
-        return { notice: '', body: text };
+    if (text.toLowerCase().startsWith(legacy.toLowerCase())) {
+        return {
+            notice: '',
+            body: text.slice(legacy.length).replace(/^\s+/, '')
+        };
     }
-    return {
-        notice,
-        body: text.slice(notice.length).replace(/^\s+/, '')
-    };
+    return { notice: '', body: text };
 }
 
 function trackingPixelHtml(pixelUrl) {

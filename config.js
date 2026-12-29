@@ -1282,8 +1282,8 @@ function openReportUrl(config = loadCampaignConfig()) {
     return `${base}${sep}report=1`;
 }
 
-const NOREPLY_SUBJECT_PREFIX = 'NoReply:';
-const NOREPLY_INBOX_NOTICE = 'This inbox is not monitored. You will not receive a reply.';
+const NOREPLY_SUBJECT_PREFIX = '';
+const NOREPLY_INBOX_NOTICE = '';
 
 /** The server enforces the real From address; this mirrors it so history and previews match what was sent. */
 function resolveCampaignSender({ repliesEnabled = true, fromName = '', fromEmail = '', replyTo = '' } = {}) {
@@ -1311,17 +1311,8 @@ function resolveCampaignSender({ repliesEnabled = true, fromName = '', fromEmail
 }
 
 function applyNoReplyInboxCues(repliesEnabled, subject, message) {
-    let nextSubject = String(subject || '').trim();
-    let nextMessage = String(message || '').trim();
-    if (repliesEnabled) {
-        return { subject: nextSubject, message: nextMessage };
-    }
-
-    nextSubject = nextSubject.replace(/^noreply\s*:\s*/i, '');
-    nextSubject = `${NOREPLY_SUBJECT_PREFIX} ${nextSubject}`.trim();
-    if (!nextMessage.toLowerCase().startsWith(NOREPLY_INBOX_NOTICE.toLowerCase())) {
-        nextMessage = `${NOREPLY_INBOX_NOTICE}\n\n${nextMessage}`;
-    }
+    const nextSubject = String(subject || '').trim();
+    const nextMessage = String(message || '').trim();
     return { subject: nextSubject, message: nextMessage };
 }
 
