@@ -374,12 +374,33 @@ function isEmailHeader(value) {
     );
 }
 
+function findBestEmailHeaderIndex(header) {
+    const exactPrimary = new Set(['email', 'emails', 'e mail', 'email address', 'email addresses', 'your email', 'your email address', 'mail', 'mail address']);
+    const exactIdx = header.findIndex((cell) => exactPrimary.has(headerKey(cell)));
+    if (exactIdx >= 0) return exactIdx;
+    const nonSecondary = header.findIndex((cell) => {
+        const k = headerKey(cell);
+        return isEmailHeader(cell) && !/\b(guardian|parent|emergency|backup|secondary|alt|alternative|supervisor|manager|referrer|reference)\b/.test(k);
+    });
+    if (nonSecondary >= 0) return nonSecondary;
+    return header.findIndex((cell) => isEmailHeader(cell));
+}
+
 function isNameHeader(value) {
     const name = headerKey(value);
-    return (
+    if (!name) return false;
+    if (/\b(company|organization|organisation|institution|school|university|college|team|project|event|business|branch|department|unit|program|programme|course|file|domain|sender|group|startup|org|product|brand|track|club|church|ministry)\b/.test(name)) {
+        return false;
+    }
+    if (
         name === 'name' ||
+        name === 'names' ||
         name === 'full name' ||
+        name === 'full names' ||
         name === 'fullname' ||
+        name === 'fullnames' ||
+        name === 'your name' ||
+        name === 'your full name' ||
         name === 'recipient' ||
         name === 'recipient name' ||
         name === 'contact' ||
@@ -388,9 +409,32 @@ function isNameHeader(value) {
         name === 'attendee name' ||
         name === 'participant' ||
         name === 'participant name' ||
+        name === 'applicant' ||
+        name === 'applicant name' ||
+        name === 'applicant full name' ||
+        name === 'candidate name' ||
+        name === 'student name' ||
+        name === 'member name' ||
+        name === 'client name' ||
+        name === 'employee name' ||
+        name === 'staff name' ||
         name === 'person' ||
         name === 'display name'
-    );
+    ) {
+        return true;
+    }
+    if (/\bfull\s*names?\b/.test(name)) return true;
+    if (/^(your|applicant|participant|attendee|student|member|client|employee|staff|candidate|recipient|contact)\b.*\bnames?$/.test(name)) {
+        return true;
+    }
+    return false;
+}
+
+function findBestNameHeaderIndex(header) {
+    const exactFull = new Set(['full name', 'fullname', 'full names', 'fullnames', 'name', 'names', 'your full name', 'your name']);
+    const idx = header.findIndex((cell) => exactFull.has(headerKey(cell)));
+    if (idx >= 0) return idx;
+    return header.findIndex((cell) => isNameHeader(cell));
 }
 
 function isFirstNameHeader(value) {
@@ -490,7 +534,7 @@ function emptyPeopleResult() {
     return { emails: [], people: [], columnLabel: '' };
 }
 
-function nameFromRow(row, { nameIndex, firstIndex, lastIndex, emailIndex }) {
+function nameFromRow(row, { nameIndex, firstIndex, lastIndex, emailIndex, strictColumns = false }) {
     if (nameIndex >= 0) {
         const named = cleanPersonName(row[nameIndex]);
         if (looksLikeName(named)) return named;
@@ -503,6 +547,11 @@ function nameFromRow(row, { nameIndex, firstIndex, lastIndex, emailIndex }) {
     const fromEmailCell = parseRecipientLine(row[emailIndex] || '')[0];
     if (fromEmailCell && fromEmailCell.name) return fromEmailCell.name;
 
+    /* When the sheet has multiple named columns or strict Name+Email mode is active, never pull unrelated columns (like Organization, City, or Track) as a person's name. */
+    if (strictColumns || nameIndex >= 0 || firstIndex >= 0 || lastIndex >= 0) {
+        return '';
+    }
+
     for (let i = 0; i < (row || []).length; i++) {
         if (i === emailIndex || i === firstIndex || i === lastIndex || i === nameIndex) continue;
         if (looksLikeEmailCell(row[i])) continue;
@@ -512,13 +561,14 @@ function nameFromRow(row, { nameIndex, firstIndex, lastIndex, emailIndex }) {
     return '';
 }
 
-function extractEmailsFromRows(rows) {
+function extractEmailsFromRows(rows, options = {}) {
     if (!Array.isArray(rows) || !rows.length) {
         return emptyPeopleResult();
     }
 
+    const nameAndEmailOnly = Boolean(options && options.nameAndEmailOnly);
     const header = (rows[0] || []).map((cell) => String(cell || '').trim());
-    const namedIndex = header.findIndex((cell) => isEmailHeader(cell));
+    const namedIndex = findBestEmailHeaderIndex(header);
     let columnIndex = namedIndex;
     let startRow = namedIndex >= 0 && !looksLikeEmailCell(header[namedIndex]) ? 1 : 0;
 
@@ -537,14 +587,20 @@ function extractEmailsFromRows(rows) {
         };
     }
 
-    let nameIndex = header.findIndex((cell) => isNameHeader(cell));
+    let nameIndex = findBestNameHeaderIndex(header);
     let firstIndex = header.findIndex((cell) => isFirstNameHeader(cell));
     let lastIndex = header.findIndex((cell) => isLastNameHeader(cell));
+    const hasHeaderRow = startRow === 1 || nameIndex >= 0 || firstIndex >= 0 || lastIndex >= 0;
+    const multiColumn = header.filter(Boolean).length > 2;
+    const strictColumns = nameAndEmailOnly || (hasHeaderRow && multiColumn);
+
     const profileIndexes = {};
-    header.forEach((cell, index) => {
-        const key = profileHeaderKey(cell);
-        if (key) profileIndexes[key] = index;
-    });
+    if (!nameAndEmailOnly) {
+        header.forEach((cell, index) => {
+            const key = profileHeaderKey(cell);
+            if (key) profileIndexes[key] = index;
+        });
+    }
     if (startRow === 0 && nameIndex < 0 && firstIndex < 0) {
         const other = (rows[0] || []).map((_, index) => index).filter((index) => index !== columnIndex);
         if (other.length === 1) nameIndex = other[0];
@@ -553,7 +609,25 @@ function extractEmailsFromRows(rows) {
     const people = uniquePeople(rows.slice(startRow).flatMap((row) => {
         const emailCell = String(row[columnIndex] || '');
         const parsedCell = parseRecipientLine(emailCell);
-        const columnName = nameFromRow(row, { nameIndex, firstIndex, lastIndex, emailIndex: columnIndex });
+        const columnName = nameFromRow(row, {
+            nameIndex,
+            firstIndex,
+            lastIndex,
+            emailIndex: columnIndex,
+            strictColumns
+        });
+
+        if (nameAndEmailOnly) {
+            if (parsedCell.length === 1) {
+                return [{ name: columnName || parsedCell[0].name, email: parsedCell[0].email }];
+            }
+            if (parsedCell.length > 1) {
+                return parsedCell.map((p) => ({ name: p.name || columnName, email: p.email }));
+            }
+            /* In Name + Email mode with a detected Email column, ignore rows whose Email column cell is empty rather than scraping other columns. */
+            return [];
+        }
+
         const profile = {};
         const custom = {};
         Object.entries(profileIndexes).forEach(([key, index]) => {
@@ -573,11 +647,12 @@ function extractEmailsFromRows(rows) {
         }
         if (parsedCell.length > 1) return parsedCell;
 
+        if (strictColumns) return [];
         const joined = (row || []).map((cell) => String(cell || '').trim()).filter(Boolean).join(', ');
         return parseRecipientLine(joined);
     }));
 
-    if (!people.length) {
+    if (!people.length && !nameAndEmailOnly) {
         const fallback = parseRecipients(rows.map((row) => (row || []).join(' ')).join('\n'));
         return {
             emails: fallback.map((person) => person.email),
@@ -586,16 +661,22 @@ function extractEmailsFromRows(rows) {
         };
     }
 
-    const label = header[columnIndex] && isEmailHeader(header[columnIndex])
+    const emailColLabel = header[columnIndex] && isEmailHeader(header[columnIndex])
         ? header[columnIndex]
         : `column ${columnIndex + 1}`;
+    const nameColLabel = nameIndex >= 0
+        ? header[nameIndex]
+        : (firstIndex >= 0 ? [header[firstIndex], lastIndex >= 0 ? header[lastIndex] : ''].filter(Boolean).join(' + ') : '');
+    const label = nameAndEmailOnly && nameColLabel
+        ? `${nameColLabel} & ${emailColLabel}`
+        : emailColLabel;
     return { emails: people.map((person) => person.email), people, columnLabel: label };
 }
 
-function extractEmailsFromSpreadsheetText(text) {
+function extractEmailsFromSpreadsheetText(text, options = {}) {
     const rows = parseDelimitedRows(text);
     if (rows.length > 1 || (rows[0] && rows[0].length > 1)) {
-        return extractEmailsFromRows(rows);
+        return extractEmailsFromRows(rows, options);
     }
     const people = parseRecipients(text);
     return {
@@ -605,7 +686,7 @@ function extractEmailsFromSpreadsheetText(text) {
     };
 }
 
-function extractEmailsFromWorkbook(workbook) {
+function extractEmailsFromWorkbook(workbook, options = {}) {
     if (!workbook || !workbook.SheetNames || !workbook.SheetNames.length) {
         return emptyPeopleResult();
     }
@@ -615,7 +696,7 @@ function extractEmailsFromWorkbook(workbook) {
         const sheet = workbook.Sheets[name];
         if (!sheet || typeof XLSX === 'undefined') return;
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
-        const result = extractEmailsFromRows(rows);
+        const result = extractEmailsFromRows(rows, options);
         if (result.people.length && !columnLabel) {
             columnLabel = result.columnLabel ? `${result.columnLabel} (${name})` : name;
         }
@@ -643,7 +724,7 @@ function readFileAsArrayBuffer(file) {
     });
 }
 
-async function extractEmailsFromUpload(file) {
+async function extractEmailsFromUpload(file, options = {}) {
     const name = String(file && file.name || '').toLowerCase();
     if (!file) return emptyPeopleResult();
 
@@ -653,7 +734,7 @@ async function extractEmailsFromUpload(file) {
         }
         const buffer = await readFileAsArrayBuffer(file);
         const workbook = XLSX.read(buffer, { type: 'array' });
-        return extractEmailsFromWorkbook(workbook);
+        return extractEmailsFromWorkbook(workbook, options);
     }
 
     if (!/\.(csv|txt|tsv)$/i.test(name) && file.type && !/csv|text|excel|spreadsheet/i.test(file.type)) {
@@ -661,7 +742,7 @@ async function extractEmailsFromUpload(file) {
     }
 
     const text = await readFileAsText(file);
-    return extractEmailsFromSpreadsheetText(text);
+    return extractEmailsFromSpreadsheetText(text, options);
 }
 
 function chunkList(list, size) {

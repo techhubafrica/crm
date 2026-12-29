@@ -1358,10 +1358,12 @@ class BulkMailerApp {
 
     async processFile(file) {
         try {
-            const result = await extractEmailsFromUpload(file);
+            const result = await extractEmailsFromUpload(file, { nameAndEmailOnly: true });
+            const uploadedPeople = (result.people || result.emails.map((email) => ({ name: '', email })))
+                .map((person) => ({ name: person.name || '', email: person.email || '' }));
             const people = uniquePeople([
                 ...parseRecipients(this.DOM.recipients.value),
-                ...(result.people || result.emails.map((email) => ({ name: '', email })))
+                ...uploadedPeople
             ]);
             this.rememberProfiles(people);
             if (typeof captureContacts === 'function') captureContacts(people);
