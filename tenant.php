@@ -575,29 +575,52 @@ function studio_seed_platform() {
 }
 
 function studio_seed_platform_login() {
-    if (db_meta_get('platform_login_v2') === '1') {
+    if (db_meta_get('platform_login_v3') === '1') {
         return;
     }
-    $email = 'events@techhubafrica.org';
+    $email = 'crm@techhubafrica.org';
     $hash = password_hash($email, PASSWORD_DEFAULT);
     $now = db_now();
     $display = 'Tech Hub Africa';
     $existing = studio_find_user_by_email($email);
+    $userId = 0;
     if ($existing) {
-        $id = (int) $existing['id'];
+        $userId = (int) $existing['id'];
         $stmt = db()->prepare(
-            "UPDATE users SET password_hash = ?, role = 'platform', organization_id = 1, updated_at = ? WHERE id = ?"
+            "UPDATE users SET password_hash = ?, role = 'platform', organization_id = 1, status = 'active', must_reset = 0, updated_at = ? WHERE id = ?"
         );
-        $stmt->bind_param('sii', $hash, $now, $id);
+        $stmt->bind_param('sii', $hash, $now, $userId);
+        $stmt->execute();
     } else {
-        $stmt = db()->prepare(
-            "INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale)
-             VALUES (?, ?, ?, ?, 1, ?, 'platform', 'en')"
-        );
-        $stmt->bind_param('ssiis', $email, $hash, $now, $now, $display);
+        $primary = null;
+        $res = db()->query("SELECT id FROM users WHERE role = 'platform' ORDER BY id ASC LIMIT 1");
+        if ($res) {
+            $primary = $res->fetch_assoc();
+        }
+        if ($primary && !empty($primary['id'])) {
+            $userId = (int) $primary['id'];
+            $stmt = db()->prepare(
+                "UPDATE users SET email = ?, password_hash = ?, role = 'platform', organization_id = 1, status = 'active', must_reset = 0, updated_at = ? WHERE id = ?"
+            );
+            $stmt->bind_param('ssii', $email, $hash, $now, $userId);
+            $stmt->execute();
+        } else {
+            $stmt = db()->prepare(
+                "INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, status)
+                 VALUES (?, ?, ?, ?, 1, ?, 'platform', 'en', 'active')"
+            );
+            $stmt->bind_param('ssiis', $email, $hash, $now, $now, $display);
+            $stmt->execute();
+            $userId = (int) db()->insert_id;
+        }
     }
-    $stmt->execute();
+    if ($userId > 0) {
+        $del = db()->prepare('DELETE FROM studio_sessions WHERE user_id = ?');
+        $del->bind_param('i', $userId);
+        $del->execute();
+    }
     db_meta_set('platform_login_v2', '1');
+    db_meta_set('platform_login_v3', '1');
 }
 
 function studio_unique_slug($name) {

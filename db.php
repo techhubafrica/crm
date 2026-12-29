@@ -187,8 +187,8 @@ function db_seed_user() {
     if ($any && $any->num_rows) {
         return;
     }
-    $email = 'events@techhubafrica.org';
-    $hash = password_hash('events@techhubafrica.org', PASSWORD_DEFAULT);
+    $email = 'crm@techhubafrica.org';
+    $hash = password_hash('crm@techhubafrica.org', PASSWORD_DEFAULT);
     $now = db_now();
     $stmt = db()->prepare(
         'INSERT INTO users (email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?)'
