@@ -684,7 +684,7 @@ function brevo_resolve_identity($profile, $payload) {
         }
     }
     $from = $noReply ? $profile['effectiveNoreply'] : $profile['effectiveFrom'];
-    if ($requestedFrom !== '' && !$noReply) {
+    if ($requestedFrom !== '') {
         $allowed = array();
         if (!empty($profile['effectiveFrom'])) {
             $allowed[] = strtolower((string) $profile['effectiveFrom']);
@@ -763,21 +763,7 @@ function brevo_send_mail($payload) {
 
     $fromDomain = brevo_email_domain($fromEmail);
     $mail = brevo_phpmailer($config, $fromEmail);
-    $alignedFrom = brevo_align_envelope($mail, $fromEmail, $config);
-    /* For consumer Gmail/Outlook SMTP where From domain != authenticated mailbox domain, align From with authenticated account and keep Reply-To so DMARC never quarantines. */
-    $smtpHost = strtolower(trim((string) (isset($config['host']) ? $config['host'] : '')));
-    if ((strpos($smtpHost, 'gmail.com') !== false || strpos($smtpHost, 'office365.com') !== false || strpos($smtpHost, 'outlook.com') !== false)
-        && $alignedFrom !== ''
-        && brevo_email_domain($alignedFrom) !== $fromDomain) {
-        if ($replyTo === '') {
-            $replyTo = $fromEmail;
-        }
-        $fromEmail = $alignedFrom;
-        $fromDomain = brevo_email_domain($fromEmail);
-        if ($fromDomain !== '') {
-            $mail->Hostname = $fromDomain;
-        }
-    }
+    brevo_align_envelope($mail, $fromEmail, $config);
     $mail->setFrom($fromEmail, $fromName, false);
     $mail->addAddress($toEmail, $toName !== '' ? $toName : $toEmail);
     if ($replyTo && strcasecmp($replyTo, $fromEmail) !== 0) {

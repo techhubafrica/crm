@@ -663,7 +663,17 @@ class BulkMailerApp {
         this.bindDeskFrame();
         this.bindAttachmentEvents();
         this.DOM.senderEmail.addEventListener('change', () => this.persistCampaignFields());
-        this.DOM.fromEmail.addEventListener('change', () => this.persistCampaignFields());
+        this.DOM.fromEmail.addEventListener('change', () => {
+            const nextFrom = this.DOM.fromEmail.value.trim();
+            const prevFrom = this.DOM.fromEmail.dataset.prevFrom || '';
+            const curReply = this.DOM.senderEmail.value.trim();
+            if (nextFrom && (!curReply || curReply.toLowerCase() === prevFrom.toLowerCase())) {
+                this.DOM.senderEmail.value = nextFrom;
+            }
+            this.DOM.fromEmail.dataset.prevFrom = nextFrom;
+            this.persistCampaignFields();
+        });
+        this.DOM.fromEmail.dataset.prevFrom = this.DOM.fromEmail.value.trim();
         this.DOM.fromName.addEventListener('change', () => this.persistCampaignFields());
         this.DOM.repliesEnabled.addEventListener('change', () => {
             this.syncReplyToField();

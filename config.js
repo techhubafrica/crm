@@ -1304,7 +1304,7 @@ function resolveCampaignSender({ repliesEnabled = true, fromName = '', fromEmail
     }
     return {
         from_name: name,
-        from_email: sender.noreplyEmail || chosenFrom,
+        from_email: chosenFrom || sender.noreplyEmail,
         reply_to: '',
         no_reply: true
     };
