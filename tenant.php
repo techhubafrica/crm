@@ -1702,6 +1702,107 @@ function studio_list_orgs() {
     return $list;
 }
 
+function studio_geo_catalog() {
+    return array(
+        'GH' => array('Ghana', 'Africa/Accra', '+233', 'GHS'),
+        'NG' => array('Nigeria', 'Africa/Lagos', '+234', 'NGN'),
+        'KE' => array('Kenya', 'Africa/Nairobi', '+254', 'KES'),
+        'ZA' => array('South Africa', 'Africa/Johannesburg', '+27', 'USD'),
+        'EG' => array('Egypt', 'Africa/Cairo', '+20', 'USD'),
+        'CI' => array('Côte d’Ivoire', 'Africa/Abidjan', '+225', 'USD'),
+        'SN' => array('Senegal', 'Africa/Dakar', '+221', 'USD'),
+        'UG' => array('Uganda', 'Africa/Kampala', '+256', 'USD'),
+        'TZ' => array('Tanzania', 'Africa/Dar_es_Salaam', '+255', 'USD'),
+        'RW' => array('Rwanda', 'Africa/Kigali', '+250', 'USD'),
+        'ET' => array('Ethiopia', 'Africa/Addis_Ababa', '+251', 'USD'),
+        'CM' => array('Cameroon', 'Africa/Douala', '+237', 'USD'),
+        'TG' => array('Togo', 'Africa/Lome', '+228', 'USD'),
+        'BJ' => array('Benin', 'Africa/Porto-Novo', '+229', 'USD'),
+        'BF' => array('Burkina Faso', 'Africa/Ouagadougou', '+226', 'USD'),
+        'SL' => array('Sierra Leone', 'Africa/Freetown', '+232', 'USD'),
+        'LR' => array('Liberia', 'Africa/Monrovia', '+231', 'USD'),
+        'GM' => array('Gambia', 'Africa/Banjul', '+220', 'USD'),
+        'ZM' => array('Zambia', 'Africa/Lusaka', '+260', 'USD'),
+        'ZW' => array('Zimbabwe', 'Africa/Harare', '+263', 'USD'),
+        'BW' => array('Botswana', 'Africa/Gaborone', '+267', 'USD'),
+        'NA' => array('Namibia', 'Africa/Windhoek', '+264', 'USD'),
+        'MA' => array('Morocco', 'Africa/Casablanca', '+212', 'USD'),
+        'TN' => array('Tunisia', 'Africa/Tunis', '+216', 'USD'),
+        'DZ' => array('Algeria', 'Africa/Algiers', '+213', 'USD'),
+        'MU' => array('Mauritius', 'Indian/Mauritius', '+230', 'USD'),
+        'GB' => array('United Kingdom', 'Europe/London', '+44', 'GBP'),
+        'US' => array('United States', 'America/New_York', '+1', 'USD'),
+        'CA' => array('Canada', 'America/Toronto', '+1', 'USD'),
+        'FR' => array('France', 'Europe/Paris', '+33', 'EUR'),
+        'DE' => array('Germany', 'Europe/Berlin', '+49', 'EUR'),
+        'ES' => array('Spain', 'Europe/Madrid', '+34', 'EUR'),
+        'PT' => array('Portugal', 'Europe/Lisbon', '+351', 'EUR'),
+        'IT' => array('Italy', 'Europe/Rome', '+39', 'EUR'),
+        'NL' => array('Netherlands', 'Europe/Amsterdam', '+31', 'EUR'),
+        'BE' => array('Belgium', 'Europe/Brussels', '+32', 'EUR'),
+        'CH' => array('Switzerland', 'Europe/Zurich', '+41', 'EUR'),
+        'IE' => array('Ireland', 'Europe/Dublin', '+353', 'EUR'),
+        'SE' => array('Sweden', 'Europe/Stockholm', '+46', 'EUR'),
+        'PL' => array('Poland', 'Europe/Warsaw', '+48', 'EUR'),
+        'TR' => array('Turkey', 'Europe/Istanbul', '+90', 'USD'),
+        'AE' => array('United Arab Emirates', 'Asia/Dubai', '+971', 'USD'),
+        'SA' => array('Saudi Arabia', 'Asia/Riyadh', '+966', 'USD'),
+        'IN' => array('India', 'Asia/Kolkata', '+91', 'USD'),
+        'CN' => array('China', 'Asia/Shanghai', '+86', 'USD'),
+        'JP' => array('Japan', 'Asia/Tokyo', '+81', 'USD'),
+        'KR' => array('South Korea', 'Asia/Seoul', '+82', 'USD'),
+        'SG' => array('Singapore', 'Asia/Singapore', '+65', 'USD'),
+        'ID' => array('Indonesia', 'Asia/Jakarta', '+62', 'USD'),
+        'AU' => array('Australia', 'Australia/Sydney', '+61', 'USD'),
+        'BR' => array('Brazil', 'America/Sao_Paulo', '+55', 'USD'),
+        'MX' => array('Mexico', 'America/Mexico_City', '+52', 'USD')
+    );
+}
+
+function studio_detect_request_geo() {
+    $code = '';
+    foreach (array('HTTP_CF_IPCOUNTRY', 'HTTP_X_COUNTRY_CODE', 'GEOIP_COUNTRY_CODE') as $key) {
+        if (!empty($_SERVER[$key])) {
+            $raw = strtoupper(trim((string) $_SERVER[$key]));
+            if (preg_match('/^[A-Z]{2}$/', $raw) && $raw !== 'XX' && $raw !== 'T1') {
+                $code = $raw;
+                break;
+            }
+        }
+    }
+    $catalog = studio_geo_catalog();
+    $entry = ($code !== '' && isset($catalog[$code])) ? $catalog[$code] : null;
+    $acceptLang = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? strtolower((string) $_SERVER['HTTP_ACCEPT_LANGUAGE']) : '';
+    $locale = 'en';
+    if (preg_match('/^([a-z]{2})/', $acceptLang, $m)) {
+        $supported = array('en', 'fr', 'es', 'pt', 'de', 'it', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'zh', 'ja', 'ko', 'sw', 'ha', 'id');
+        if (in_array($m[1], $supported, true)) {
+            $locale = $m[1];
+        }
+    }
+    return array(
+        'countryCode' => $code,
+        'country' => $entry ? $entry[0] : '',
+        'timezone' => $entry ? $entry[1] : '',
+        'dialCode' => $entry ? $entry[2] : '',
+        'currency' => $entry ? $entry[3] : '',
+        'locale' => $locale
+    );
+}
+
+function studio_timezone_for_country($countryName) {
+    $needle = strtolower(trim((string) $countryName));
+    if ($needle === '') {
+        return '';
+    }
+    foreach (studio_geo_catalog() as $entry) {
+        if (strtolower($entry[0]) === $needle) {
+            return $entry[1];
+        }
+    }
+    return '';
+}
+
 function studio_create_org($item) {
     studio_require_platform();
     $name = trim((string) (isset($item['name']) ? $item['name'] : ''));
@@ -1724,12 +1825,20 @@ function studio_create_org($item) {
     $now = db_now();
     $slug = studio_unique_slug($name);
     $status = 'pending';
+    $geo = studio_detect_request_geo();
     $country = substr(trim((string) (isset($item['country']) ? $item['country'] : '')), 0, 80);
-    $timezone = substr(trim((string) (isset($item['timezone']) ? $item['timezone'] : 'UTC')), 0, 64);
-    if ($timezone === '') {
-        $timezone = 'UTC';
+    if ($country === '' && $geo['country'] !== '') {
+        $country = $geo['country'];
     }
-    $locale = substr(trim((string) (isset($item['locale']) ? $item['locale'] : 'en')), 0, 12);
+    $timezone = substr(trim((string) (isset($item['timezone']) ? $item['timezone'] : '')), 0, 64);
+    if ($timezone === '' || $timezone === 'UTC') {
+        $byCountry = studio_timezone_for_country($country);
+        $timezone = $byCountry !== '' ? $byCountry : ($geo['timezone'] !== '' ? $geo['timezone'] : 'UTC');
+    }
+    $locale = substr(trim((string) (isset($item['locale']) ? $item['locale'] : '')), 0, 12);
+    if ($locale === '') {
+        $locale = $geo['locale'] !== '' ? $geo['locale'] : 'en';
+    }
     $address = substr(trim((string) (isset($item['postalAddress']) ? $item['postalAddress'] : '')), 0, 300);
     $seats = 10;
     $quota = studio_plan_quota($plan);
@@ -1870,14 +1979,19 @@ function studio_subscribe($item) {
     $now = db_now();
     $slug = studio_unique_slug($name);
     $status = 'pending';
+    $geo = studio_detect_request_geo();
     $country = substr(trim((string) (isset($item['country']) ? $item['country'] : '')), 0, 80);
-    $timezone = substr(trim((string) (isset($item['timezone']) ? $item['timezone'] : 'UTC')), 0, 64);
-    if ($timezone === '') {
-        $timezone = 'UTC';
+    if ($country === '' && $geo['country'] !== '') {
+        $country = $geo['country'];
     }
-    $locale = substr(trim((string) (isset($item['locale']) ? $item['locale'] : 'en')), 0, 12);
+    $timezone = substr(trim((string) (isset($item['timezone']) ? $item['timezone'] : '')), 0, 64);
+    if ($timezone === '' || $timezone === 'UTC') {
+        $byCountry = studio_timezone_for_country($country);
+        $timezone = $byCountry !== '' ? $byCountry : ($geo['timezone'] !== '' ? $geo['timezone'] : 'UTC');
+    }
+    $locale = substr(trim((string) (isset($item['locale']) ? $item['locale'] : '')), 0, 12);
     if ($locale === '') {
-        $locale = 'en';
+        $locale = $geo['locale'] !== '' ? $geo['locale'] : 'en';
     }
     $address = substr(trim((string) (isset($item['postalAddress']) ? $item['postalAddress'] : '')), 0, 300);
     $seats = 10;

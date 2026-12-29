@@ -1934,6 +1934,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('orgPassword')?.focus();
             return;
         }
+        const detected = typeof studioDetectGeoSync === 'function' ? studioDetectGeoSync() : {};
         const payload = await adminPost({
             kind: 'orgs',
             action: 'create',
@@ -1941,7 +1942,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 name: document.getElementById('orgName').value.trim(),
                 adminEmail: document.getElementById('orgEmail').value.trim(),
                 password,
-                country: document.getElementById('orgCountry').value.trim(),
+                country: document.getElementById('orgCountry').value.trim() || detected.country || '',
+                timezone: (document.getElementById('orgTimezone')?.value || '').trim() || detected.timezone || 'UTC',
+                locale: detected.locale || 'en',
                 plan: document.getElementById('orgPlan').value
             }
         }, 'Institution and login credentials created.');
@@ -2127,10 +2130,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (adminState.view !== 'institutions') paintAdminView('institutions', { scroll: false });
         const form = document.getElementById('adminOrgForm');
         if (form) form.reset();
+        const orgCountryEl = document.getElementById('orgCountry');
+        const orgTzEl = document.getElementById('orgTimezone');
+        if (orgCountryEl) delete orgCountryEl.dataset.userEdited;
+        if (orgTzEl) delete orgTzEl.dataset.userEdited;
+        if (typeof bindStudioGeoFields === 'function') {
+            bindStudioGeoFields({ countryId: 'orgCountry', timezoneId: 'orgTimezone', force: true });
+        }
         const created = document.getElementById('orgCreated');
         if (created) created.textContent = '';
         if (typeof openStudioModal === 'function') openStudioModal('adminProvisionModal', '#orgName');
     };
+    if (typeof bindStudioGeoFields === 'function') {
+        bindStudioGeoFields({ countryId: 'editOrgCountry', timezoneId: 'editOrgTimezone' });
+    }
     document.getElementById('adminGoProvision').addEventListener('click', openProvisionModal);
     const openProvBtn = document.getElementById('adminOpenProvisionBtn');
     if (openProvBtn) openProvBtn.addEventListener('click', openProvisionModal);

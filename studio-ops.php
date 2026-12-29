@@ -3893,8 +3893,10 @@ function studio_public_config() {
         'bank' => false
     );
     $plans = function_exists('studio_plans') ? studio_plans() : array();
+    $geo = function_exists('studio_detect_request_geo') ? studio_detect_request_geo() : array();
     return array(
         'ok' => true,
+        'geo' => $geo,
         'public' => array(
             'name' => (string) $settings['name'],
             'description' => (string) $settings['description'],

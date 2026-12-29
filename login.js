@@ -433,6 +433,10 @@ document.addEventListener('DOMContentLoaded', () => {
         emailInput.focus();
     });
 
+    if (typeof bindStudioGeoFields === 'function') {
+        bindStudioGeoFields({ countryId: 'regCountry', timezoneId: 'regZone' });
+    }
+
     document.getElementById('createForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const error = document.getElementById('regError');
@@ -440,13 +444,15 @@ document.addEventListener('DOMContentLoaded', () => {
         error.classList.add('hidden');
         button.disabled = true;
         button.textContent = 'Creating account…';
+        const detected = typeof studioDetectGeoSync === 'function' ? studioDetectGeoSync() : {};
         const account = {
             name: document.getElementById('regName').value.trim(),
             adminName: document.getElementById('regAdmin').value.trim(),
             adminEmail: document.getElementById('regEmail').value.trim(),
             password: document.getElementById('regPassword').value,
-            country: document.getElementById('regCountry').value.trim(),
-            timezone: document.getElementById('regZone').value.trim() || 'UTC',
+            country: document.getElementById('regCountry').value.trim() || detected.country || '',
+            timezone: document.getElementById('regZone').value.trim() || detected.timezone || 'UTC',
+            locale: (typeof currentStudioLocale === 'function' && currentStudioLocale()) || detected.locale || 'en',
             postalAddress: document.getElementById('regAddress').value.trim(),
             acceptTerms: document.getElementById('regTerms').checked
         };

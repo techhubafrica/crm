@@ -260,6 +260,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('orgAddress').value = org.postalAddress || '';
         $('orgLocale').value = org.locale || 'en';
         fillTimezones(org.timezone || 'UTC');
+        if (typeof bindStudioGeoFields === 'function') {
+            bindStudioGeoFields({ countryId: 'orgCountry', timezoneId: 'orgTimezone', phoneId: 'orgPhone' });
+        }
         const color = /^#[0-9a-f]{6}$/i.test(brand.brandColor || '') ? brand.brandColor : '#d76909';
         $('orgColor').value = color;
         $('orgColorCode').textContent = color;

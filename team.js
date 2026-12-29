@@ -386,6 +386,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof openStudioModal === 'function') openStudioModal('teamInviteModal', '#inviteName');
         });
     }
+    if (typeof bindStudioGeoFields === 'function') {
+        bindStudioGeoFields({ countryId: 'orgProfileCountry', timezoneId: 'orgProfileTimezone' });
+    }
     document.getElementById('teamInviteForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const department = (document.getElementById('inviteDepartment') || {}).value || '';

@@ -1445,6 +1445,279 @@ function holdNotice(node, ms) {
     }, ms || 6500);
 }
 
+const STUDIO_GEO_COUNTRIES = [
+    ['GH', 'Ghana', 'Africa/Accra', '+233', 'GHS'],
+    ['NG', 'Nigeria', 'Africa/Lagos', '+234', 'NGN'],
+    ['KE', 'Kenya', 'Africa/Nairobi', '+254', 'KES'],
+    ['ZA', 'South Africa', 'Africa/Johannesburg', '+27', 'USD'],
+    ['EG', 'Egypt', 'Africa/Cairo', '+20', 'USD'],
+    ['CI', 'Côte d’Ivoire', 'Africa/Abidjan', '+225', 'USD'],
+    ['SN', 'Senegal', 'Africa/Dakar', '+221', 'USD'],
+    ['UG', 'Uganda', 'Africa/Kampala', '+256', 'USD'],
+    ['TZ', 'Tanzania', 'Africa/Dar_es_Salaam', '+255', 'USD'],
+    ['RW', 'Rwanda', 'Africa/Kigali', '+250', 'USD'],
+    ['ET', 'Ethiopia', 'Africa/Addis_Ababa', '+251', 'USD'],
+    ['CM', 'Cameroon', 'Africa/Douala', '+237', 'USD'],
+    ['TG', 'Togo', 'Africa/Lome', '+228', 'USD'],
+    ['BJ', 'Benin', 'Africa/Porto-Novo', '+229', 'USD'],
+    ['BF', 'Burkina Faso', 'Africa/Ouagadougou', '+226', 'USD'],
+    ['SL', 'Sierra Leone', 'Africa/Freetown', '+232', 'USD'],
+    ['LR', 'Liberia', 'Africa/Monrovia', '+231', 'USD'],
+    ['GM', 'Gambia', 'Africa/Banjul', '+220', 'USD'],
+    ['ZM', 'Zambia', 'Africa/Lusaka', '+260', 'USD'],
+    ['ZW', 'Zimbabwe', 'Africa/Harare', '+263', 'USD'],
+    ['BW', 'Botswana', 'Africa/Gaborone', '+267', 'USD'],
+    ['NA', 'Namibia', 'Africa/Windhoek', '+264', 'USD'],
+    ['MW', 'Malawi', 'Africa/Blantyre', '+265', 'USD'],
+    ['MZ', 'Mozambique', 'Africa/Maputo', '+258', 'USD'],
+    ['AO', 'Angola', 'Africa/Luanda', '+244', 'USD'],
+    ['CD', 'DR Congo', 'Africa/Kinshasa', '+243', 'USD'],
+    ['MA', 'Morocco', 'Africa/Casablanca', '+212', 'USD'],
+    ['TN', 'Tunisia', 'Africa/Tunis', '+216', 'USD'],
+    ['DZ', 'Algeria', 'Africa/Algiers', '+213', 'USD'],
+    ['MU', 'Mauritius', 'Indian/Mauritius', '+230', 'USD'],
+    ['GB', 'United Kingdom', 'Europe/London', '+44', 'GBP'],
+    ['US', 'United States', 'America/New_York', '+1', 'USD'],
+    ['CA', 'Canada', 'America/Toronto', '+1', 'USD'],
+    ['FR', 'France', 'Europe/Paris', '+33', 'EUR'],
+    ['DE', 'Germany', 'Europe/Berlin', '+49', 'EUR'],
+    ['ES', 'Spain', 'Europe/Madrid', '+34', 'EUR'],
+    ['PT', 'Portugal', 'Europe/Lisbon', '+351', 'EUR'],
+    ['IT', 'Italy', 'Europe/Rome', '+39', 'EUR'],
+    ['NL', 'Netherlands', 'Europe/Amsterdam', '+31', 'EUR'],
+    ['BE', 'Belgium', 'Europe/Brussels', '+32', 'EUR'],
+    ['CH', 'Switzerland', 'Europe/Zurich', '+41', 'EUR'],
+    ['IE', 'Ireland', 'Europe/Dublin', '+353', 'EUR'],
+    ['SE', 'Sweden', 'Europe/Stockholm', '+46', 'EUR'],
+    ['NO', 'Norway', 'Europe/Oslo', '+47', 'EUR'],
+    ['DK', 'Denmark', 'Europe/Copenhagen', '+45', 'EUR'],
+    ['PL', 'Poland', 'Europe/Warsaw', '+48', 'EUR'],
+    ['RU', 'Russia', 'Europe/Moscow', '+7', 'USD'],
+    ['TR', 'Turkey', 'Europe/Istanbul', '+90', 'USD'],
+    ['AE', 'United Arab Emirates', 'Asia/Dubai', '+971', 'USD'],
+    ['SA', 'Saudi Arabia', 'Asia/Riyadh', '+966', 'USD'],
+    ['QA', 'Qatar', 'Asia/Qatar', '+974', 'USD'],
+    ['IN', 'India', 'Asia/Kolkata', '+91', 'USD'],
+    ['PK', 'Pakistan', 'Asia/Karachi', '+92', 'USD'],
+    ['CN', 'China', 'Asia/Shanghai', '+86', 'USD'],
+    ['JP', 'Japan', 'Asia/Tokyo', '+81', 'USD'],
+    ['KR', 'South Korea', 'Asia/Seoul', '+82', 'USD'],
+    ['SG', 'Singapore', 'Asia/Singapore', '+65', 'USD'],
+    ['MY', 'Malaysia', 'Asia/Kuala_Lumpur', '+60', 'USD'],
+    ['ID', 'Indonesia', 'Asia/Jakarta', '+62', 'USD'],
+    ['PH', 'Philippines', 'Asia/Manila', '+63', 'USD'],
+    ['AU', 'Australia', 'Australia/Sydney', '+61', 'USD'],
+    ['NZ', 'New Zealand', 'Pacific/Auckland', '+64', 'USD'],
+    ['BR', 'Brazil', 'America/Sao_Paulo', '+55', 'USD'],
+    ['MX', 'Mexico', 'America/Mexico_City', '+52', 'USD'],
+    ['CO', 'Colombia', 'America/Bogota', '+57', 'USD'],
+    ['AR', 'Argentina', 'America/Argentina/Buenos_Aires', '+54', 'USD'],
+    ['JM', 'Jamaica', 'America/Jamaica', '+1', 'USD']
+];
+
+const STUDIO_TZ_TO_CODE = {
+    'Africa/Accra': 'GH', 'Africa/Lagos': 'NG', 'Africa/Nairobi': 'KE', 'Africa/Johannesburg': 'ZA',
+    'Africa/Cairo': 'EG', 'Africa/Abidjan': 'CI', 'Africa/Dakar': 'SN', 'Africa/Kampala': 'UG',
+    'Africa/Dar_es_Salaam': 'TZ', 'Africa/Kigali': 'RW', 'Africa/Addis_Ababa': 'ET', 'Africa/Douala': 'CM',
+    'Africa/Lome': 'TG', 'Africa/Porto-Novo': 'BJ', 'Africa/Ouagadougou': 'BF', 'Africa/Freetown': 'SL',
+    'Africa/Monrovia': 'LR', 'Africa/Banjul': 'GM', 'Africa/Lusaka': 'ZM', 'Africa/Harare': 'ZW',
+    'Africa/Gaborone': 'BW', 'Africa/Windhoek': 'NA', 'Africa/Blantyre': 'MW', 'Africa/Maputo': 'MZ',
+    'Africa/Luanda': 'AO', 'Africa/Kinshasa': 'CD', 'Africa/Casablanca': 'MA', 'Africa/Tunis': 'TN',
+    'Africa/Algiers': 'DZ', 'Indian/Mauritius': 'MU',
+    'Europe/London': 'GB', 'Europe/Paris': 'FR', 'Europe/Berlin': 'DE', 'Europe/Madrid': 'ES',
+    'Europe/Lisbon': 'PT', 'Europe/Rome': 'IT', 'Europe/Amsterdam': 'NL', 'Europe/Brussels': 'BE',
+    'Europe/Zurich': 'CH', 'Europe/Dublin': 'IE', 'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO',
+    'Europe/Copenhagen': 'DK', 'Europe/Warsaw': 'PL', 'Europe/Moscow': 'RU', 'Europe/Istanbul': 'TR',
+    'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US',
+    'America/Phoenix': 'US', 'America/Detroit': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US',
+    'America/Toronto': 'CA', 'America/Vancouver': 'CA', 'America/Montreal': 'CA', 'America/Edmonton': 'CA',
+    'America/Sao_Paulo': 'BR', 'America/Mexico_City': 'MX', 'America/Bogota': 'CO', 'America/Argentina/Buenos_Aires': 'AR',
+    'America/Jamaica': 'JM', 'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Qatar': 'QA',
+    'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Karachi': 'PK', 'Asia/Shanghai': 'CN',
+    'Asia/Tokyo': 'JP', 'Asia/Seoul': 'KR', 'Asia/Singapore': 'SG', 'Asia/Kuala_Lumpur': 'MY',
+    'Asia/Jakarta': 'ID', 'Asia/Manila': 'PH', 'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU',
+    'Australia/Brisbane': 'AU', 'Australia/Perth': 'AU', 'Pacific/Auckland': 'NZ'
+};
+
+function studioGeoLookupCountry(countryNameOrCode) {
+    const q = String(countryNameOrCode || '').trim().toLowerCase();
+    if (!q) return null;
+    const hit = STUDIO_GEO_COUNTRIES.find((row) => row[0].toLowerCase() === q || row[1].toLowerCase() === q);
+    if (!hit) return null;
+    return { countryCode: hit[0], country: hit[1], timezone: hit[2], dialCode: hit[3], currency: hit[4] };
+}
+
+function studioDetectGeoSync() {
+    let timezone = '';
+    try {
+        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch { /* ignore */ }
+    let code = STUDIO_TZ_TO_CODE[timezone] || '';
+    if (!code) {
+        try {
+            const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            for (const tag of langs) {
+                const match = String(tag || '').match(/[-_]([A-Za-z]{2})\b/);
+                if (match) {
+                    const candidate = match[1].toUpperCase();
+                    if (studioGeoLookupCountry(candidate)) {
+                        code = candidate;
+                        break;
+                    }
+                }
+            }
+        } catch { /* ignore */ }
+    }
+    const serverGeo = window.__STUDIO_SERVER_GEO || null;
+    if (serverGeo && serverGeo.countryCode && (!code || timezone === 'UTC' || timezone === 'Etc/UTC' || !timezone)) {
+        code = serverGeo.countryCode;
+    }
+    let entry = studioGeoLookupCountry(code);
+    let country = entry ? entry.country : (serverGeo && serverGeo.country ? serverGeo.country : '');
+    if (!country && code && typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+        try {
+            country = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || '';
+        } catch { /* ignore */ }
+    }
+    let locale = 'en';
+    try {
+        const rawLang = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase();
+        if (/^(en|fr|es|pt|de|it|nl|pl|ru|tr|ar|hi|zh|ja|ko|sw|ha|id)$/.test(rawLang)) locale = rawLang;
+    } catch { /* ignore */ }
+    return {
+        countryCode: code || (serverGeo && serverGeo.countryCode) || '',
+        country: country || 'Ghana',
+        timezone: (timezone && timezone !== 'UTC' && timezone !== 'Etc/UTC') ? timezone : ((entry && entry.timezone) || (serverGeo && serverGeo.timezone) || 'Africa/Accra'),
+        dialCode: (entry && entry.dialCode) || (serverGeo && serverGeo.dialCode) || '+233',
+        currency: (entry && entry.currency) || (serverGeo && serverGeo.currency) || 'USD',
+        locale
+    };
+}
+
+let studioServerGeoPromise = null;
+
+async function studioDetectGeo() {
+    const local = studioDetectGeoSync();
+    if (!window.__STUDIO_SERVER_GEO && !studioServerGeoPromise) {
+        studioServerGeoPromise = (async () => {
+            try {
+                const url = typeof studioScriptUrl === 'function' ? studioScriptUrl('library.php?view=public_config') : 'library.php?view=public_config';
+                const res = await fetch(url, { cache: 'no-store', headers: { 'X-Studio-Key': LIBRARY_WRITE_KEY } });
+                const data = await res.json().catch(() => null);
+                if (data && data.geo) {
+                    window.__STUDIO_SERVER_GEO = data.geo;
+                }
+            } catch { /* ignore */ }
+            return window.__STUDIO_SERVER_GEO;
+        })();
+    }
+    try { await studioServerGeoPromise; } catch { /* ignore */ }
+    const merged = studioDetectGeoSync();
+    return {
+        countryCode: merged.countryCode || local.countryCode,
+        country: merged.country || local.country,
+        timezone: merged.timezone || local.timezone,
+        dialCode: merged.dialCode || local.dialCode,
+        currency: merged.currency || local.currency,
+        locale: merged.locale || local.locale
+    };
+}
+
+function ensureStudioCountryDatalist() {
+    let dl = document.getElementById('studioCountryList');
+    if (dl) return dl;
+    if (!document.body) return null;
+    dl = document.createElement('datalist');
+    dl.id = 'studioCountryList';
+    STUDIO_GEO_COUNTRIES.forEach((row) => {
+        const opt = document.createElement('option');
+        opt.value = row[1];
+        dl.appendChild(opt);
+    });
+    document.body.appendChild(dl);
+    return dl;
+}
+
+function bindStudioGeoFields({ countryId, timezoneId, phoneId, localeId, force = false } = {}) {
+    const countryEl = countryId ? document.getElementById(countryId) : null;
+    const tzEl = timezoneId ? document.getElementById(timezoneId) : null;
+    const phoneEl = phoneId ? document.getElementById(phoneId) : null;
+    const localeEl = localeId ? document.getElementById(localeId) : null;
+
+    if (countryEl && countryEl.tagName === 'INPUT') {
+        const dl = ensureStudioCountryDatalist();
+        if (dl) countryEl.setAttribute('list', dl.id);
+    }
+
+    const applyGeo = (geo) => {
+        if (!geo) return;
+        if (countryEl && (force || !String(countryEl.value || '').trim()) && geo.country) {
+            countryEl.value = geo.country;
+        }
+        if (tzEl && (force || !String(tzEl.value || '').trim() || tzEl.value === 'UTC') && geo.timezone) {
+            if (tzEl.tagName === 'SELECT') {
+                if (![...tzEl.options].some((o) => o.value === geo.timezone)) {
+                    const opt = document.createElement('option');
+                    opt.value = geo.timezone;
+                    opt.textContent = geo.timezone.replace(/_/g, ' ');
+                    tzEl.prepend(opt);
+                }
+                tzEl.value = geo.timezone;
+                if (typeof enhanceSelect === 'function') enhanceSelect(tzEl);
+            } else {
+                tzEl.value = geo.timezone;
+            }
+        }
+        if (phoneEl && !String(phoneEl.value || '').trim() && geo.dialCode) {
+            phoneEl.placeholder = `${geo.dialCode} 20 000 0000`;
+        }
+        if (localeEl && force && geo.locale && [...(localeEl.options || [])].some((o) => o.value === geo.locale)) {
+            localeEl.value = geo.locale;
+        }
+    };
+
+    // Instant synchronous fill from browser timezone/locale, then refine with Cloudflare server geo if blank
+    applyGeo(studioDetectGeoSync());
+    studioDetectGeo().then((geo) => {
+        if (countryEl && !countryEl.dataset.userEdited && (!countryEl.value || countryEl.value === 'Ghana' && geo.country !== 'Ghana' && window.__STUDIO_SERVER_GEO && window.__STUDIO_SERVER_GEO.country)) {
+            countryEl.value = geo.country;
+        }
+        if (tzEl && !tzEl.dataset.userEdited && (!tzEl.value || tzEl.value === 'UTC')) {
+            applyGeo(geo);
+        }
+    });
+
+    if (countryEl && !countryEl.dataset.geoBound) {
+        countryEl.dataset.geoBound = '1';
+        countryEl.addEventListener('input', () => {
+            countryEl.dataset.userEdited = '1';
+            const match = studioGeoLookupCountry(countryEl.value);
+            if (!match) return;
+            if (tzEl && !tzEl.dataset.userEdited && match.timezone) {
+                if (tzEl.tagName === 'SELECT') {
+                    if (![...tzEl.options].some((o) => o.value === match.timezone)) {
+                        const opt = document.createElement('option');
+                        opt.value = match.timezone;
+                        opt.textContent = match.timezone.replace(/_/g, ' ');
+                        tzEl.prepend(opt);
+                    }
+                    tzEl.value = match.timezone;
+                    if (typeof enhanceSelect === 'function') enhanceSelect(tzEl);
+                } else {
+                    tzEl.value = match.timezone;
+                }
+            }
+            if (phoneEl && !phoneEl.value && match.dialCode) {
+                phoneEl.placeholder = `${match.dialCode} 20 000 0000`;
+            }
+        });
+    }
+    if (tzEl && !tzEl.dataset.geoBound) {
+        tzEl.dataset.geoBound = '1';
+        tzEl.addEventListener('change', () => { tzEl.dataset.userEdited = '1'; });
+    }
+}
+
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if (!container) return;
