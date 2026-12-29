@@ -1961,7 +1961,9 @@ function studio_complete_password_reset($item) {
     $stmt->bind_param('sii', $hash, $now, $uid);
     $stmt->execute();
     studio_audit('account.password_updated', 'Completed first-login password update');
-    return array('ok' => true, 'mustReset' => false, 'workspace' => studio_workspace_summary());
+    $workspace = studio_workspace_public();
+    $workspace['email'] = (string) $me['email'];
+    return array('ok' => true, 'mustReset' => false, 'workspace' => $workspace);
 }
 
 function studio_subscribe($item) {
