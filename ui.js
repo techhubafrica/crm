@@ -340,11 +340,27 @@ function requireStudioAuth() {
     }
     try {
         const wsCheck = typeof readStudioWorkspace === 'function' ? readStudioWorkspace(authScope) : null;
+        if (wsCheck && wsCheck.user && wsCheck.user.mustReset === false) {
+            try { sessionStorage.removeItem('tha_must_reset'); } catch { /* ignore */ }
+        }
         const needsReset = sessionStorage.getItem('tha_must_reset') === '1'
             || Boolean(wsCheck && wsCheck.user && wsCheck.user.mustReset && wsCheck.role !== 'platform');
         if (needsReset && !(typeof studioPlatformViewingInstitution === 'function' && studioPlatformViewingInstitution())) {
             window.setTimeout(() => mountForcePasswordResetModal(), 60);
         }
+        document.addEventListener('tha-workspace', (ev) => {
+            const ws = ev && ev.detail;
+            if (ws && ws.user && ws.user.mustReset === false) {
+                try { sessionStorage.removeItem('tha_must_reset'); } catch { /* ignore */ }
+                const modal = document.getElementById('studioForceResetModal');
+                if (modal) {
+                    modal.remove();
+                    if (!document.querySelector('.sp-modal-backdrop:not([hidden])')) {
+                        document.body.classList.remove('has-sp-modal');
+                    }
+                }
+            }
+        });
     } catch {
         /* ignore */
     }
