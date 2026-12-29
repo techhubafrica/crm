@@ -19,7 +19,7 @@ const APP_PAGE_LABELS = {
     'recovery.html': 'Loading Recovery…',
     'institutions.html': 'Loading Institutions…',
     'settings.html': 'Loading Settings…',
-    'departments.html': 'Opening departments…',
+    'departments.html': 'Opening branches & units…',
     'help.html': 'Opening Help & Support…',
     'login.html': 'Returning to sign in…',
     'know.html': 'Opening relationships…',
@@ -1207,7 +1207,7 @@ function mountAppNav() {
             label: 'Directory',
             items: [
                 { id: 'people', href: 'people', key: 'nav.people', label: 'Directory' },
-                { id: 'departments', href: 'departments', icon: 'departments', key: 'nav.departments', label: 'Departments' },
+                { id: 'departments', href: 'departments', icon: 'departments', key: 'nav.departments', label: 'Branches & Units' },
                 { id: 'events', href: 'events', key: 'nav.audience', label: 'Audiences' }
             ]
         },
@@ -1642,7 +1642,7 @@ const STUDIO_PAGE_NAMES = {
     notifications: ['nav.notifications', 'Notifications'],
     insights: ['nav.insights', 'Reports'],
     people: ['nav.people', 'Directory'],
-    departments: ['nav.departments', 'Departments'],
+    departments: ['nav.departments', 'Branches & Units'],
     events: ['nav.audience', 'Audiences'],
     campaign: ['nav.campaign', 'Compose'],
     templates: ['nav.templates', 'Templates'],

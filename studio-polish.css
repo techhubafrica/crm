@@ -4425,3 +4425,565 @@ body.has-sp-modal {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
 }
+
+
+/* ==========================================================================
+   BRANCHES & UNITS — Subtabs, KPI Strip & Elevated Cards
+   ========================================================================== */
+.bu-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+.bu-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+.bu-hero-actions .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+/* KPI summary strip */
+.bu-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0 0 1.35rem;
+}
+.bu-kpi {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.15rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.bu-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(2, 128, 67, 0.16);
+    border-color: rgba(2, 128, 67, 0.24);
+}
+.bu-kpi-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.bu-kpi--branch .bu-kpi-ico { background: rgba(2, 128, 67, 0.11); color: #028043; }
+.bu-kpi--dept .bu-kpi-ico   { background: rgba(13, 148, 136, 0.11); color: #0f766e; }
+.bu-kpi--team .bu-kpi-ico   { background: rgba(2, 132, 199, 0.11); color: #0369a1; }
+.bu-kpi--people .bu-kpi-ico { background: rgba(79, 70, 229, 0.11); color: #4338ca; }
+.bu-kpi-body strong {
+    display: block;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0f172a;
+}
+.bu-kpi-body span {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #64748b;
+}
+
+/* Segmented subtabs */
+.bu-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    background: rgba(15, 23, 42, 0.045);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+.bu-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.58rem 1.05rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #475569;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.bu-tab:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.65);
+}
+.bu-tab.is-active {
+    background: #ffffff;
+    color: #028043;
+    box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(2, 128, 67, 0.15);
+}
+.bu-tab-count {
+    font-style: normal;
+    font-size: 0.74rem;
+    font-weight: 800;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.08);
+    color: #475569;
+}
+.bu-tab.is-active .bu-tab-count {
+    background: rgba(2, 128, 67, 0.13);
+    color: #028043;
+}
+
+/* Guidance banner */
+.bu-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 1.2rem;
+    margin-bottom: 1.15rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(2, 128, 67, 0.08), rgba(16, 185, 129, 0.05));
+    border: 1px solid rgba(2, 128, 67, 0.22);
+    flex-wrap: wrap;
+}
+.bu-banner-copy strong {
+    display: block;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #065f46;
+}
+.bu-banner-copy span {
+    display: block;
+    font-size: 0.85rem;
+    color: #334155;
+    margin-top: 0.12rem;
+}
+
+/* Toolbar & filters */
+.bu-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+.bu-search-wrap {
+    position: relative;
+    flex: 1 1 250px;
+    max-width: 360px;
+}
+.bu-search-wrap svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+.bu-search-wrap .bu-search {
+    padding-left: 38px;
+    height: 40px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+.bu-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+.bu-branch-filter {
+    height: 40px;
+    min-width: 170px;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 0.88rem;
+}
+.bu-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem;
+    border-radius: 11px;
+    background: rgba(15, 23, 42, 0.045);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+}
+.bu-pill {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 0.81rem;
+    font-weight: 700;
+    padding: 0.42rem 0.78rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.bu-pill:hover { color: #0f172a; }
+.bu-pill.is-active {
+    background: #ffffff;
+    color: #028043;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Card grid */
+.bu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.15rem;
+}
+
+@keyframes buCardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.bu-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.25rem 1.25rem 1.05rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.085);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    animation: buCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--bu-delay, 0ms);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+.bu-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #028043, #10b981);
+}
+.bu-card--campus::before     { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+.bu-card--department::before { background: linear-gradient(90deg, #028043, #34d399); }
+.bu-card--team::before       { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.bu-card--division::before   { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+
+.bu-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 34px -16px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(2, 128, 67, 0.10);
+    border-color: rgba(2, 128, 67, 0.25);
+}
+
+.bu-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.bu-card-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.bu-ico--branch     { background: rgba(2, 128, 67, 0.11); color: #028043; }
+.bu-ico--campus     { background: rgba(13, 148, 136, 0.12); color: #0f766e; }
+.bu-ico--department { background: rgba(5, 150, 105, 0.11); color: #047857; }
+.bu-ico--team       { background: rgba(2, 132, 199, 0.11); color: #0369a1; }
+.bu-ico--division   { background: rgba(79, 70, 229, 0.11); color: #4338ca; }
+
+.bu-kind-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.26rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.bu-kind--branch     { background: rgba(2, 128, 67, 0.10); color: #028043; }
+.bu-kind--campus     { background: rgba(13, 148, 136, 0.11); color: #0f766e; }
+.bu-kind--department { background: rgba(5, 150, 105, 0.10); color: #047857; }
+.bu-kind--team       { background: rgba(2, 132, 199, 0.10); color: #0369a1; }
+.bu-kind--division   { background: rgba(79, 70, 229, 0.10); color: #4338ca; }
+
+.bu-card-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+}
+.bu-card-title {
+    margin: 0;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #0f172a;
+    word-break: break-word;
+}
+.bu-card-sub {
+    margin: 0;
+    font-size: 0.83rem;
+    color: #64748b;
+}
+.bu-parent-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+}
+.bu-parent-row svg { color: #028043; flex-shrink: 0; }
+
+.bu-card-stats {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+.bu-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.65rem;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+/* Child unit chips inside Branch cards */
+.bu-child-chips {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px dashed rgba(15, 23, 42, 0.10);
+    min-height: 44px;
+}
+.bu-child-chip {
+    border: 1px solid rgba(2, 128, 67, 0.18);
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.bu-child-chip:hover {
+    background: #028043;
+    color: #ffffff;
+    border-color: #028043;
+}
+.bu-child--team { border-color: rgba(2, 132, 199, 0.24); color: #0369a1; }
+.bu-child--division { border-color: rgba(79, 70, 229, 0.24); color: #4338ca; }
+.bu-child--more { background: rgba(15, 23, 42, 0.06); border-color: transparent; color: #475569; }
+.bu-child-empty {
+    font-size: 0.79rem;
+    color: #94a3b8;
+    line-height: 1.4;
+}
+
+/* Card footer actions */
+.bu-card-foot {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.bu-card-foot-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+.bu-act-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    height: 32px;
+    padding: 0 0.7rem;
+    border-radius: 9px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.bu-act-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.18);
+}
+.bu-act-btn--accent {
+    background: rgba(2, 128, 67, 0.09);
+    border-color: rgba(2, 128, 67, 0.22);
+    color: #028043;
+}
+.bu-act-btn--accent:hover {
+    background: #028043;
+    border-color: #028043;
+    color: #ffffff;
+}
+.bu-card-foot-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+}
+.bu-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    background: #ffffff;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.bu-icon-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.18);
+}
+.bu-icon-btn.is-danger:hover {
+    background: rgba(220, 38, 38, 0.09);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.28);
+}
+
+/* Empty state */
+.bu-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.65rem;
+    padding: 3rem 1.5rem;
+    background: #ffffff;
+    border: 1.5px dashed rgba(15, 23, 42, 0.13);
+    border-radius: 20px;
+}
+.bu-empty-ico {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: rgba(2, 128, 67, 0.10);
+    color: #028043;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+}
+.bu-empty h3 {
+    margin: 0;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+.bu-empty p {
+    margin: 0 0 0.5rem;
+    max-width: 440px;
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* Members modal list */
+.bu-members-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-height: 360px;
+    overflow-y: auto;
+}
+.bu-member-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.bu-member-av {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(2, 128, 67, 0.13);
+    color: #028043;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.bu-member-info strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #0f172a;
+}
+.bu-member-info span {
+    display: block;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+@media (max-width: 980px) {
+    .bu-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .bu-kpis { grid-template-columns: 1fr; }
+    .bu-grid { grid-template-columns: 1fr; }
+    .bu-search-wrap { max-width: none; }
+}
