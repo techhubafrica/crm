@@ -4793,10 +4793,38 @@ function studio_support_rows($orgId) {
     return $messages;
 }
 
+function studio_support_typing_key($orgId, $role) {
+    return 'support_typing_' . ((int) $orgId) . '_' . ($role === 'platform' ? 'platform' : 'institution');
+}
+
+function studio_support_set_typing($orgId, $role, $active = true) {
+    $orgId = (int) $orgId;
+    if ($orgId < 1) {
+        return;
+    }
+    $key = studio_support_typing_key($orgId, $role);
+    db_meta_set($key, $active ? (string) db_now() : '0');
+}
+
+function studio_support_peer_typing($orgId, $viewerRole) {
+    $orgId = (int) $orgId;
+    if ($orgId < 1) {
+        return false;
+    }
+    $peerRole = $viewerRole === 'platform' ? 'institution' : 'platform';
+    $raw = db_meta_get(studio_support_typing_key($orgId, $peerRole));
+    $ts = (int) $raw;
+    if ($ts <= 0) {
+        return false;
+    }
+    return (db_now() - $ts) <= 6500;
+}
+
 function studio_support_thread($orgId) {
     studio_require_session();
+    $viewerRole = studio_actor_role() === 'platform' ? 'platform' : 'institution';
     $orgId = (int) $orgId;
-    if (studio_actor_role() !== 'platform') {
+    if ($viewerRole !== 'platform') {
         $orgId = studio_org_id();
     }
     if ($orgId < 1) {
@@ -4804,7 +4832,14 @@ function studio_support_thread($orgId) {
     }
     $ticket = function_exists('studio_ticket_get') ? studio_ticket_get($orgId) : null;
     $access = function_exists('studio_access_current') ? studio_access_current($orgId) : null;
-    return array('ok' => true, 'organizationId' => $orgId, 'messages' => studio_support_rows($orgId), 'ticket' => $ticket, 'access' => $access);
+    return array(
+        'ok' => true,
+        'organizationId' => $orgId,
+        'messages' => studio_support_rows($orgId),
+        'peerTyping' => studio_support_peer_typing($orgId, $viewerRole),
+        'ticket' => $ticket,
+        'access' => $access
+    );
 }
 
 function studio_support_send($item) {
@@ -4866,9 +4901,10 @@ function studio_support_send($item) {
             }
         }
     }
+    studio_support_set_typing($orgId, $role, false);
     studio_live_touch('support', $orgId);
     $ticket = function_exists('studio_ticket_get') ? studio_ticket_get($orgId) : null;
-    return array('ok' => true, 'organizationId' => $orgId, 'messages' => studio_support_rows($orgId), 'ticket' => $ticket);
+    return array('ok' => true, 'organizationId' => $orgId, 'messages' => studio_support_rows($orgId), 'peerTyping' => studio_support_peer_typing($orgId, $role), 'ticket' => $ticket);
 }
 
 function studio_support_inbox() {
@@ -4932,6 +4968,16 @@ function studio_dispatch($kind, $action, $body) {
             library_deny(400, $result['error']);
         }
         studio_emit($result);
+    }
+    if ($kind === 'support' && $action === 'typing') {
+        studio_require_session();
+        $role = studio_actor_role() === 'platform' ? 'platform' : 'institution';
+        $orgId = $role === 'platform' ? (int) (isset($body['organizationId']) ? $body['organizationId'] : 0) : studio_org_id();
+        $active = !isset($body['typing']) || !empty($body['typing']);
+        if ($orgId > 0) {
+            studio_support_set_typing($orgId, $role, $active);
+        }
+        studio_emit(array('ok' => true, 'peerTyping' => $orgId > 0 ? studio_support_peer_typing($orgId, $role) : false));
     }
     if ($kind === 'support' && $action === 'inbox') {
         studio_emit(studio_support_inbox());

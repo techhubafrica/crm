@@ -2283,34 +2283,74 @@ function mountSupportChat() {
         launch.querySelector('.sr-only').textContent = titleText;
     };
 
-    const paint = (messages) => {
+    const statusEl = root.querySelector('#supportStatus');
+    let lastTypingPing = 0;
+    let typingStopTimer = 0;
+
+    const paint = (messages, peerTyping = false) => {
         log.innerHTML = '';
         if (!messages || !messages.length) {
-            const empty = document.createElement('div');
-            empty.className = 'support-chat-empty';
-            const mark = document.createElement('span');
-            mark.className = 'support-chat-empty-mark';
-            mark.setAttribute('aria-hidden', 'true');
-            mark.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17.5 4.8 20v-3.4A7.2 7.2 0 1 1 12 19a7.4 7.4 0 0 1-4-.5z"></path></svg>';
-            const copy = document.createElement('p');
-            copy.textContent = typeof t === 'function' ? t('support.empty') : 'No messages yet. Tell us what you need and a platform admin will reply here.';
-            empty.append(mark, copy);
-            log.appendChild(empty);
-            return;
+            if (!peerTyping) {
+                const empty = document.createElement('div');
+                empty.className = 'support-chat-empty';
+                const mark = document.createElement('span');
+                mark.className = 'support-chat-empty-mark';
+                mark.setAttribute('aria-hidden', 'true');
+                mark.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17.5 4.8 20v-3.4A7.2 7.2 0 1 1 12 19a7.4 7.4 0 0 1-4-.5z"></path></svg>';
+                const copy = document.createElement('p');
+                copy.textContent = typeof t === 'function' ? t('support.empty') : 'No messages yet. Tell us what you need and a platform admin will reply here.';
+                empty.append(mark, copy);
+                log.appendChild(empty);
+            }
+        } else {
+            messages.forEach((message) => {
+                const row = document.createElement('p');
+                row.className = `support-bubble is-${message.role === 'platform' ? 'team' : 'mine'}`;
+                row.textContent = message.body;
+                log.appendChild(row);
+            });
         }
-        messages.forEach((message) => {
-            const row = document.createElement('p');
-            row.className = `support-bubble is-${message.role === 'platform' ? 'team' : 'mine'}`;
-            row.textContent = message.body;
-            log.appendChild(row);
-        });
+        if (peerTyping) {
+            const typing = document.createElement('div');
+            typing.className = 'support-bubble is-team is-typing';
+            typing.setAttribute('role', 'status');
+            typing.setAttribute('aria-label', 'Support team is typing');
+            typing.innerHTML = '<span class="sp-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+            log.appendChild(typing);
+        }
+        if (statusEl) {
+            statusEl.textContent = peerTyping ? 'Typing…' : (typeof t === 'function' ? t('support.status') : 'Replies in this chat');
+        }
         log.scrollTop = log.scrollHeight;
     };
+
+    const pingTyping = (active) => {
+        if (typeof postLibrary !== 'function') return;
+        const now = Date.now();
+        if (active && now - lastTypingPing < 2200) return;
+        lastTypingPing = active ? now : 0;
+        postLibrary({ kind: 'support', action: 'typing', typing: Boolean(active) }, { announce: false }).catch(() => {});
+    };
+
+    input.addEventListener('input', () => {
+        const hasText = input.value.trim().length > 0;
+        window.clearTimeout(typingStopTimer);
+        if (hasText) {
+            pingTyping(true);
+            typingStopTimer = window.setTimeout(() => pingTyping(false), 4500);
+        } else {
+            pingTyping(false);
+        }
+    });
+    input.addEventListener('blur', () => {
+        window.clearTimeout(typingStopTimer);
+        if (lastTypingPing) pingTyping(false);
+    });
 
     const refresh = async () => {
         if (typeof postLibrary !== 'function') return;
         const payload = await postLibrary({ kind: 'support', action: 'thread' }, { announce: false });
-        if (payload && Array.isArray(payload.messages)) paint(payload.messages);
+        if (payload && Array.isArray(payload.messages)) paint(payload.messages, Boolean(payload.peerTyping));
     };
     window.refreshStudioSupportChat = refresh;
 
@@ -2320,10 +2360,13 @@ function mountSupportChat() {
         root.classList.toggle('is-open', open);
         launch.setAttribute('aria-expanded', open ? 'true' : 'false');
         window.clearInterval(timer);
-        if (!open) return;
+        if (!open) {
+            if (lastTypingPing) pingTyping(false);
+            return;
+        }
         label();
         refresh();
-        timer = window.setInterval(refresh, 30000);
+        timer = window.setInterval(refresh, 3500);
         input.focus();
     };
 

@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="land.css?v=20261124tha16">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
-    <link rel="stylesheet" href="studio-polish.css?v=20261229g">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229h">
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
 </head>
 <body class="public-page landing is-app-loading">
@@ -743,7 +743,7 @@
     </div>
 
     <script src="config.js?v=20261229f"></script>
-    <script src="ui.js?v=20261229g"></script>
+    <script src="ui.js?v=20261229h"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
@@ -894,9 +894,38 @@
                 thread.scrollTop = thread.scrollHeight;
             }
 
+            let typingNode = null;
+            let replyTimer = 0;
+
+            function showTyping() {
+                clearTyping();
+                const wrap = document.createElement('div');
+                wrap.className = 'sp-ask-msg is-ai is-typing';
+                wrap.setAttribute('role', 'status');
+                wrap.setAttribute('aria-live', 'polite');
+                wrap.setAttribute('aria-label', 'Responding');
+                wrap.innerHTML = '<span class="sp-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+                typingNode = wrap;
+                thread.appendChild(wrap);
+                thread.scrollTop = thread.scrollHeight;
+            }
+
+            function clearTyping() {
+                if (typingNode && typingNode.parentNode) {
+                    typingNode.parentNode.removeChild(typingNode);
+                }
+                typingNode = null;
+            }
+
             function seedWelcome() {
                 if (thread.childElementCount > 0) return;
-                addBubble('ai', 'Hey there! 👋 Welcome to Campaign Studio. How is your day going? Feel free to say hi, chat, or pick a quick topic below whenever you are ready.', { chips: CHIPS });
+                showTyping();
+                window.setTimeout(() => {
+                    clearTyping();
+                    if (thread.childElementCount === 0) {
+                        addBubble('ai', 'Hey there! 👋 Welcome to Campaign Studio. How is your day going? Feel free to say hi, chat, or pick a quick topic below whenever you are ready.', { chips: CHIPS });
+                    }
+                }, 520);
             }
 
             let casualTurn = 0;
@@ -906,11 +935,16 @@
                 teamForm.hidden = true;
                 thread.hidden = false;
                 form.hidden = false;
+                window.clearTimeout(replyTimer);
+                clearTyping();
                 addBubble('you', q);
                 input.value = '';
+                showTyping();
                 const casual = CASUAL_REPLIES.find((c) => c.match.test(q));
                 const hit = ANSWERS.find((a) => a.match.test(q));
-                window.setTimeout(() => {
+                const delay = hit ? 920 : (casual ? 760 : 880);
+                replyTimer = window.setTimeout(() => {
+                    clearTyping();
                     if (casual && !hit) {
                         const text = casual.replies[casualTurn % casual.replies.length];
                         casualTurn += 1;
@@ -923,7 +957,7 @@
                             chips: CHIPS.slice(0, 2)
                         });
                     }
-                }, 200);
+                }, delay);
             }
 
             function openModal() {

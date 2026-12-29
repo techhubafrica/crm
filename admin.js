@@ -1308,7 +1308,19 @@ function setSupportOpen(open) {
     if (thread) thread.classList.toggle('is-open', Boolean(open));
 }
 
-function paintSupportMessages(messages) {
+let supportPollTimer = 0;
+let adminSupportTypingPing = 0;
+let adminSupportTypingStop = 0;
+
+function pingAdminSupportTyping(active) {
+    if (!supportOrgId || typeof postLibrary !== 'function') return;
+    const now = Date.now();
+    if (active && now - adminSupportTypingPing < 2200) return;
+    adminSupportTypingPing = active ? now : 0;
+    postLibrary({ kind: 'support', action: 'typing', organizationId: supportOrgId, typing: Boolean(active) }, { announce: false }).catch(() => {});
+}
+
+function paintSupportMessages(messages, peerTyping = false) {
     const log = document.getElementById('adminSupportLog');
     if (!log) return;
     log.innerHTML = '';
@@ -1324,6 +1336,14 @@ function paintSupportMessages(messages) {
         row.append(who, body);
         log.appendChild(row);
     });
+    if (peerTyping) {
+        const typing = document.createElement('div');
+        typing.className = 'support-bubble is-team is-typing';
+        typing.setAttribute('role', 'status');
+        typing.setAttribute('aria-label', 'Institution is typing');
+        typing.innerHTML = '<span class="sp-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+        log.appendChild(typing);
+    }
     if (!log.children.length) {
         const empty = document.createElement('p');
         empty.className = 'support-chat-empty';
@@ -1332,11 +1352,17 @@ function paintSupportMessages(messages) {
             : 'Choose an institution to read the conversation.';
         log.appendChild(empty);
     }
+    const meta = document.getElementById('adminSupportMeta');
+    if (meta && supportOrgId) {
+        const active = document.querySelector(`.support-thread-btn[data-org="${supportOrgId}"]`);
+        meta.textContent = peerTyping ? 'Typing…' : (active && active.classList.contains('is-waiting') ? 'Waiting for a reply' : 'Conversation');
+    }
     log.scrollTop = log.scrollHeight;
 }
 
 async function openSupportThread(orgId) {
     supportOrgId = Number(orgId) || 0;
+    window.clearInterval(supportPollTimer);
     document.querySelectorAll('.support-thread-btn').forEach((button) => {
         button.classList.toggle('is-on', Number(button.dataset.org) === supportOrgId);
     });
@@ -1351,7 +1377,15 @@ async function openSupportThread(orgId) {
     if (meta) meta.textContent = active && active.classList.contains('is-waiting') ? 'Waiting for a reply' : 'Conversation';
     setSupportOpen(true);
     const payload = await postLibrary({ kind: 'support', action: 'thread', organizationId: supportOrgId }, { announce: false });
-    paintSupportMessages(payload && payload.messages);
+    paintSupportMessages(payload && payload.messages, Boolean(payload && payload.peerTyping));
+    supportPollTimer = window.setInterval(async () => {
+        const view = document.querySelector('.admin-view[data-admin-view="support"]');
+        if (!supportOrgId || !view || view.hidden) return;
+        const fresh = await postLibrary({ kind: 'support', action: 'thread', organizationId: supportOrgId }, { announce: false }).catch(() => null);
+        if (fresh && Array.isArray(fresh.messages)) {
+            paintSupportMessages(fresh.messages, Boolean(fresh.peerTyping));
+        }
+    }, 3500);
     return payload;
 }
 
@@ -1394,7 +1428,7 @@ async function paintSupportInbox() {
         button.classList.toggle('is-on', Number(button.dataset.org) === supportOrgId);
     });
     const fresh = await postLibrary({ kind: 'support', action: 'thread', organizationId: supportOrgId }, { announce: false });
-    paintSupportMessages(fresh && fresh.messages);
+    paintSupportMessages(fresh && fresh.messages, Boolean(fresh && fresh.peerTyping));
 }
 
 async function loadAdmin() {
@@ -2291,6 +2325,23 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         });
     }
+    const adminSupInput = document.getElementById('adminSupportInput');
+    if (adminSupInput) {
+        adminSupInput.addEventListener('input', () => {
+            const hasText = adminSupInput.value.trim().length > 0;
+            window.clearTimeout(adminSupportTypingStop);
+            if (hasText) {
+                pingAdminSupportTyping(true);
+                adminSupportTypingStop = window.setTimeout(() => pingAdminSupportTyping(false), 4500);
+            } else {
+                pingAdminSupportTyping(false);
+            }
+        });
+        adminSupInput.addEventListener('blur', () => {
+            window.clearTimeout(adminSupportTypingStop);
+            if (adminSupportTypingPing) pingAdminSupportTyping(false);
+        });
+    }
     document.getElementById('adminSupportForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const input = document.getElementById('adminSupportInput');
@@ -2300,6 +2351,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (!body) return;
+        adminSupportTypingPing = 0;
         const payload = await postLibrary({ kind: 'support', action: 'send', item: { body, organizationId: supportOrgId } }, { announce: true });
         if (!payload) return;
         input.value = '';
