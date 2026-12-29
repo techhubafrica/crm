@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const here = typeof pageFileName === 'function' ? pageFileName(window.location.href) : '';
     const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
     const away = typeof platformAwayFromHome === 'function' && platformAwayFromHome();
-    if (here === 'notifications' && workspace && workspace.role === 'platform' && !away) {
+    if ((here === 'notifications' || here === 'notifications.html') && workspace && workspace.role === 'platform' && !away) {
         window.location.replace('admin#notifications');
         return;
     }

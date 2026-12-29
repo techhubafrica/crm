@@ -398,36 +398,59 @@ function buildPlatformSettings() {
         head.appendChild(copy);
         section.appendChild(head);
 
-        if (panel.groups && panel.groups.length > 1) {
-            const toc = platSetEl('nav', 'set-toc');
-            panel.groups.forEach((group) => {
-                const chip = platSetEl('button', '', group.title);
-                chip.type = 'button';
-                chip.addEventListener('click', () => {
-                    const node = section.querySelector(`[data-group="${group.title}"]`);
-                    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-                toc.appendChild(chip);
-            });
-            section.appendChild(toc);
-        }
-
+        const hasGroups = panel.groups && panel.groups.length > 0;
         const form = document.createElement('form');
         form.className = 'set-form';
         form.dataset.platForm = panel.id;
-        (panel.groups || []).forEach((group, index) => {
-            const box = platSetEl('fieldset', index ? 'set-sub' : 'set-cluster');
-            box.setAttribute('data-group', group.title);
-            box.appendChild(platSetEl('h3', '', group.title));
-            if (group.hint) box.appendChild(platSetEl('p', 'field-hint', group.hint));
-            const grid = platSetEl('div', 'set-grid');
-            (group.fields || []).forEach((field) => grid.appendChild(platSetField(field, panel.id)));
-            box.appendChild(grid);
-            form.appendChild(box);
-        });
+
+        if (panel.groups && panel.groups.length > 1 && !panel.platformMail) {
+            const tabRow = platSetEl('div', 'sp-config-tabs');
+            tabRow.setAttribute('role', 'tablist');
+            const boxes = [];
+            panel.groups.forEach((group, index) => {
+                const box = platSetEl('fieldset', 'set-cluster sp-config-pane');
+                box.setAttribute('data-group', group.title);
+                box.hidden = index !== 0;
+                box.appendChild(platSetEl('h3', '', group.title));
+                if (group.hint) box.appendChild(platSetEl('p', 'field-hint', group.hint));
+                const grid = platSetEl('div', 'set-grid');
+                (group.fields || []).forEach((field) => grid.appendChild(platSetField(field, panel.id)));
+                box.appendChild(grid);
+                boxes.push(box);
+
+                const tab = document.createElement('button');
+                tab.type = 'button';
+                tab.className = 'sp-config-tab' + (index === 0 ? ' is-active' : '');
+                tab.setAttribute('role', 'tab');
+                tab.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+                tab.innerHTML = `<strong>${group.title}</strong><span>${(group.fields || []).length} settings</span>`;
+                tab.addEventListener('click', () => {
+                    tabRow.querySelectorAll('.sp-config-tab').forEach((b, i) => {
+                        const on = i === index;
+                        b.classList.toggle('is-active', on);
+                        b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    });
+                    boxes.forEach((b, i) => { b.hidden = i !== index; });
+                });
+                tabRow.appendChild(tab);
+            });
+            section.appendChild(tabRow);
+            boxes.forEach((b) => form.appendChild(b));
+        } else {
+            (panel.groups || []).forEach((group, index) => {
+                const box = platSetEl('fieldset', index ? 'set-sub' : 'set-cluster');
+                box.setAttribute('data-group', group.title);
+                box.appendChild(platSetEl('h3', '', group.title));
+                if (group.hint) box.appendChild(platSetEl('p', 'field-hint', group.hint));
+                const grid = platSetEl('div', 'set-grid');
+                (group.fields || []).forEach((field) => grid.appendChild(platSetField(field, panel.id)));
+                box.appendChild(grid);
+                form.appendChild(box);
+            });
+        }
         if (panel.platformMail) section.appendChild(buildPlatformEmailStudio());
         if (panel.payments) section.appendChild(buildPaymentSettingsForm());
-        if (panel.groups && panel.groups.length) {
+        if (hasGroups) {
             const actions = platSetEl('div', 'set-actions');
             const save = platSetEl('button', 'btn-primary', 'Save');
             save.type = 'submit';
@@ -498,7 +521,35 @@ function buildPlatformEmailStudio() {
     `;
     wrap.appendChild(banner);
 
-    // 1. Sending & Public Receiving Identity Form
+    // Sub-tabs for Platform Email Studio: SMTP Server vs Sending & Contact Routing
+    const mailTabs = platSetEl('div', 'sp-config-tabs');
+    mailTabs.setAttribute('role', 'tablist');
+    const smtpTabBtn = document.createElement('button');
+    smtpTabBtn.type = 'button';
+    smtpTabBtn.className = 'sp-config-tab is-active';
+    smtpTabBtn.innerHTML = '<strong>Mail Server &amp; SMTP</strong><span>Gmail App Password or Own Domain</span>';
+    const routeTabBtn = document.createElement('button');
+    routeTabBtn.type = 'button';
+    routeTabBtn.className = 'sp-config-tab';
+    routeTabBtn.innerHTML = '<strong>Sending &amp; Contact Routing</strong><span>From email, Contact Us &amp; Support inbox</span>';
+    mailTabs.append(smtpTabBtn, routeTabBtn);
+    wrap.appendChild(mailTabs);
+
+    const smtpTabPane = platSetEl('div', 'sp-config-pane');
+    const routeTabPane = platSetEl('div', 'sp-config-pane');
+    routeTabPane.hidden = true;
+
+    const showMailTab = (which) => {
+        const isSmtp = which !== 'routing';
+        smtpTabBtn.classList.toggle('is-active', isSmtp);
+        routeTabBtn.classList.toggle('is-active', !isSmtp);
+        smtpTabPane.hidden = !isSmtp;
+        routeTabPane.hidden = isSmtp;
+    };
+    smtpTabBtn.addEventListener('click', () => showMailTab('smtp'));
+    routeTabBtn.addEventListener('click', () => showMailTab('routing'));
+
+    // 1. Sending & Public Receiving Identity Form (inside Routing pane)
     const idForm = document.createElement('form');
     idForm.className = 'set-form';
     idForm.id = 'pmIdentityForm';
@@ -585,23 +636,33 @@ function buildPlatformEmailStudio() {
         const mark = document.getElementById('pmIdentitySaved');
         if (mark) { mark.hidden = false; window.setTimeout(() => { mark.hidden = true; }, 2400); }
     });
-    wrap.appendChild(idForm);
+    routeTabPane.appendChild(idForm);
 
-    // 2. Succession-style Quick Gmail vs Own Domain Assistant + Setup Guides
+    // 2. Succession-style Quick Gmail vs Own Domain Assistant + Setup Guides (inside SMTP pane)
     const assistHost = platSetEl('div', 'mail-assist-host');
     assistHost.id = 'pmAssistHost';
-    wrap.appendChild(assistHost);
+    smtpTabPane.appendChild(assistHost);
 
-    // 3. Custom / Own Domain SMTP Form
+    // 3. Custom / Own Domain SMTP Form (with Provider Dropdown)
     const smtpForm = document.createElement('form');
     smtpForm.className = 'set-form';
     smtpForm.id = 'pmSmtpForm';
     smtpForm.autocomplete = 'off';
+    const domainGuides = Array.isArray(window.STUDIO_MAIL_GUIDES)
+        ? window.STUDIO_MAIL_GUIDES.filter((g) => g.category === 'domain')
+        : [];
+    const providerOptsHtml = domainGuides.map((g) => `<option value="${g.id}">${g.host ? `${g.name} — ${g.host}` : g.name}</option>`).join('');
     smtpForm.innerHTML = `
         <fieldset class="set-sub">
-            <h3>Platform SMTP server (Own Domain / cPanel / GoDaddy / Namecheap / Hostinger / Zoho)</h3>
-            <p class="field-hint">Credentials are verified live against your mail server and stored only on the server.</p>
+            <h3>Connect your mail server (Own Domain / Custom SMTP)</h3>
+            <p class="field-hint">Choose your provider below to auto-fill host, port, and security. Credentials are verified live and stored strictly on the server.</p>
             <input type="hidden" id="pmProvider" value="webmail">
+            <div class="set-grid" style="margin-bottom:0.85rem;">
+                <label class="set-field set-span-2">
+                    <span>Mail / hosting provider</span>
+                    <select class="modern-input" id="pmProviderSelect">${providerOptsHtml}</select>
+                </label>
+            </div>
             <div class="set-grid set-grid-4">
                 <label class="set-field set-span-2">
                     <span>SMTP host</span>
@@ -633,6 +694,17 @@ function buildPlatformEmailStudio() {
             </div>
         </fieldset>
     `;
+    const pmSel = smtpForm.querySelector('#pmProviderSelect');
+    if (pmSel) {
+        pmSel.addEventListener('change', () => {
+            const g = domainGuides.find((x) => x.id === pmSel.value);
+            if (!g) return;
+            smtpForm.querySelector('#pmProvider').value = g.provider || 'webmail';
+            smtpForm.querySelector('#pmHost').value = g.host || '';
+            smtpForm.querySelector('#pmPort').value = String(g.port || 587);
+            smtpForm.querySelector('#pmEnc').value = g.encryption === 'ssl' ? 'ssl' : 'tls';
+        });
+    }
     smtpForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (typeof adminPost !== 'function') return;
@@ -662,7 +734,7 @@ function buildPlatformEmailStudio() {
             btn.disabled = false;
         }
     });
-    wrap.appendChild(smtpForm);
+    smtpTabPane.appendChild(smtpForm);
 
     // 4. Send Test Email Strip
     const testStrip = platSetEl('div', 'test-strip');
@@ -688,7 +760,8 @@ function buildPlatformEmailStudio() {
             btn.disabled = false;
         }
     });
-    wrap.appendChild(testStrip);
+    smtpTabPane.appendChild(testStrip);
+    wrap.append(smtpTabPane, routeTabPane);
 
     // Mount Succession-style assistant with strict Gmail vs Own Domain isolation
     if (typeof mountMailSetupAssistant === 'function') {
@@ -921,29 +994,54 @@ function buildPaymentSettingsForm() {
     form.className = 'set-form';
     form.id = 'platPayForm';
 
-    // Currency & Gateway overview
-    const topBox = platSetEl('fieldset', 'set-cluster');
-    topBox.appendChild(platSetEl('h3', '', 'Billing currency & online gateways'));
-    topBox.appendChild(platSetEl('p', 'field-hint', 'Plan prices are charged in this currency. Enable any combination of Paystack, Stripe, Mobile Money, and Bank Transfer.'));
-    const topGrid = platSetEl('div', 'set-grid');
-    const currencyWrap = platSetEl('label', 'set-field');
-    currencyWrap.appendChild(platSetEl('span', '', 'Charge currency'));
-    const currency = document.createElement('select');
-    currency.className = 'modern-input';
-    currency.id = 'platPayCurrency';
-    ['USD', 'GHS', 'NGN', 'KES', 'EUR', 'GBP'].forEach((code) => {
-        const option = document.createElement('option');
-        option.value = code;
-        option.textContent = code;
-        currency.appendChild(option);
-    });
-    currencyWrap.appendChild(currency);
-    topGrid.appendChild(currencyWrap);
-    topBox.appendChild(topGrid);
-    form.appendChild(topBox);
+    // Aligned clickable payment method selector cards
+    const methodBar = platSetEl('div', 'sp-pay-method-grid');
+    methodBar.setAttribute('role', 'tablist');
+    methodBar.setAttribute('aria-label', 'Payment methods');
+
+    const methodDefs = [
+        {
+            id: 'paystack',
+            name: 'Paystack',
+            sub: 'MoMo, Cards & Bank',
+            badgeId: 'pmBadgePaystack',
+            icon: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'
+        },
+        {
+            id: 'stripe',
+            name: 'Stripe',
+            sub: 'International Cards',
+            badgeId: 'pmBadgeStripe',
+            icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5c0-1.1 1.5-2 3.5-2s3.5.9 3.5 2-1.5 2-3.5 2.5-3.5 1.4-3.5 2.5 1.5 2 3.5 2 3.5-.9 3.5-2"/>'
+        },
+        {
+            id: 'momo',
+            name: 'Mobile Money',
+            sub: 'MTN / Telecel / AT',
+            badgeId: 'pmBadgeMomo',
+            icon: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/>'
+        },
+        {
+            id: 'bank',
+            name: 'Bank Transfer',
+            sub: 'Wire & Invoice',
+            badgeId: 'pmBadgeBank',
+            icon: '<path d="M3 21h18M4 10h16M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8"/>'
+        },
+        {
+            id: 'currency',
+            name: 'Currency',
+            sub: 'Default Billing',
+            badgeId: 'pmBadgeCurrency',
+            icon: '<circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 9.5a3 2.2 0 1 0-3 2.5 3 2.2 0 1 1-3 2.5"/>'
+        }
+    ];
+
+    const panes = {};
 
     // Paystack
-    const psBox = platSetEl('fieldset', 'set-sub');
+    const psBox = platSetEl('fieldset', 'set-cluster sp-config-pane');
+    psBox.dataset.payPane = 'paystack';
     psBox.appendChild(platSetEl('h3', '', 'Paystack (Mobile Money, Cards & Bank)'));
     const psGrid = platSetEl('div', 'set-grid');
     psGrid.appendChild(payToggleRow('platPaystackEnabled', 'Enable Paystack checkout', 'Accept MTN MoMo, Telecel Cash, AirtelTigo, Visa, Mastercard, and local bank payments automatically.'));
@@ -962,10 +1060,12 @@ function buildPaymentSettingsForm() {
     psGrid.appendChild(paystackHook);
     psGrid.appendChild(payToggleRow('platPaystackClear', 'Remove the saved Paystack secret'));
     psBox.appendChild(psGrid);
-    form.appendChild(psBox);
+    panes.paystack = psBox;
 
     // Stripe
-    const stBox = platSetEl('fieldset', 'set-sub');
+    const stBox = platSetEl('fieldset', 'set-cluster sp-config-pane');
+    stBox.dataset.payPane = 'stripe';
+    stBox.hidden = true;
     stBox.appendChild(platSetEl('h3', '', 'Stripe (International Cards)'));
     const stGrid = platSetEl('div', 'set-grid');
     stGrid.appendChild(payToggleRow('platStripeEnabled', 'Enable Stripe checkout', 'Accept international Visa, Mastercard, and Apple/Google Pay via Stripe Checkout.'));
@@ -986,10 +1086,12 @@ function buildPaymentSettingsForm() {
     stGrid.appendChild(payToggleRow('platStripeClear', 'Remove the saved Stripe secret'));
     stGrid.appendChild(payToggleRow('platStripeWebhookClear', 'Remove the saved Stripe webhook secret'));
     stBox.appendChild(stGrid);
-    form.appendChild(stBox);
+    panes.stripe = stBox;
 
     // Mobile Money (Direct / Manual)
-    const mmBox = platSetEl('fieldset', 'set-sub');
+    const mmBox = platSetEl('fieldset', 'set-cluster sp-config-pane');
+    mmBox.dataset.payPane = 'momo';
+    mmBox.hidden = true;
     mmBox.appendChild(platSetEl('h3', '', 'Direct Mobile Money (MTN MoMo / Telecel / AirtelTigo)'));
     const mmGrid = platSetEl('div', 'set-grid');
     mmGrid.appendChild(payToggleRow('platMomoEnabled', 'Enable direct Mobile Money instructions on checkout', 'Displays your MoMo merchant/wallet number directly to institutions upgrading their plan.'));
@@ -998,10 +1100,12 @@ function buildPaymentSettingsForm() {
     mmGrid.appendChild(payField('Mobile Money number / Merchant ID', 'platMomoNumber', 'text', '', '024 000 0000'));
     mmGrid.appendChild(payField('Payment instructions', 'platMomoInstructions', 'textarea', 'Shown to institutions during checkout.'));
     mmBox.appendChild(mmGrid);
-    form.appendChild(mmBox);
+    panes.momo = mmBox;
 
     // Bank Transfer
-    const bkBox = platSetEl('fieldset', 'set-sub');
+    const bkBox = platSetEl('fieldset', 'set-cluster sp-config-pane');
+    bkBox.dataset.payPane = 'bank';
+    bkBox.hidden = true;
     bkBox.appendChild(platSetEl('h3', '', 'Bank Transfer / Invoice'));
     const bkGrid = platSetEl('div', 'set-grid');
     bkGrid.appendChild(payToggleRow('platBankEnabled', 'Enable Bank Transfer details on checkout', 'Displays your institutional bank account for wire or local transfers.'));
@@ -1012,7 +1116,78 @@ function buildPaymentSettingsForm() {
     bkGrid.appendChild(payField('Transfer instructions', 'platBankInstructions', 'textarea', ''));
     bkGrid.appendChild(payField('General billing / invoice note', 'platManualNote', 'textarea', 'Optional extra note displayed on the checkout screen.'));
     bkBox.appendChild(bkGrid);
-    form.appendChild(bkBox);
+    panes.bank = bkBox;
+
+    // Currency & Billing Defaults
+    const curBox = platSetEl('fieldset', 'set-cluster sp-config-pane');
+    curBox.dataset.payPane = 'currency';
+    curBox.hidden = true;
+    curBox.appendChild(platSetEl('h3', '', 'Billing currency & checkout defaults'));
+    curBox.appendChild(platSetEl('p', 'field-hint', 'Plan prices across public pricing, billing, and checkout are displayed and charged in this currency.'));
+    const curGrid = platSetEl('div', 'set-grid');
+    const currencyWrap = platSetEl('label', 'set-field');
+    currencyWrap.appendChild(platSetEl('span', '', 'Charge currency'));
+    const currency = document.createElement('select');
+    currency.className = 'modern-input';
+    currency.id = 'platPayCurrency';
+    ['USD', 'GHS', 'NGN', 'KES', 'EUR', 'GBP'].forEach((code) => {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = code;
+        currency.appendChild(option);
+    });
+    currencyWrap.appendChild(currency);
+    curGrid.appendChild(currencyWrap);
+    curBox.appendChild(curGrid);
+    panes.currency = curBox;
+
+    const showMethod = (id) => {
+        methodBar.querySelectorAll('.sp-pay-method-card').forEach((btn) => {
+            const on = btn.dataset.method === id;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        Object.keys(panes).forEach((k) => { panes[k].hidden = k !== id; });
+    };
+
+    methodDefs.forEach((m, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'sp-pay-method-card' + (idx === 0 ? ' is-active' : '');
+        card.dataset.method = m.id;
+        card.setAttribute('role', 'tab');
+        card.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        card.innerHTML = `
+            <span class="sp-pay-method-top">
+                <span class="sp-pay-method-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg></span>
+                <em class="sp-pay-badge" id="${m.badgeId}">—</em>
+            </span>
+            <strong>${m.name}</strong>
+            <small>${m.sub}</small>
+        `;
+        card.addEventListener('click', () => showMethod(m.id));
+        methodBar.appendChild(card);
+    });
+
+    form.appendChild(methodBar);
+    Object.values(panes).forEach((p) => form.appendChild(p));
+
+    const syncPayBadges = () => {
+        const setB = (id, on, text) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text || (on ? 'Enabled' : 'Off');
+            el.classList.toggle('is-on', Boolean(on));
+        };
+        setB('pmBadgePaystack', document.getElementById('platPaystackEnabled')?.checked);
+        setB('pmBadgeStripe', document.getElementById('platStripeEnabled')?.checked);
+        setB('pmBadgeMomo', document.getElementById('platMomoEnabled')?.checked);
+        setB('pmBadgeBank', document.getElementById('platBankEnabled')?.checked);
+        const c = document.getElementById('platPayCurrency')?.value || 'USD';
+        setB('pmBadgeCurrency', true, c);
+    };
+    form.addEventListener('change', syncPayBadges);
+    form._syncPayBadges = syncPayBadges;
 
     const actions = platSetEl('div', 'set-actions');
     const save = platSetEl('button', 'btn-primary', 'Save payment methods');
@@ -1102,6 +1277,8 @@ function fillPaymentSettings(gateways) {
     setV('platBankInstructions', gateways.bankInstructions || '');
     setV('platManualNote', gateways.manualNote || '');
     ['platPaystackClear', 'platStripeClear', 'platStripeWebhookClear'].forEach((id) => setC(id, false));
+    const payForm = document.getElementById('platPayForm');
+    if (payForm && typeof payForm._syncPayBadges === 'function') payForm._syncPayBadges();
 }
 
 function loadPaymentSettings() {

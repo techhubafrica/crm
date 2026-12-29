@@ -2438,7 +2438,7 @@ function studio_institution_dashboard() {
     );
 }
 
-function studio_switch_org($orgId) {
+function studio_switch_org($orgId, $newTab = false) {
     studio_require_platform();
     $orgId = (int) $orgId;
     $org = studio_public_org($orgId);
@@ -2449,15 +2449,36 @@ function studio_switch_org($orgId) {
     if ($token === '') {
         return array('ok' => false, 'error' => 'Sign in again to switch institution.');
     }
-    $stmt = db()->prepare('UPDATE studio_sessions SET organization_id = ? WHERE token = ?');
-    $stmt->bind_param('is', $orgId, $token);
-    $stmt->execute();
-    studio_set_org($orgId);
+    $homeOrg = function_exists('studio_home_org') ? (int) studio_home_org() : 1;
+    $viewToken = '';
+    if ($newTab) {
+        $viewToken = bin2hex(random_bytes(24));
+        $now = db_now();
+        $expires = $now + (12 * 3600000);
+        $userId = studio_actor_id();
+        $ip = studio_client_ip();
+        $ua = function_exists('studio_client_ua') ? studio_client_ua() : '';
+        $ins = db()->prepare(
+            'INSERT INTO studio_sessions (token, user_id, organization_id, created_at, expires_at, ip, user_agent, last_seen)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $ins->bind_param('siiiissi', $viewToken, $userId, $orgId, $now, $expires, $ip, $ua, $now);
+        $ins->execute();
+    } else {
+        $stmt = db()->prepare('UPDATE studio_sessions SET organization_id = ? WHERE token = ?');
+        $stmt->bind_param('is', $orgId, $token);
+        $stmt->execute();
+        studio_set_org($orgId);
+    }
     studio_audit('institution.switch', $org['name']);
-    if (function_exists('studio_notify')) {
+    if ($orgId > 1 && $orgId !== $homeOrg && function_exists('studio_notify')) {
         studio_notify($orgId, 0, 'access', 'A platform administrator opened your workspace', 'This visit is on your audit log. You can review it in Help.', 'help#audit');
     }
-    return array('ok' => true, 'organization' => $org);
+    $out = array('ok' => true, 'organization' => $org);
+    if ($viewToken !== '') {
+        $out['viewToken'] = $viewToken;
+    }
+    return $out;
 }
 
 function studio_org_json_for($orgId, $column) {
@@ -4834,7 +4855,7 @@ function studio_dispatch($kind, $action, $body) {
         studio_emit($result);
     }
     if ($kind === 'orgs' && $action === 'switch') {
-        $result = studio_switch_org(isset($body['id']) ? $body['id'] : 0);
+        $result = studio_switch_org(isset($body['id']) ? $body['id'] : 0, !empty($body['newTab']));
         if (empty($result['ok'])) {
             library_deny(400, $result['error']);
         }
@@ -5250,11 +5271,18 @@ function studio_org_profile($orgId = 0, $fresh = false) {
         $problem = $ready ? '' : 'The platform mail relay is not configured. Add the SMTP login and key in Platform Settings → Email & Contact.';
     }
 
+    $senderEmails = studio_clean_sender_emails(
+        isset($raw['senderEmails']) ? $raw['senderEmails'] : array(),
+        $effectiveFrom,
+        $fromEmail
+    );
+
     $profile = array(
         'organizationId' => $orgId,
         'organizationName' => $orgName,
         'fromName' => $fromName,
         'fromEmail' => $fromEmail,
+        'senderEmails' => $senderEmails,
         'replyTo' => $replyTo,
         'noreplyEmail' => $noreply,
         'deliveryMode' => $mode,
@@ -5275,10 +5303,32 @@ function studio_org_profile($orgId = 0, $fresh = false) {
     return $profile;
 }
 
+function studio_clean_sender_emails($list, $primary = '', $secondary = '') {
+    $out = array();
+    $add = function ($val) use (&$out) {
+        $email = studio_clean_email_or_blank($val);
+        if ($email !== '' && !in_array($email, $out, true) && count($out) < 30) {
+            $out[] = $email;
+        }
+    };
+    $add($primary);
+    $add($secondary);
+    if (is_string($list)) {
+        $list = preg_split('/[\s,;]+/', $list);
+    }
+    if (is_array($list)) {
+        foreach ($list as $entry) {
+            $add($entry);
+        }
+    }
+    return $out;
+}
+
 function studio_public_sender($profile) {
     return array(
         'fromName' => $profile['fromName'],
         'fromEmail' => $profile['fromEmail'],
+        'senderEmails' => isset($profile['senderEmails']) && is_array($profile['senderEmails']) ? $profile['senderEmails'] : array(),
         'replyTo' => $profile['replyTo'],
         'noreplyEmail' => $profile['noreplyEmail'],
         'deliveryMode' => $profile['deliveryMode'],
@@ -5568,6 +5618,44 @@ function studio_save_org_sender($item, $orgId = 0) {
         }
         $raw[$key] = studio_clean_email_or_blank($value);
     }
+    if (array_key_exists('primaryEmail', $item)) {
+        $primary = studio_clean_email_or_blank($item['primaryEmail']);
+        if ($primary === '') {
+            return array('ok' => false, 'error' => 'Enter a valid primary sending email address.');
+        }
+        $raw['fromEmail'] = $primary;
+    }
+    if (array_key_exists('senderEmails', $item)) {
+        $incoming = is_array($item['senderEmails']) ? $item['senderEmails'] : preg_split('/[\s,;]+/', (string) $item['senderEmails']);
+        $cleanList = array();
+        foreach ($incoming as $candidate) {
+            $trimmed = trim((string) $candidate);
+            if ($trimmed === '') {
+                continue;
+            }
+            $valid = studio_clean_email_or_blank($trimmed);
+            if ($valid === '') {
+                return array('ok' => false, 'error' => 'Invalid email address: ' . $trimmed);
+            }
+            if (!in_array($valid, $cleanList, true) && count($cleanList) < 30) {
+                $cleanList[] = $valid;
+            }
+        }
+        if ($cleanList && empty($raw['fromEmail'])) {
+            $raw['fromEmail'] = $cleanList[0];
+        } elseif (!empty($raw['fromEmail']) && !in_array($raw['fromEmail'], $cleanList, true)) {
+            if ($cleanList) {
+                /* User removed old primary; promote first remaining configured email */
+                $raw['fromEmail'] = $cleanList[0];
+            } else {
+                $cleanList[] = $raw['fromEmail'];
+            }
+        }
+        $raw['senderEmails'] = $cleanList;
+    } elseif (!empty($raw['fromEmail'])) {
+        $existing = isset($raw['senderEmails']) && is_array($raw['senderEmails']) ? $raw['senderEmails'] : array();
+        $raw['senderEmails'] = studio_clean_sender_emails($existing, $raw['fromEmail']);
+    }
     if ($orgId > 1) {
         $smtp = studio_org_json_for($orgId, 'smtp_json');
         $ownFrom = !empty($raw['fromEmail'])
@@ -5577,6 +5665,10 @@ function studio_save_org_sender($item, $orgId = 0) {
             return array('ok' => false, 'error' => 'Add the Sent-from email address your mail server is allowed to send as — a Gmail address or one on your organization’s domain.');
         }
         $raw['fromEmail'] = $ownFrom;
+        $raw['senderEmails'] = studio_clean_sender_emails(
+            isset($raw['senderEmails']) && is_array($raw['senderEmails']) ? $raw['senderEmails'] : array(),
+            $ownFrom
+        );
         $raw['deliveryMode'] = 'own';
         $raw['relayAllowed'] = false;
     }

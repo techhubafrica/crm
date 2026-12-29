@@ -171,11 +171,40 @@ class BulkMailerApp {
         return orgName || sender.fromName || '';
     }
 
+    populateFromEmails(sender) {
+        const select = this.DOM.fromEmail;
+        if (!select) return;
+        const previous = select.value || '';
+        const list = Array.isArray(sender.senderEmails) && sender.senderEmails.length
+            ? sender.senderEmails
+            : (sender.fromEmail ? [sender.fromEmail] : []);
+        if (select.tagName === 'SELECT') {
+            select.innerHTML = '';
+            if (!list.length) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Configure a sending email in Settings';
+                select.appendChild(opt);
+            } else {
+                list.forEach((addr, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = addr;
+                    opt.textContent = idx === 0 && list.length > 1 ? `${addr} (Primary)` : addr;
+                    select.appendChild(opt);
+                });
+                select.value = list.includes(previous) ? previous : list[0];
+            }
+            if (typeof enhanceSelect === 'function') enhanceSelect(select);
+        } else {
+            select.value = sender.fromEmail || '';
+        }
+    }
+
     loadCampaignFields() {
         const saved = loadCampaignConfig();
         const sender = studioSender();
         this.DOM.fromName.value = this.officialSenderName();
-        this.DOM.fromEmail.value = sender.fromEmail;
+        this.populateFromEmails(sender);
         this.DOM.senderEmail.value = sender.replyTo;
         this.paintSenderHint();
         this.DOM.repliesEnabled.checked = saved.repliesEnabled !== false;

@@ -129,7 +129,7 @@ function nkKpiCard({ tone, iconSvg, value, label, delta, sparkColor, sparkPath }
                 <div class="nk-kpi-val">${value}</div>
                 <div class="nk-kpi-label">${label}</div>
             </div>
-            ${sparkPath ? nkSparkline(sparkColor || '#6366f1', sparkPath) : ''}
+            ${sparkPath ? nkSparkline(sparkColor || '#028043', sparkPath) : ''}
         </div>
     `;
     return card;
@@ -221,7 +221,7 @@ async function nkRenderKnow() {
     const kpiRow = nkEl('div', 'nk-kpi-row');
     kpiRow.style.setProperty('--nk-cols', '5');
     [
-        { tone: 'lavender', iconSvg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', value: allPeople.length.toLocaleString(), label: 'Total Contacts', delta: '↑ Live', sparkColor: '#6366f1', sparkPath: 'M2 28 Q 20 26, 36 18 T 65 14 T 88 6' },
+        { tone: 'lavender', iconSvg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', value: allPeople.length.toLocaleString(), label: 'Total Contacts', delta: '↑ Live', sparkColor: '#028043', sparkPath: 'M2 28 Q 20 26, 36 18 T 65 14 T 88 6' },
         { tone: 'sky', iconSvg: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>', value: `${engRate}%`, label: 'Engagement Rate', delta: '↑ Active', sparkColor: '#0ea5e9', sparkPath: 'M2 26 Q 24 22, 42 15 T 70 11 T 88 8' },
         { tone: 'mint', iconSvg: '<polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/>', value: String(avgScore), label: 'Avg. Score', delta: '↑ Healthy', sparkColor: '#16a34a', sparkPath: 'M2 29 Q 22 20, 44 18 T 70 10 T 88 7' },
         { tone: 'peach', iconSvg: '<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/>', value: String(dealsCount), label: 'In Pipeline', delta: '↑ Deals', sparkColor: '#f59e0b', sparkPath: 'M2 28 Q 26 24, 46 16 T 72 13 T 88 9' },
@@ -245,7 +245,7 @@ async function nkRenderKnow() {
     const segTotal = Math.max(1, allPeople.length);
     const segList = nkEl('div', 'nk-seg-list');
     [
-        ['Hot / VIP Contacts', hotCount, '#7c3aed'],
+        ['Hot / VIP Contacts', hotCount, '#028043'],
         ['Active Directory', allPeople.length, '#22c55e'],
         ['Cooling / At Risk', coolCount, '#f59e0b'],
         ['Needs Attention', attnCount, '#2563eb']
@@ -280,10 +280,10 @@ async function nkRenderKnow() {
     const journeyPanel = nkPanel('Customer Journey');
     const journeyBar = nkEl('div', 'nk-journey-bar');
     [
-        ['Contact', 'Added to directory', '#6366f1', '1'],
+        ['Contact', 'Added to directory', '#028043', '1'],
         ['Engaged', 'Opens & replies', '#10b981', '2'],
         ['Active', 'Invoices & events', '#2563eb', '3'],
-        ['VIP Member', 'High health score', '#7c3aed', '★']
+        ['VIP Member', 'High health score', '#059669', '★']
     ].forEach(([st, sub, bg, glyph]) => {
         const step = nkEl('div', 'nk-j-step');
         step.innerHTML = `<span class="nk-j-orb" style="background:${bg};">${glyph}</span><strong>${st}</strong><small>${sub}</small>`;
@@ -693,7 +693,7 @@ async function nkRenderReach() {
     [
         { tone: 'mint', iconSvg: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>', value: String(journeys.filter((j) => j.channel === 'whatsapp').length || 0), label: 'WhatsApp Journeys', delta: '↑ Ready', sparkColor: '#16a34a', sparkPath: 'M2 28 Q 22 24, 42 18 T 70 10 T 88 5' },
         { tone: 'sky', iconSvg: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', value: String((peopleList || []).length), label: 'Reachable Contacts', delta: '↑ Active', sparkColor: '#2563eb', sparkPath: 'M2 27 Q 25 22, 46 15 T 72 11 T 88 7' },
-        { tone: 'lavender', iconSvg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>', value: String(pages.length), label: 'Published Pages', delta: '↑ Live', sparkColor: '#7c3aed', sparkPath: 'M2 26 Q 22 20, 44 16 T 70 12 T 88 8' },
+        { tone: 'lavender', iconSvg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>', value: String(pages.length), label: 'Published Pages', delta: '↑ Live', sparkColor: '#028043', sparkPath: 'M2 26 Q 22 20, 44 16 T 70 12 T 88 8' },
         { tone: 'peach', iconSvg: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/>', value: String(journeys.length), label: 'Active Journeys', delta: '↑ Automated', sparkColor: '#ea580c', sparkPath: 'M2 29 Q 24 23, 46 14 T 70 9 T 88 4' }
     ].forEach((k) => kpiRow.appendChild(nkKpiCard(k)));
     root.appendChild(kpiRow);
@@ -718,6 +718,7 @@ async function nkRenderReach() {
             const sel = document.getElementById('nkOutChannel');
             if (sel) {
                 sel.value = id;
+                sel.dispatchEvent(new Event('change'));
                 if (typeof enhanceSelect === 'function') enhanceSelect(sel);
             }
         });
@@ -741,6 +742,18 @@ async function nkRenderReach() {
     // Outreach / Log Message
     const outPane = nkEl('div', 'nk-form');
     const chSel = nkSelect('nkOutChannel', [['whatsapp', 'WhatsApp'], ['sms', 'SMS'], ['voice', 'Voice'], ['email', 'Email']]);
+    const senderInfo = typeof studioSender === 'function' ? studioSender() : { senderEmails: [], fromEmail: '' };
+    const senderList = Array.isArray(senderInfo.senderEmails) && senderInfo.senderEmails.length
+        ? senderInfo.senderEmails
+        : (senderInfo.fromEmail ? [senderInfo.fromEmail] : []);
+    const fromSel = nkSelect(
+        'nkOutFromEmail',
+        senderList.length ? senderList.map((e, i) => [e, i === 0 && senderList.length > 1 ? `${e} (Primary)` : e]) : [['', 'Configure email in Settings']]
+    );
+    const fromFieldWrap = nkField('From email', fromSel);
+    const syncFromVis = () => { fromFieldWrap.hidden = chSel.value !== 'email'; };
+    chSel.addEventListener('change', syncFromVis);
+    syncFromVis();
     const outSub = nkInput('nkOutSubject', 'Campaign or message subject');
     const outMsg = document.createElement('textarea');
     outMsg.className = 'modern-input'; outMsg.rows = 4; outMsg.placeholder = 'Write your message in the language your contacts read…';
@@ -774,7 +787,13 @@ async function nkRenderReach() {
             if (typeof showToast === 'function') showToast('Write a message and add at least one recipient email.', 'error');
             return;
         }
-        const saved = await nkCall('outreach', { channel: chSel.value, subject: outSub.value.trim(), message: outMsg.value.trim(), emails: list });
+        const saved = await nkCall('outreach', {
+            channel: chSel.value,
+            fromEmail: chSel.value === 'email' ? fromSel.value : '',
+            subject: outSub.value.trim(),
+            message: outMsg.value.trim(),
+            emails: list
+        });
         if (saved && typeof showToast === 'function') {
             outSub.value = '';
             outMsg.value = '';
@@ -784,7 +803,7 @@ async function nkRenderReach() {
     });
     const outPair = nkEl('div', 'field-pair');
     outPair.append(nkField('Channel', chSel), nkField('Subject', outSub));
-    outPane.append(outPair, nkField('Message', outMsg), nkField('Recipients', outEmails), sendOut);
+    outPane.append(outPair, fromFieldWrap, nkField('Message', outMsg), nkField('Recipients', outEmails), sendOut);
     cPanes.outreach = outPane;
 
     // Journeys
@@ -950,7 +969,7 @@ async function nkRenderListen() {
     const kpiRow = nkEl('div', 'nk-kpi-row');
     kpiRow.style.setProperty('--nk-cols', '3');
     [
-        { tone: 'lavender', iconSvg: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>', value: totalResponses.toLocaleString(), label: 'Total Responses', delta: '↑ Live', sparkColor: '#6366f1', sparkPath: 'M2 27 Q 25 22, 46 15 T 72 10 T 88 5' },
+        { tone: 'lavender', iconSvg: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>', value: totalResponses.toLocaleString(), label: 'Total Responses', delta: '↑ Live', sparkColor: '#028043', sparkPath: 'M2 27 Q 25 22, 46 15 T 72 10 T 88 5' },
         { tone: 'mint', iconSvg: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>', value: `${satRate}%`, label: 'Satisfaction Rate', delta: '↑ Positive', sparkColor: '#16a34a', sparkPath: 'M2 26 Q 22 20, 44 16 T 70 9 T 88 6' },
         { tone: 'peach', iconSvg: '<polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/>', value: String(tasks.length), label: 'Feedback Tasks', delta: 'Open', sparkColor: '#f59e0b', sparkPath: 'M2 25 Q 24 22, 44 18 T 70 12 T 88 9' }
     ].forEach((k) => kpiRow.appendChild(nkKpiCard(k)));
@@ -1117,7 +1136,7 @@ async function nkRenderRevenue() {
     [
         { tone: 'mint', iconSvg: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', value: `${currencyCode} ${totalAmt.toLocaleString()}`, label: 'Total Collected', delta: '↑ Paid', sparkColor: '#16a34a', sparkPath: 'M2 28 Q 22 23, 44 16 T 70 10 T 88 5' },
         { tone: 'sky', iconSvg: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', value: invoices.length.toLocaleString(), label: 'Total Invoices', delta: `${paidInvoices.length} paid`, sparkColor: '#2563eb', sparkPath: 'M2 26 Q 24 22, 46 15 T 72 11 T 88 7' },
-        { tone: 'lavender', iconSvg: '<path d="M3 17l6-6 4 4 8-8"/>', value: String(invoices.length - paidInvoices.length), label: 'Pending Collection', delta: 'Active', sparkColor: '#7c3aed', sparkPath: 'M2 25 Q 24 21, 44 17 T 70 11 T 88 8' }
+        { tone: 'lavender', iconSvg: '<path d="M3 17l6-6 4 4 8-8"/>', value: String(invoices.length - paidInvoices.length), label: 'Pending Collection', delta: 'Active', sparkColor: '#028043', sparkPath: 'M2 25 Q 24 21, 44 17 T 70 11 T 88 8' }
     ].forEach((k) => kpiRow.appendChild(nkKpiCard(k)));
     root.appendChild(kpiRow);
 
@@ -1125,13 +1144,13 @@ async function nkRenderRevenue() {
     const revPanel = nkPanel('Revenue Overview');
     revPanel.innerHTML += `
         <svg viewBox="0 0 540 165" style="width:100%;height:auto;" aria-hidden="true">
-            <defs><linearGradient id="nkRevGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.24"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/></linearGradient></defs>
+            <defs><linearGradient id="nkRevGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#028043" stop-opacity="0.24"/><stop offset="100%" stop-color="#028043" stop-opacity="0.01"/></linearGradient></defs>
             <line x1="20" y1="30" x2="520" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
             <line x1="20" y1="80" x2="520" y2="80" stroke="#e2e8f0" stroke-dasharray="4 4"/>
             <line x1="20" y1="130" x2="520" y2="130" stroke="#e2e8f0"/>
             <path d="M20 118 Q 110 92, 200 78 T 380 56 T 520 36 L 520 130 L 20 130 Z" fill="url(#nkRevGrad)"/>
-            <path d="M20 118 Q 110 92, 200 78 T 380 56 T 520 36" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="200" cy="78" r="4.5" fill="#6366f1"/><circle cx="380" cy="56" r="4.5" fill="#6366f1"/><circle cx="520" cy="36" r="5.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+            <path d="M20 118 Q 110 92, 200 78 T 380 56 T 520 36" fill="none" stroke="#028043" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="200" cy="78" r="4.5" fill="#028043"/><circle cx="380" cy="56" r="4.5" fill="#10b981"/><circle cx="520" cy="36" r="5.5" fill="#016835" stroke="#fff" stroke-width="2"/>
         </svg>
     `;
 
@@ -1305,13 +1324,13 @@ async function nkRenderGrow() {
     const newPct = Math.max(5, 100 - activePct - riskPct);
     const segDonut = nkEl('div', 'nk-donut-wrap');
     segDonut.innerHTML = nkDonutSvg(
-        [{ pct: activePct, color: '#10b981' }, { pct: riskPct, color: '#f59e0b' }, { pct: newPct, color: '#6366f1' }],
+        [{ pct: activePct, color: '#028043' }, { pct: riskPct, color: '#f59e0b' }, { pct: newPct, color: '#0ea5e9' }],
         total.toLocaleString(),
         'Total'
     ) + `<div class="nk-donut-legend">
         <div class="nk-legend-row"><span><i class="nk-legend-dot" style="background:#10b981"></i>Active</span><strong>${activePct}%</strong></div>
         <div class="nk-legend-row"><span><i class="nk-legend-dot" style="background:#f59e0b"></i>At Risk</span><strong>${riskPct}%</strong></div>
-        <div class="nk-legend-row"><span><i class="nk-legend-dot" style="background:#6366f1"></i>New / Ready</span><strong>${newPct}%</strong></div>
+        <div class="nk-legend-row"><span><i class="nk-legend-dot" style="background:#0ea5e9"></i>New / Ready</span><strong>${newPct}%</strong></div>
     </div>`;
     segPanel.appendChild(segDonut);
     topRow.append(recPanel, segPanel);

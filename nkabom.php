@@ -564,7 +564,7 @@ function nkabom_record_campaign($email, $subject, $message, $token, $status) {
     return $id;
 }
 
-function nkabom_deliver($org, $email, $channel, $subject, $message, $name = '') {
+function nkabom_deliver($org, $email, $channel, $subject, $message, $name = '', $fromEmail = '') {
     $email = nkabom_email($email);
     $channel = nkabom_text($channel, 24);
     $subject = nkabom_text($subject, 300);
@@ -595,13 +595,17 @@ function nkabom_deliver($org, $email, $channel, $subject, $message, $name = '') 
                     if (function_exists('studio_assert_can_send')) {
                         studio_assert_can_send($email);
                     }
-                    brevo_send_mail(array(
+                    $mailPayload = array(
                         'to_email' => $email,
                         'to_name' => $contact && $contact['name'] !== '' ? (string) $contact['name'] : $name,
                         'subject' => $subject,
                         'message' => $message,
                         'open_token' => $token
-                    ));
+                    );
+                    if ($fromEmail !== '') {
+                        $mailPayload['from_email'] = $fromEmail;
+                    }
+                    brevo_send_mail($mailPayload);
                     if (function_exists('studio_charge_send')) {
                         studio_charge_send(1);
                     }
@@ -1412,6 +1416,7 @@ function studio_nkabom_dispatch($action, $body) {
             nkabom_fail('Write the message first.');
         }
         $emails = isset($item['emails']) && is_array($item['emails']) ? $item['emails'] : array();
+        $fromEmail = nkabom_email(isset($item['fromEmail']) ? $item['fromEmail'] : (isset($item['from_email']) ? $item['from_email'] : ''));
         $results = array();
         $sent = 0;
         $failed = 0;
@@ -1420,7 +1425,7 @@ function studio_nkabom_dispatch($action, $body) {
             if ($email === '') {
                 continue;
             }
-            $result = nkabom_deliver($org, $email, $channel, $subject, $message);
+            $result = nkabom_deliver($org, $email, $channel, $subject, $message, '', $fromEmail);
             $results[] = $result;
             if ($result['status'] === 'sent') {
                 $sent += 1;

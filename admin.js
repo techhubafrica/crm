@@ -138,6 +138,9 @@ function paintAdminView(view, options = {}) {
     const lead = document.getElementById('adminLead');
     if (title) title.textContent = copy.title;
     if (lead) lead.textContent = copy.lead;
+    if (name === 'notifications' && typeof window.refreshNoticePage === 'function') {
+        window.refreshNoticePage();
+    }
     const now = document.getElementById('adminNow');
     if (now) now.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     document.title = `${copy.title} | Campaign Studio`;
@@ -302,18 +305,58 @@ function setTerm(org, plan, term) {
 }
 
 async function openOrg(org) {
-    const payload = await postLibrary({ kind: 'orgs', action: 'switch', id: org.id }, { announce: true });
-    if (!payload) return;
-    if (typeof studioSetViewingAs === 'function') studioSetViewingAs(true);
-    if (payload.organization) {
-        rememberStudioWorkspace({
-            organization: payload.organization,
-            viewingAs: true,
-            role: 'platform'
-        }, 'platform');
+    // Open a blank tab synchronously in the click event so popup blockers never block it.
+    const tab = window.open('about:blank', '_blank');
+    if (tab) {
+        try {
+            tab.document.title = `Opening ${org.name || 'Institution'}…`;
+            tab.document.body.innerHTML = '<div style="font-family:Urbanist,Epilogue,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;color:#0f172a;background:#f6f8f7;"><div style="text-align:center;"><strong style="font-size:1.1rem;color:#028043;">Opening institution workspace…</strong><p style="margin:0.4rem 0 0;color:#64748b;font-size:0.9rem;">Preparing secure assistance session.</p></div></div>';
+        } catch {
+            /* ignore */
+        }
     }
-    if (typeof showAppLoader === 'function') showAppLoader(`Opening ${org.name}…`, { navigating: true });
-    window.location.href = 'dashboard';
+    try {
+        const payload = await postLibrary({ kind: 'orgs', action: 'switch', id: org.id, newTab: true }, { announce: true });
+        if (!payload || !payload.viewToken) {
+            if (tab) tab.close();
+            return;
+        }
+        const targetUrl = `dashboard?view_token=${encodeURIComponent(payload.viewToken)}&view_org=${encodeURIComponent(String(org.id))}`;
+        if (tab && !tab.closed) {
+            tab.location.href = targetUrl;
+            try { tab.focus(); } catch { /* ignore */ }
+        } else {
+            window.open(targetUrl, '_blank', 'noopener');
+        }
+        showToast(`Opened ${org.name} in a new tab.`, 'success');
+    } catch (err) {
+        if (tab && !tab.closed) tab.close();
+        throw err;
+    }
+}
+
+function openAddUserForOrg(org) {
+    if (!org) return;
+    paintAdminView('users', { scroll: true });
+    const form = document.getElementById('adminAddUserForm');
+    if (form) form.hidden = false;
+    const roleSel = document.getElementById('newUserRole');
+    if (roleSel) {
+        roleSel.value = Number(org.id) === 1 ? 'platform' : 'admin';
+        roleSel.dispatchEvent(new Event('change'));
+    }
+    const orgSel = document.getElementById('newUserOrg');
+    if (orgSel) {
+        orgSel.value = String(org.id);
+        orgSel.dispatchEvent(new Event('change'));
+        if (typeof enhanceSelect === 'function') enhanceSelect(orgSel);
+    }
+    if (typeof enhanceSelect === 'function' && roleSel) enhanceSelect(roleSel);
+    const title = form && form.querySelector('h3');
+    if (title) title.textContent = `Create account for ${org.name}`;
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const emailInput = document.getElementById('newUserEmail');
+    if (emailInput) window.setTimeout(() => emailInput.focus(), 220);
 }
 
 function paintMetrics(board) {
@@ -701,31 +744,30 @@ function paintTenants() {
         activity.appendChild(activityBox);
 
         const cell = adminEl('td', 'cell-actions');
-        const actions = adminEl('div', 'admin-actions');
+        const actions = adminEl('div', 'admin-actions sp-org-actions');
         cell.appendChild(actions);
-        const open = adminButton('Open', 'btn-secondary btn-small', () => openOrg(org).catch((err) => showToast(err.message, 'error')));
-        open.title = 'Work inside this institution’s workspace. Your changes are logged.';
-        actions.append(open, adminButton('Manage', 'btn-secondary btn-small', () => openOrgEditor(org)));
+        const open = adminButton('Open ↗', 'btn-secondary btn-small sp-act-open', () => openOrg(org).catch((err) => showToast(err.message, 'error')));
+        open.title = 'Open this institution’s dashboard in a new tab for assistance.';
+        const manage = adminButton('Manage', 'btn-secondary btn-small', () => openOrgEditor(org));
+        const addAcct = adminButton('+ Account', 'btn-secondary btn-small sp-act-acct', () => openAddUserForOrg(org));
+        addAcct.title = `Create a new user or testing account inside ${org.name}`;
+        actions.append(open, manage, addAcct);
         if (org.status === 'pending' || org.status === 'suspended' || org.status === 'cancelled' || org.plan === 'unassigned') {
-            const picker = org.plan === 'unassigned' || org.status === 'pending' ? planPicker(org) : null;
-            if (picker) actions.appendChild(picker);
             actions.appendChild(adminButton('Activate', 'btn-primary btn-small', () => {
-                setStatus(org.id, 'active', picker ? picker.value : '').catch((err) => showToast(err.message, 'error'));
+                setStatus(org.id, 'active', org.plan === 'unassigned' ? 'institution' : org.plan).catch((err) => showToast(err.message, 'error'));
             }));
-        }
-        if (Number(org.id) !== 1 && org.status !== 'suspended') {
+        } else if (Number(org.id) !== 1 && org.status !== 'suspended') {
             actions.appendChild(adminButton('Suspend', 'btn-secondary btn-small is-danger', () => {
                 if (!window.confirm(`Suspend ${org.name}? Its users will be signed out and cannot send.`)) return;
                 setStatus(org.id, 'suspended').catch((err) => showToast(err.message, 'error'));
             }));
         }
-        if (Number(org.id) !== 1 && (org.status === 'cancelled' || org.status === 'suspended')) {
-            actions.appendChild(adminButton('Deactivate', 'btn-secondary btn-small', () => {
-                setStatus(org.id, 'cancelled').catch((err) => showToast(err.message, 'error'));
-            }));
-        }
         if (id !== 1) {
-            actions.appendChild(adminButton('Delete', 'btn-secondary btn-small is-danger', () => deleteOrgs([id])));
+            const delBtn = adminButton('', 'btn-secondary btn-small is-danger sp-act-icon', () => deleteOrgs([id]));
+            delBtn.setAttribute('aria-label', `Delete ${org.name}`);
+            delBtn.title = `Delete ${org.name}`;
+            delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+            actions.appendChild(delBtn);
         }
         row.append(pick, name, plan, status, sends, activity, cell);
         body.appendChild(row);
@@ -2036,6 +2078,13 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatus(org.id, 'suspended');
     });
     document.getElementById('adminOrgEditClose').addEventListener('click', closeOrgEditor);
+    const editOrgAddAccount = document.getElementById('editOrgAddAccount');
+    if (editOrgAddAccount) {
+        editOrgAddAccount.addEventListener('click', () => {
+            const org = findOrg(adminState.editingId);
+            if (org) openAddUserForOrg(org);
+        });
+    }
 
     document.getElementById('adminGoProvision').addEventListener('click', () => {
         document.getElementById('adminProvision').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -4,17 +4,17 @@
    ========================================================================== */
 
 :root {
-    --nk-bg: #f6f7fc;
+    --nk-bg: #f6f8f7;
     --nk-surface: #ffffff;
     --nk-ink: #111827;
     --nk-muted: #64748b;
-    --nk-violet: #5b21b6;
-    --nk-indigo: #6366f1;
-    --nk-indigo-dark: #4f46e5;
+    --nk-violet: #016835;
+    --nk-indigo: #059669;
+    --nk-indigo-dark: #028043;
     --nk-green: #16a34a;
-    --nk-line: rgba(99, 102, 241, 0.12);
+    --nk-line: rgba(2, 128, 67, 0.12);
     --nk-shadow: 0 6px 24px rgba(15, 23, 42, 0.045);
-    --nk-shadow-hover: 0 16px 38px rgba(79, 70, 229, 0.11);
+    --nk-shadow-hover: 0 16px 38px rgba(2, 128, 67, 0.11);
 }
 
 @keyframes nkFadeUp {
@@ -86,7 +86,7 @@ body.has-studio-sidebar .nk-subnav {
     bottom: 0;
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background: linear-gradient(90deg, #6366f1, #7c3aed);
+    background: linear-gradient(90deg, #059669, #10b981);
 }
 
 /* Page Header Bar */
@@ -110,8 +110,8 @@ body.has-studio-sidebar .nk-subnav {
     width: 44px;
     height: 44px;
     border-radius: 14px;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(124, 58, 237, 0.14));
-    color: #5b21b6;
+    background: linear-gradient(135deg, rgba(2, 128, 67, 0.14), rgba(16, 185, 129, 0.14));
+    color: #016835;
 }
 .nk-head-l h2 {
     margin: 0;
@@ -150,19 +150,19 @@ body.has-studio-sidebar .nk-subnav {
     padding: 0.62rem 1.2rem;
     border-radius: 12px;
     border: 0;
-    background: linear-gradient(135deg, #6366f1, #5b21b6);
+    background: linear-gradient(135deg, #059669, #016835);
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     font-size: 0.86rem;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 8px 20px rgba(2, 128, 67, 0.3);
     transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
 .nk-btn-violet:hover {
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 12px 26px rgba(2, 128, 67, 0.4);
 }
 .nk-btn-soft {
     display: inline-flex;
@@ -170,9 +170,9 @@ body.has-studio-sidebar .nk-subnav {
     gap: 0.35rem;
     padding: 0.48rem 0.92rem;
     border-radius: 10px;
-    border: 1px solid rgba(99, 102, 241, 0.22);
-    background: rgba(99, 102, 241, 0.08);
-    color: #4f46e5 !important;
+    border: 1px solid rgba(2, 128, 67, 0.22);
+    background: rgba(2, 128, 67, 0.08);
+    color: #028043 !important;
     font-size: 0.82rem;
     font-weight: 700;
     text-decoration: none;
@@ -180,7 +180,7 @@ body.has-studio-sidebar .nk-subnav {
     transition: background 0.18s ease, transform 0.18s ease;
 }
 .nk-btn-soft:hover {
-    background: rgba(99, 102, 241, 0.16);
+    background: rgba(2, 128, 67, 0.16);
     transform: translateY(-1px);
 }
 
@@ -209,7 +209,7 @@ body.has-studio-sidebar .nk-subnav {
     transform: translateY(-3px);
     box-shadow: var(--nk-shadow-hover);
 }
-.nk-kpi-card.tone-lavender { background: linear-gradient(135deg, #f5f2ff 0%, #ede9fe 100%); }
+.nk-kpi-card.tone-lavender { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
 .nk-kpi-card.tone-sky { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); }
 .nk-kpi-card.tone-mint { background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%); }
 .nk-kpi-card.tone-peach { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
@@ -228,7 +228,7 @@ body.has-studio-sidebar .nk-subnav {
     height: 34px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.85);
-    color: #4f46e5;
+    color: #028043;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 .tone-sky .nk-kpi-ico { color: #0284c7; }
@@ -325,7 +325,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-panel-link {
     font-size: 0.8rem;
     font-weight: 700;
-    color: #5b21b6;
+    color: #016835;
     text-decoration: none;
     cursor: pointer;
     background: none;
@@ -348,12 +348,12 @@ body.has-studio-sidebar .nk-subnav {
     border-radius: 999px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    background: linear-gradient(135deg, #059669, #8b5cf6);
     color: #ffffff;
     font-size: 1.4rem;
     font-weight: 800;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+    box-shadow: 0 8px 20px rgba(2, 128, 67, 0.28);
 }
 .nk-avatar-status {
     position: absolute;
@@ -382,8 +382,8 @@ body.has-studio-sidebar .nk-subnav {
     font-weight: 700;
     padding: 0.14rem 0.48rem;
     border-radius: 999px;
-    background: #ede9fe;
-    color: #5b21b6;
+    background: #d1fae5;
+    color: #016835;
 }
 .nk-profile-meta p {
     margin: 0.2rem 0 0;
@@ -402,7 +402,7 @@ body.has-studio-sidebar .nk-subnav {
     padding: 0.25rem 0.68rem;
     border-radius: 999px;
 }
-.nk-tag-chip.c-violet { background: #ede9fe; color: #5b21b6; }
+.nk-tag-chip.c-violet { background: #d1fae5; color: #016835; }
 .nk-tag-chip.c-gold { background: #fef3c7; color: #b45309; }
 .nk-tag-chip.c-sky { background: #e0f2fe; color: #0369a1; }
 
@@ -445,7 +445,7 @@ body.has-studio-sidebar .nk-subnav {
     flex-shrink: 0;
 }
 .nk-feed-dot.ch-pay { background: #22c55e; }
-.nk-feed-dot.ch-email { background: #7c3aed; }
+.nk-feed-dot.ch-email { background: #10b981; }
 .nk-feed-dot.ch-survey { background: #2563eb; }
 .nk-feed-dot.ch-whatsapp { background: #10b981; }
 .nk-feed-dot.ch-call { background: #f59e0b; }
@@ -457,7 +457,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-seg-list { display: grid; gap: 0.85rem; }
 .nk-seg-row { display: grid; gap: 0.35rem; }
 .nk-seg-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: var(--nk-ink); }
-.nk-seg-track { height: 7px; border-radius: 999px; background: #eef2ff; overflow: hidden; }
+.nk-seg-track { height: 7px; border-radius: 999px; background: #ecfdf5; overflow: hidden; }
 .nk-seg-fill { height: 100%; border-radius: 999px; transition: width 0.7s ease; }
 
 /* Smart Insights Promo Card */
@@ -466,10 +466,10 @@ body.has-studio-sidebar .nk-subnav {
     padding: 1.15rem;
     border-radius: 18px;
     background: linear-gradient(135deg, #f3eeff 0%, #e9e4ff 100%);
-    border: 1px solid rgba(99, 102, 241, 0.22);
+    border: 1px solid rgba(2, 128, 67, 0.22);
 }
-.nk-promo-card h4 { margin: 0 0 0.35rem; font-size: 0.94rem; font-weight: 800; color: #312e81; }
-.nk-promo-card p { margin: 0 0 0.85rem; font-size: 0.8rem; color: #4338ca; line-height: 1.5; }
+.nk-promo-card h4 { margin: 0 0 0.35rem; font-size: 0.94rem; font-weight: 800; color: #064e3b; }
+.nk-promo-card p { margin: 0 0 0.85rem; font-size: 0.8rem; color: #047857; line-height: 1.5; }
 
 /* Customer Journey Stepper */
 .nk-journey-bar {
@@ -504,7 +504,7 @@ body.has-studio-sidebar .nk-subnav {
     color: #ffffff;
     font-weight: 800;
     margin-bottom: 0.5rem;
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+    box-shadow: 0 6px 16px rgba(2, 128, 67, 0.25);
 }
 .nk-j-step strong { font-size: 0.84rem; color: var(--nk-ink); }
 .nk-j-step small { font-size: 0.74rem; color: var(--nk-muted); }
@@ -525,15 +525,15 @@ body.has-studio-sidebar .nk-subnav {
     cursor: pointer;
     transition: background 0.16s ease, color 0.16s ease;
 }
-.nk-chan-btn:hover { background: #f5f3ff; color: #5b21b6; }
-.nk-chan-btn.is-active { background: #ede9fe; color: #5b21b6; font-weight: 700; }
+.nk-chan-btn:hover { background: #ecfdf5; color: #016835; }
+.nk-chan-btn.is-active { background: #d1fae5; color: #016835; font-weight: 700; }
 .nk-chan-pill {
     font-size: 0.72rem;
     font-weight: 700;
     padding: 0.12rem 0.5rem;
     border-radius: 999px;
-    background: rgba(99, 102, 241, 0.12);
-    color: #4f46e5;
+    background: rgba(2, 128, 67, 0.12);
+    color: #028043;
 }
 .nk-chat-split {
     display: grid;
@@ -553,7 +553,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-chat-bubble.is-in { background: #f1f5f9; color: #0f172a; }
 .nk-chat-bubble.is-out {
     margin-left: auto;
-    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    background: linear-gradient(135deg, #059669, #10b981);
     color: #ffffff;
 }
 
@@ -582,7 +582,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-grow-bars span {
     flex: 1;
     border-radius: 8px 8px 4px 4px;
-    background: linear-gradient(180deg, #6366f1 0%, #a5b4fc 100%);
+    background: linear-gradient(180deg, #059669 0%, #a5b4fc 100%);
     transform-origin: bottom center;
     animation: nkBarGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -593,9 +593,9 @@ body.has-studio-sidebar .nk-subnav {
     gap: 1.2rem;
     padding: 1.6rem 1.75rem;
     border-radius: 20px;
-    background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #7c3aed 100%);
+    background: linear-gradient(135deg, #047857 0%, #059669 55%, #10b981 100%);
     color: #ffffff;
-    box-shadow: 0 18px 42px rgba(79, 70, 229, 0.28);
+    box-shadow: 0 18px 42px rgba(2, 128, 67, 0.28);
 }
 .nk-indigo-hero h3 { margin: 0 0 0.4rem; font-size: 1.32rem; font-weight: 800; color: #ffffff; }
 .nk-indigo-hero p { margin: 0 0 1.1rem; font-size: 0.88rem; color: rgba(255, 255, 255, 0.86); max-width: 34ch; }
@@ -606,7 +606,7 @@ body.has-studio-sidebar .nk-subnav {
     padding: 0.6rem 1.15rem;
     border-radius: 12px;
     background: #ffffff;
-    color: #4338ca !important;
+    color: #047857 !important;
     font-size: 0.86rem;
     font-weight: 800;
     border: 0;
@@ -646,7 +646,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-tools-tab {
     padding: 0.48rem 0.92rem;
     border-radius: 10px;
-    border: 1px solid rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(2, 128, 67, 0.16);
     background: #ffffff;
     color: #475569;
     font-size: 0.82rem;
@@ -654,9 +654,9 @@ body.has-studio-sidebar .nk-subnav {
     cursor: pointer;
 }
 .nk-tools-tab.is-on {
-    background: #5b21b6;
+    background: #016835;
     color: #ffffff;
-    border-color: #5b21b6;
+    border-color: #016835;
 }
 
 /* Legacy helpers kept for full compatibility across suite/ussd/public */
@@ -668,10 +668,10 @@ body.has-studio-sidebar .nk-subnav {
 .nk-kicker { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
 .nk-person, .nk-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(15, 23, 42, 0.07); background: transparent; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; }
 .nk-person { cursor: pointer; border-radius: 10px; padding: 10px 8px; transition: background 0.15s ease; }
-.nk-person:hover { background: #f5f3ff; }
+.nk-person:hover { background: #ecfdf5; }
 .nk-person strong, .nk-row strong { display: block; color: var(--nk-ink); font-size: 0.88rem; }
 .nk-person span, .nk-row span, .nk-muted { color: var(--nk-muted); font-size: 0.8rem; }
-.nk-score { min-width: 42px; text-align: right; font-weight: 800; color: #4f46e5; }
+.nk-score { min-width: 42px; text-align: right; font-weight: 800; color: #028043; }
 .nk-form { display: grid; gap: 10px; }
 .nk-form .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .nk-timeline { display: grid; gap: 8px; margin-top: 8px; }
@@ -681,7 +681,7 @@ body.has-studio-sidebar .nk-subnav {
 .nk-answer { white-space: pre-wrap; line-height: 1.55; margin-top: 0.85rem; padding: 0.9rem 1rem; border-radius: 12px; background: #f8fafc; }
 .nk-qr { width: 148px; height: 148px; background: #fff; padding: 6px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.08); }
 .nk-hours { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.nk-hour { padding: 0.34rem 0.72rem; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 0.8rem; font-weight: 700; }
+.nk-hour { padding: 0.34rem 0.72rem; border-radius: 999px; background: #d1fae5; color: #016835; font-size: 0.8rem; font-weight: 700; }
 .nk-table-wrap { overflow-x: auto; }
 .nk-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 .nk-table th { text-align: left; padding: 10px 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--nk-muted); border-bottom: 1px solid rgba(15, 23, 42, 0.09); }
@@ -690,11 +690,11 @@ body.has-studio-sidebar .nk-subnav {
 .nk-phone h1 { color: #fff; font-size: 16px; margin: 0 0 12px; }
 .nk-phone li { margin: 6px 0; }
 .sx-kanban { display: grid; grid-template-columns: repeat(5, minmax(160px, 1fr)); gap: 10px; overflow-x: auto; }
-.sx-col { min-height: 140px; padding: 10px; border-radius: 14px; background: rgba(99, 102, 241, 0.06); }
+.sx-col { min-height: 140px; padding: 10px; border-radius: 14px; background: rgba(2, 128, 67, 0.06); }
 .sx-col h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
 .sx-card { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 8px; border-radius: 10px; border: 0; background: #ffffff; color: inherit; cursor: grab; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
 .sx-flow { display: grid; gap: 8px; }
-.sx-node { padding: 10px 12px; border-radius: 12px; background: rgba(99, 102, 241, 0.07); }
+.sx-node { padding: 10px 12px; border-radius: 12px; background: rgba(2, 128, 67, 0.07); }
 .sx-node b { display: block; }
 .sx-public { max-width: 720px; margin: 32px auto; padding: 0 16px; }
 .sx-cert { border: 8px solid #0f6b4c; padding: 32px; text-align: center; background: #fff; color: #14221c; }

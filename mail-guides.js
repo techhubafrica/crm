@@ -94,7 +94,7 @@
             category: 'domain',
             name: 'Hostinger (hPanel Email)',
             badge: 'Own Domain',
-            subtitle: 'Hostinger Business / Titan / hPanel domain email',
+            subtitle: 'Hostinger Business / hPanel custom domain email',
             provider: 'webmail',
             host: 'smtp.hostinger.com',
             port: 465,
@@ -107,14 +107,74 @@
                 'Click Apply Hostinger settings above (smtp.hostinger.com, port 465 SSL/TLS), enter credentials below, and connect.'
             ],
             dnsTip: 'Verify SPF TXT v=spf1 include:_spf.mail.hostinger.com ~all in Hostinger DNS Zone Editor.',
-            troubleshooting: 'If your Hostinger mailbox runs on Titan Mail, use smtp.titan.email on port 465 SSL.'
+            troubleshooting: 'If your Hostinger mailbox runs on Titan Mail, choose Hostinger (Titan Mail) in the dropdown instead.'
+        },
+        {
+            id: 'hostinger-titan',
+            category: 'domain',
+            name: 'Hostinger (Titan Mail)',
+            badge: 'Own Domain',
+            subtitle: 'Titan Business Email via Hostinger, Name.com, or DreamHost',
+            provider: 'webmail',
+            host: 'smtp.titan.email',
+            port: 465,
+            encryption: 'ssl',
+            portalLabel: 'Open Titan Mail Help',
+            portalUrl: 'https://support.titan.email/hc/en-us/articles/360038838593',
+            steps: [
+                'Sign in to [Titan Webmail](https://app.titan.email/) → Settings → Enable Titan on other apps (IMAP/SMTP access).',
+                'Use outgoing server smtp.titan.email on port 465 SSL/TLS (or 587 STARTTLS).',
+                'Enter your full Titan email address and password below, then click Check and connect.'
+            ],
+            dnsTip: 'Ensure your domain DNS includes Titan SPF (include:spf.titan.email) and DKIM records.',
+            troubleshooting: 'If authentication fails, confirm "Enable Titan on other apps" is toggled ON in Titan Settings.'
+        },
+        {
+            id: 'google-workspace',
+            category: 'domain',
+            name: 'Google Workspace (Custom Domain)',
+            badge: 'Own Domain',
+            subtitle: 'Organization email hosted on Google Workspace (you@yourorg.org)',
+            provider: 'google',
+            host: 'smtp.gmail.com',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open Google App Passwords',
+            portalUrl: 'https://myaccount.google.com/apppasswords',
+            steps: [
+                'Open [Google Account → Security](https://myaccount.google.com/security) on your domain mailbox and turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv).',
+                'Create a 16-character App Password at [Google App Passwords](https://myaccount.google.com/apppasswords).',
+                'Apply Google Workspace settings (smtp.gmail.com, port 587 STARTTLS), enter your full domain email + App Password, and connect.'
+            ],
+            dnsTip: 'Confirm SPF includes include:_spf.google.com and enable DKIM in Google Admin Console → Apps → Gmail.',
+            troubleshooting: 'If App Passwords is hidden, your Google Workspace admin must enable 2-Step Verification enforcement in Admin Console.'
+        },
+        {
+            id: 'microsoft-365',
+            category: 'domain',
+            name: 'Microsoft 365 / Outlook Business',
+            badge: 'Own Domain',
+            subtitle: 'Exchange Online & Microsoft 365 custom domain mailboxes',
+            provider: 'microsoft',
+            host: 'smtp.office365.com',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open Microsoft 365 Admin',
+            portalUrl: 'https://admin.microsoft.com/',
+            steps: [
+                'In [Microsoft 365 Admin Center](https://admin.microsoft.com/) → Users → Active users → select mailbox → Mail → Manage email apps → enable Authenticated SMTP.',
+                'If MFA is enabled, generate an App Password in [Microsoft Security Info](https://mysignins.microsoft.com/security-info).',
+                'Use smtp.office365.com on port 587 STARTTLS with your full work email and password/App Password.'
+            ],
+            dnsTip: 'Verify SPF includes include:spf.protection.outlook.com.',
+            troubleshooting: 'Security Defaults in Entra ID may block SMTP AUTH; disable Security Defaults or configure Conditional Access for SMTP.'
         },
         {
             id: 'zoho-mail',
             category: 'domain',
-            name: 'Zoho Mail',
+            name: 'Zoho Mail (Global)',
             badge: 'Own Domain',
-            subtitle: 'Zoho Workplace custom domain email',
+            subtitle: 'Zoho Workplace custom domain email (.com / US / Africa)',
             provider: 'zoho',
             host: 'smtp.zoho.com',
             port: 465,
@@ -126,15 +186,192 @@
                 'If 2FA is active, create an Application-Specific Password in [Zoho Account Security](https://accounts.zoho.com/home#security/security_pwd).',
                 'Click Apply Zoho settings above (smtp.zoho.com, port 465 SSL/TLS), enter your full email + password below, and connect.'
             ],
-            dnsTip: 'Use smtp.zoho.eu or smtp.zoho.in if your Zoho workspace is hosted in the EU or India region.',
+            dnsTip: 'SPF should include include:zoho.com and verify DKIM under Zoho Mail Admin Console → Domains.',
             troubleshooting: 'Zoho requires the From address to match the authenticated Zoho mailbox or verified alias.'
+        },
+        {
+            id: 'zoho-eu',
+            category: 'domain',
+            name: 'Zoho Mail (Europe / EU)',
+            badge: 'Own Domain',
+            subtitle: 'Zoho Workplace hosted in the EU data center',
+            provider: 'zoho',
+            host: 'smtp.zoho.eu',
+            port: 465,
+            encryption: 'ssl',
+            portalLabel: 'Open Zoho EU Security',
+            portalUrl: 'https://accounts.zoho.eu/home#security/security_pwd',
+            steps: [
+                'Enable SMTP Access in [Zoho Mail EU Settings](https://mail.zoho.eu/).',
+                'Generate an App Password under [Zoho EU Security](https://accounts.zoho.eu/home#security/security_pwd) if 2FA is on.',
+                'Connect with smtp.zoho.eu on port 465 SSL/TLS.'
+            ],
+            dnsTip: 'SPF should include include:zoho.eu.',
+            troubleshooting: 'If your account is hosted in India or Australia, change the host to smtp.zoho.in or smtp.zoho.com.au.'
+        },
+        {
+            id: 'bluehost-cpanel',
+            category: 'domain',
+            name: 'Bluehost / SiteGround / HostGator',
+            badge: 'Own Domain',
+            subtitle: 'Shared web hosting mailboxes (cPanel / Site Tools)',
+            provider: 'webmail',
+            host: 'mail.yourdomain.com',
+            port: 465,
+            encryption: 'ssl',
+            portalLabel: 'Hosting Email Setup Guide',
+            portalUrl: 'https://docs.cpanel.net/cpanel/email/email-accounts/',
+            steps: [
+                'Open your hosting panel (Bluehost, SiteGround Site Tools, or HostGator cPanel) → Email Accounts → Connect Devices / Mail Configuration.',
+                'Replace mail.yourdomain.com with your actual domain outgoing server hostname.',
+                'Enter your full mailbox email and password, then click Check and connect.'
+            ],
+            dnsTip: 'Confirm SPF and DKIM are active in your host’s Email Deliverability / DNS zone tool.',
+            troubleshooting: 'Some hosts use their cluster hostname (e.g. box123.bluehost.com) for SSL certificate matching.'
+        },
+        {
+            id: 'dreamhost',
+            category: 'domain',
+            name: 'DreamHost Mail',
+            badge: 'Own Domain',
+            subtitle: 'DreamHost custom domain email',
+            provider: 'webmail',
+            host: 'smtp.dreamhost.com',
+            port: 465,
+            encryption: 'ssl',
+            portalLabel: 'Open DreamHost Panel',
+            portalUrl: 'https://panel.dreamhost.com/',
+            steps: [
+                'Sign in to [DreamHost Panel](https://panel.dreamhost.com/) → Mail → Manage Email to confirm your mailbox address and password.',
+                'Use smtp.dreamhost.com on port 465 SSL/TLS (or 587 STARTTLS) and connect below.'
+            ],
+            dnsTip: 'DreamHost automatically manages SPF and DKIM when your domain uses DreamHost DNS.',
+            troubleshooting: 'Verify your mailbox is set as a Fully Hosted email address rather than a forward-only alias.'
+        },
+        {
+            id: 'icloud-domain',
+            category: 'domain',
+            name: 'Apple iCloud+ Custom Domain',
+            badge: 'Own Domain',
+            subtitle: 'Custom email domains hosted with Apple iCloud+',
+            provider: 'webmail',
+            host: 'smtp.mail.me.com',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open Apple Account Security',
+            portalUrl: 'https://account.apple.com/account/manage',
+            steps: [
+                'Sign in to [Apple Account](https://account.apple.com/account/manage) → Sign-In and Security → App-Specific Passwords → generate a password.',
+                'Use smtp.mail.me.com on port 587 STARTTLS with your Apple ID email and the App-Specific Password.'
+            ],
+            dnsTip: 'Apple iCloud+ guides you through adding MX, SPF (include:icloud.com), and DKIM CNAME records.',
+            troubleshooting: 'Always use your primary Apple Account email as the SMTP Username, then add your custom domain addresses in the Sending Emails list below.'
+        },
+        {
+            id: 'yahoo-business',
+            category: 'domain',
+            name: 'Yahoo / Turbify Business Mail',
+            badge: 'Own Domain',
+            subtitle: 'Yahoo Small Business / Turbify custom domain mail',
+            provider: 'webmail',
+            host: 'smtp.bizmail.yahoo.com',
+            port: 465,
+            encryption: 'ssl',
+            portalLabel: 'Open Yahoo Security',
+            portalUrl: 'https://login.yahoo.com/account/security',
+            steps: [
+                'Open [Yahoo Account Security](https://login.yahoo.com/account/security) → Generate app password.',
+                'Use smtp.bizmail.yahoo.com on port 465 SSL/TLS with your full business email and App Password.'
+            ],
+            dnsTip: 'Confirm Yahoo Business Mail SPF and DKIM records are published in Turbify DNS.',
+            troubleshooting: 'Regular account passwords are rejected over SMTP; an App Password is required.'
+        },
+        {
+            id: 'amazon-ses',
+            category: 'domain',
+            name: 'Amazon SES (SMTP)',
+            badge: 'Own Domain',
+            subtitle: 'AWS Simple Email Service high-volume transactional SMTP',
+            provider: 'webmail',
+            host: 'email-smtp.us-east-1.amazonaws.com',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open AWS SES Console',
+            portalUrl: 'https://console.aws.amazon.com/ses/',
+            steps: [
+                'Open [AWS SES Console](https://console.aws.amazon.com/ses/) → Verified identities → verify your sending domain.',
+                'Open SMTP settings → Create SMTP credentials to obtain your SMTP Username and Password.',
+                'Match the SMTP host region (e.g. email-smtp.eu-west-1.amazonaws.com), port 587 STARTTLS, and connect.'
+            ],
+            dnsTip: 'SES Easy DKIM automatically provides 3 CNAME records for high deliverability.',
+            troubleshooting: 'New AWS SES accounts start in Sandbox mode and can only mail verified addresses until production access is requested.'
+        },
+        {
+            id: 'mailgun',
+            category: 'domain',
+            name: 'Mailgun SMTP',
+            badge: 'Own Domain',
+            subtitle: 'Mailgun verified domain SMTP relay',
+            provider: 'mailgun',
+            host: 'smtp.mailgun.org',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open Mailgun Dashboard',
+            portalUrl: 'https://app.mailgun.com/',
+            steps: [
+                'Open [Mailgun Dashboard](https://app.mailgun.com/) → Sending → Domains → select your verified domain → SMTP credentials.',
+                'Copy your SMTP login (e.g. postmaster@yourdomain.com) and password.',
+                'Connect with smtp.mailgun.org (or smtp.eu.mailgun.org for EU) on port 587 STARTTLS.'
+            ],
+            dnsTip: 'Verify SPF, DKIM, and tracking CNAME records are green in Mailgun Domain Settings.',
+            troubleshooting: 'For EU domains, change the host from smtp.mailgun.org to smtp.eu.mailgun.org.'
+        },
+        {
+            id: 'postmark',
+            category: 'domain',
+            name: 'Postmark SMTP',
+            badge: 'Own Domain',
+            subtitle: 'Postmark fast transactional & broadcast SMTP',
+            provider: 'webmail',
+            host: 'smtp.postmarkapp.com',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open Postmark Dashboard',
+            portalUrl: 'https://account.postmarkapp.com/',
+            steps: [
+                'Open [Postmark](https://account.postmarkapp.com/) → Sender Signatures → verify your domain.',
+                'Open your Server → API Tokens → copy the Server API Token (used as BOTH SMTP Username and Password).',
+                'Connect with smtp.postmarkapp.com on port 587 STARTTLS.'
+            ],
+            dnsTip: 'Publish Postmark DKIM TXT and Return-Path CNAME records in your domain DNS.',
+            troubleshooting: 'Make sure the exact Postmark Server API Token is entered for both Username and Password.'
+        },
+        {
+            id: 'sendgrid',
+            category: 'domain',
+            name: 'SendGrid SMTP',
+            badge: 'Own Domain',
+            subtitle: 'Twilio SendGrid SMTP relay',
+            provider: 'webmail',
+            host: 'smtp.sendgrid.net',
+            port: 587,
+            encryption: 'tls',
+            portalLabel: 'Open SendGrid API Keys',
+            portalUrl: 'https://app.sendgrid.com/settings/api_keys',
+            steps: [
+                'Open [SendGrid Sender Authentication](https://app.sendgrid.com/settings/sender_auth) and authenticate your domain.',
+                'Open [SendGrid API Keys](https://app.sendgrid.com/settings/api_keys) → Create API Key with Mail Send permission.',
+                'Enter literal "apikey" as the SMTP Username and your SG.xxx key as Password on smtp.sendgrid.net (port 587).'
+            ],
+            dnsTip: 'Complete SendGrid Automated Security DNS CNAME records before sending.',
+            troubleshooting: 'The SMTP Username for SendGrid is always the literal word apikey.'
         },
         {
             id: 'cpanel-generic',
             category: 'domain',
-            name: 'cPanel / Any Custom SMTP',
+            name: 'cPanel / Roundcube / Plesk / Custom SMTP',
             badge: 'Own Domain',
-            subtitle: 'Standard cPanel, Plesk, DirectAdmin, or custom mail server',
+            subtitle: 'Any cPanel, Plesk, DirectAdmin, Roundcube, or custom mail server',
             provider: 'webmail',
             host: '',
             port: 465,
@@ -333,17 +570,28 @@
                 : STUDIO_MAIL_GUIDES.filter((g) => g.category === 'domain');
 
             if (list.length > 1) {
-                const pills = el('div', 'mail-guide-pills');
+                const pickerRow = el('div', 'mail-guide-select-row');
+                const lbl = el('label', 'mail-guide-select-label', 'Choose your email provider');
+                const sel = document.createElement('select');
+                sel.className = 'modern-input mail-guide-select';
+                sel.setAttribute('aria-label', 'Choose your email provider');
                 list.forEach((g) => {
-                    const p = el('button', 'mail-guide-pill' + (g.id === selectedGuideId ? ' is-on' : ''), g.name);
-                    p.type = 'button';
-                    p.addEventListener('click', () => {
-                        selectedGuideId = g.id;
-                        renderGuideBody();
-                    });
-                    pills.appendChild(p);
+                    const opt = document.createElement('option');
+                    opt.value = g.id;
+                    opt.textContent = g.host ? `${g.name} (${g.host})` : g.name;
+                    if (g.id === selectedGuideId) opt.selected = true;
+                    sel.appendChild(opt);
                 });
-                guideBody.appendChild(pills);
+                sel.addEventListener('change', () => {
+                    selectedGuideId = sel.value;
+                    renderGuideBody();
+                    const picked = list.find((g) => g.id === selectedGuideId);
+                    if (picked && typeof options.onApplyGuide === 'function') {
+                        options.onApplyGuide(picked, { silent: true });
+                    }
+                });
+                pickerRow.append(lbl, sel);
+                guideBody.appendChild(pickerRow);
             }
 
             const active = list.find((g) => g.id === selectedGuideId) || list[0];

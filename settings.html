@@ -6,7 +6,7 @@
     <title>Settings | Campaign Studio</title>
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=Epilogue:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261124tha">
     <link rel="stylesheet" href="aurora.css?v=20261029s">
     <link rel="stylesheet" href="studio-theme.css?v=20261124tha5">
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
-    <link rel="stylesheet" href="studio-polish.css?v=20261223t">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229a">
 </head>
 <body class="is-app-loading">
     <div id="app-loader" class="app-loader" role="status" aria-live="polite">
@@ -176,66 +176,19 @@
 
                     <div id="orgMailAssistant" class="mail-assist-host"></div>
 
-                    <form id="senderForm" class="set-form" novalidate>
-                        <div class="set-grid">
-                            <label class="set-field">
-                                <span>Sender name (Official institution name)</span>
-                                <input class="modern-input" id="sdName" maxlength="120" readonly required>
-                                <small>Always uses your institution’s official registered name on the system.</small>
-                            </label>
-                            <label class="set-field">
-                                <span>Reply-To email</span>
-                                <input class="modern-input" id="sdReply" type="email" placeholder="you@gmail.com or team@your.org" required>
-                                <small>Required. Recipient email-client replies go here. The in-message “Send a response” link also saves replies in the Responses tab.</small>
-                            </label>
-                            <label class="set-field" id="sdFromField">
-                                <span>Sent-from email</span>
-                                <input class="modern-input" id="sdFrom" type="email" placeholder="you@gmail.com or news@yourorganization.org">
-                                <small id="sdFromHint">Gmail (or similar) works, or an address on your organization’s domain.</small>
-                            </label>
-                            <label class="set-field" id="sdNoreplyField" hidden>
-                                <span>No-reply address <em>optional</em></span>
-                                <input class="modern-input" id="sdNoreply" type="email" placeholder="noreply@yourorganization.org">
-                                <small>Only if you own the domain and want a separate no-reply From. Skip for Gmail.</small>
-                            </label>
-                        </div>
-
-                        <div class="set-actions">
-                            <button type="submit" class="btn-primary" id="senderSave">Save sender</button>
-                            <span class="set-saved" id="senderSaved" hidden>Saved</span>
-                        </div>
-                    </form>
-
                     <div class="smtp-box" id="smtpBox" hidden>
                         <header>
                             <h3 id="smtpTitle">Connect your mail server</h3>
                             <span class="badge" id="smtpBadge">Not connected</span>
                         </header>
-                        <p class="setup-help" id="smtpHelp">Choose one provider below. Campaign Studio verifies the login against the server, then stores the password only on the server — never in the browser.</p>
-                        <div class="smtp-provider-cards" id="smtpPresets" role="radiogroup" aria-label="Mail provider">
-                            <button type="button" class="smtp-provider" data-provider="webmail" data-host="" data-port="587" data-enc="tls" aria-pressed="false">
-                                <strong>cPanel / Webmail SMTP</strong>
-                                <span>cPanel, Roundcube, Hostinger, Namecheap, or any host’s SMTP (mail.yourdomain.com).</span>
-                            </button>
-                            <button type="button" class="smtp-provider" data-provider="microsoft" data-host="smtp.office365.com" data-port="587" data-enc="tls" aria-pressed="false">
-                                <strong>Microsoft 365 / GoDaddy</strong>
-                                <span>smtp.office365.com · work mailbox on your organization’s custom domain.</span>
-                            </button>
-                            <button type="button" class="smtp-provider" data-provider="zoho" data-host="smtp.zoho.com" data-port="465" data-enc="ssl" aria-pressed="false">
-                                <strong>Zoho Mail</strong>
-                                <span>smtp.zoho.com · custom domain email via Zoho Workplace.</span>
-                            </button>
+                        <p class="setup-help" id="smtpHelp">Choose your mail provider from the dropdown below. Campaign Studio fills in the recommended host and port, verifies your login against the server, and stores the password securely on the server.</p>
+                        <div class="set-grid" style="margin-bottom:0.85rem;">
+                            <label class="set-field set-span-2">
+                                <span>Mail / hosting provider</span>
+                                <select class="modern-input" id="smtpProviderSelect" aria-label="Mail or hosting provider"></select>
+                                <small id="smtpProviderHint">Pick your provider to auto-fill host, port, and security — or select Custom SMTP to enter any mail server manually.</small>
+                            </label>
                         </div>
-                        <p class="field-hint smtp-provider-hint" id="smtpProviderHint">Pick a provider to fill in the server details, then enter your username and password.</p>
-                        <details class="smtp-more-providers">
-                            <summary>Other custom domain providers</summary>
-                            <div class="smtp-presets" id="smtpOtherPresets" role="group" aria-label="Other SMTP providers">
-                                <button type="button" data-provider="mailgun" data-host="smtp.mailgun.org" data-port="587" data-enc="tls">Mailgun</button>
-                                <button type="button" data-provider="zoho" data-host="smtp.zoho.com" data-port="465" data-enc="ssl">Zoho Mail</button>
-                                <button type="button" data-provider="webmail" data-host="mail.privateemail.com" data-port="587" data-enc="tls">Namecheap Private Email</button>
-                                <button type="button" data-provider="webmail" data-host="smtp.hostinger.com" data-port="465" data-enc="ssl">Hostinger</button>
-                            </div>
-                        </details>
                         <form id="smtpForm" class="set-form" novalidate autocomplete="off">
                             <input type="hidden" id="smtpProvider" value="">
                             <div class="set-grid set-grid-4">
@@ -274,6 +227,51 @@
                                 <button type="button" class="btn-ghost" id="smtpDisconnect" hidden>Disconnect</button>
                             </div>
                         </form>
+                    </div>
+
+                    <form id="senderForm" class="set-form" novalidate>
+                        <div class="set-grid">
+                            <label class="set-field">
+                                <span>Sender name (Official institution name)</span>
+                                <input class="modern-input" id="sdName" maxlength="120" readonly required>
+                                <small>Always uses your institution’s official registered name on the system.</small>
+                            </label>
+                            <label class="set-field">
+                                <span>Reply-To email</span>
+                                <input class="modern-input" id="sdReply" type="email" placeholder="you@gmail.com or team@your.org" required>
+                                <small>Required. Recipient email-client replies go here. The in-message “Send a response” link also saves replies in the Responses tab.</small>
+                            </label>
+                            <label class="set-field" id="sdFromField">
+                                <span>Primary sent-from email</span>
+                                <input class="modern-input" id="sdFrom" type="email" placeholder="you@gmail.com or news@yourorganization.org">
+                                <small id="sdFromHint">Gmail (or similar) works, or an address on your organization’s domain.</small>
+                            </label>
+                            <label class="set-field" id="sdNoreplyField" hidden>
+                                <span>No-reply address <em>optional</em></span>
+                                <input class="modern-input" id="sdNoreply" type="email" placeholder="noreply@yourorganization.org">
+                                <small>Only if you own the domain and want a separate no-reply From. Skip for Gmail.</small>
+                            </label>
+                        </div>
+
+                        <div class="set-actions">
+                            <button type="submit" class="btn-primary" id="senderSave">Save sender</button>
+                            <span class="set-saved" id="senderSaved" hidden>Saved</span>
+                        </div>
+                    </form>
+
+                    <div class="sender-emails-box" id="senderEmailsBox">
+                        <header class="sender-emails-head">
+                            <div>
+                                <h3>Sending email addresses</h3>
+                                <p>Add all email addresses your mail server is permitted to send from (e.g. <code>info@</code>, <code>events@</code>, <code>finance@</code>). Anytime you compose a message, you can choose which address recipients see.</p>
+                            </div>
+                            <span class="badge" id="senderEmailsCount">0 emails</span>
+                        </header>
+                        <div class="sender-emails-add">
+                            <input type="email" class="modern-input" id="addSenderEmailInput" placeholder="Add another sending email, e.g. info@yourorganization.org" autocomplete="off">
+                            <button type="button" class="btn-primary btn-small" id="addSenderEmailBtn">+ Add email</button>
+                        </div>
+                        <ul class="sender-emails-list" id="senderEmailsList"></ul>
                     </div>
 
                     <div class="set-security" id="domainAuthBox" hidden>
@@ -787,11 +785,16 @@
                 <section class="glass-card set-panel" id="security" data-order="30" data-scope="all" data-icon="lock" data-label="Security" data-i18n-label="set.tab.security" hidden>
                     <header class="set-head">
                         <div>
-                            <h2 data-i18n="set.password">Sign-in and password</h2>
-                            <p>Change the email you sign in with or your password. Confirm with your current password.</p>
+                            <h2 data-i18n="set.password">Sign-in &amp; security</h2>
+                            <p>Manage your password, two-factor authenticator, and signed-in devices.</p>
                         </div>
                     </header>
-                    <form id="loginSettingsForm" class="set-form">
+                    <div class="sp-config-tabs" id="securitySubTabs" role="tablist" aria-label="Security sections">
+                        <button type="button" class="sp-config-tab is-active" data-sec-tab="password" role="tab" aria-selected="true"><strong>Sign-in &amp; Password</strong><span>Email &amp; password update</span></button>
+                        <button type="button" class="sp-config-tab" data-sec-tab="tfa" role="tab" aria-selected="false"><strong>Two-Factor Auth</strong><span>Authenticator app (2FA)</span></button>
+                        <button type="button" class="sp-config-tab" data-sec-tab="sessions" role="tab" aria-selected="false"><strong>Active Sessions</strong><span>Signed-in browsers</span></button>
+                    </div>
+                    <form id="loginSettingsForm" class="set-form sp-config-pane" data-sec-pane="password">
                         <div class="set-grid">
                             <label class="set-field set-span-2">
                                 <span>Sign-in email</span>
@@ -831,7 +834,7 @@
                         </div>
                     </form>
 
-                    <div class="set-security" id="twoFactorBox">
+                    <div class="set-security sp-config-pane" id="twoFactorBox" data-sec-pane="tfa" hidden>
                         <div class="tfa-head">
                             <div>
                                 <h3>Two-factor authentication</h3>
@@ -893,7 +896,7 @@
                         </div>
                     </div>
 
-                    <div class="set-security">
+                    <div class="set-security sp-config-pane" id="sessionsBox" data-sec-pane="sessions" hidden>
                         <h3>Sessions</h3>
                         <p class="field-hint">Browsers signed into Campaign Studio on this account. Your authenticator app is listed under Two-factor authentication above.</p>
                         <div id="sessionList" class="access-log"></div>
@@ -910,16 +913,16 @@
         </footer>
     </main>
 
-    <script src="config.js?v=20261223u"></script>
+    <script src="config.js?v=20261229a"></script>
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
-    <script src="i18n.js?v=20261106i18n"></script>
-    <script src="ui.js?v=20261223q"></script>
+    <script src="i18n.js?v=20261229a"></script>
+    <script src="ui.js?v=20261229a"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="qrcode.min.js?v=20261104tfa"></script>
-    <script src="mail-guides.js?v=20261223u"></script>
-    <script src="settings.js?v=20261223u"></script>
+    <script src="mail-guides.js?v=20261229a"></script>
+    <script src="settings.js?v=20261229a"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const paintPortalLinks = () => {

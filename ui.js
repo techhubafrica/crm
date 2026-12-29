@@ -1275,14 +1275,15 @@ function paintViewingAsBanner() {
     back.textContent = 'Return to platform';
     back.addEventListener('click', async () => {
         back.disabled = true;
+        const isTabAssist = typeof studioTabViewToken === 'function' && Boolean(studioTabViewToken());
         const payload = typeof postLibrary === 'function' ? await postLibrary({ kind: 'orgs', action: 'exit' }, { announce: true }) : null;
-        if (!payload) {
-            back.disabled = false;
-            return;
-        }
         if (typeof studioSetViewingAs === 'function') studioSetViewingAs(false);
-        if (typeof rememberStudioWorkspace === 'function') {
+        if (!isTabAssist && payload && typeof rememberStudioWorkspace === 'function') {
             rememberStudioWorkspace({ organization: payload.organization, viewingAs: false }, 'platform');
+        }
+        if (isTabAssist && window.opener && !window.opener.closed) {
+            try { window.opener.focus(); } catch { /* ignore */ }
+            window.close();
         }
         showAppLoader('Returning to the platform…', { navigating: true });
         window.location.href = 'admin#overview';
@@ -1677,7 +1678,7 @@ function openStudioSupportPage() {
     const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
     const platformHome = Boolean(workspace && workspace.role === 'platform' && !platformAwayFromHome());
     if (platformHome) {
-        if (here !== 'admin' || (window.location.hash || '').replace(/^#/, '').split('/')[0] !== 'support') {
+        if (here !== 'admin.html' || (window.location.hash || '').replace(/^#/, '').split('/')[0] !== 'support') {
             window.location.href = 'admin#support';
         }
         return;
@@ -1689,6 +1690,23 @@ function openStudioSupportPage() {
         return;
     }
     window.location.href = 'help#support';
+}
+
+function resolveNoticeHref(item) {
+    const raw = String((item && item.href) || '').trim();
+    if (!raw || /^javascript:/i.test(raw) || /^data:/i.test(raw)) return '';
+    const workspace = typeof readStudioWorkspace === 'function' ? readStudioWorkspace() : null;
+    const platformHome = Boolean(workspace && workspace.role === 'platform' && !platformAwayFromHome());
+    if (platformHome && /^help(\.html)?#audit$/i.test(raw)) {
+        return 'admin#audit';
+    }
+    if (platformHome && /^help(\.html)?#support$/i.test(raw)) {
+        return 'admin#support';
+    }
+    if (platformHome && /^billing(\.html)?/i.test(raw)) {
+        return 'admin#billing';
+    }
+    return typeof studioCleanPageUrl === 'function' ? studioCleanPageUrl(raw) : raw;
 }
 
 function closeNoticeModal() {
@@ -1736,11 +1754,13 @@ function showNoticeModal(item) {
     remove.className = 'btn-ghost';
     remove.setAttribute('data-notice-modal-delete', '1');
     remove.textContent = 'Delete';
-    if (item.href) {
+    const safeHref = resolveNoticeHref(item);
+    if (safeHref) {
         const open = document.createElement('a');
         open.className = 'btn-primary';
-        open.href = item.href;
+        open.href = safeHref;
         open.textContent = 'Open';
+        open.addEventListener('click', () => { closeNoticeModal(); });
         actions.appendChild(open);
     }
     actions.append(close, remove);

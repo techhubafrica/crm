@@ -528,16 +528,38 @@ function brevo_resolve_identity($profile, $payload) {
         }
     }
     $from = $noReply ? $profile['effectiveNoreply'] : $profile['effectiveFrom'];
-    if ($profile['deliveryMode'] === 'platform' && $requestedFrom !== '') {
-        $relay = function_exists('studio_relay_sender') ? studio_relay_sender() : array('fromEmail' => '', 'noreplyEmail' => '');
-        $allowed = array_filter(array($profile['effectiveFrom'], $profile['effectiveNoreply'], $relay['fromEmail'], $relay['noreplyEmail']));
-        if (in_array($requestedFrom, $allowed, true)) {
+    if ($requestedFrom !== '' && !$noReply) {
+        $allowed = array();
+        if (!empty($profile['effectiveFrom'])) {
+            $allowed[] = strtolower((string) $profile['effectiveFrom']);
+        }
+        if (!empty($profile['effectiveNoreply'])) {
+            $allowed[] = strtolower((string) $profile['effectiveNoreply']);
+        }
+        if (!empty($profile['senderEmails']) && is_array($profile['senderEmails'])) {
+            foreach ($profile['senderEmails'] as $candidate) {
+                $clean = brevo_valid_email($candidate);
+                if ($clean !== '') {
+                    $allowed[] = strtolower($clean);
+                }
+            }
+        }
+        if ($profile['deliveryMode'] === 'platform') {
+            $relay = function_exists('studio_relay_sender') ? studio_relay_sender() : array('fromEmail' => '', 'noreplyEmail' => '');
+            foreach (array($relay['fromEmail'], $relay['noreplyEmail']) as $rAddr) {
+                $clean = brevo_valid_email($rAddr);
+                if ($clean !== '') {
+                    $allowed[] = strtolower($clean);
+                }
+            }
+        }
+        if (in_array(strtolower($requestedFrom), $allowed, true)) {
             $from = $requestedFrom;
         }
     }
     $replyTo = $noReply ? '' : brevo_valid_email(isset($payload['reply_to']) ? $payload['reply_to'] : '');
     if (!$noReply && $replyTo === '') {
-        $replyTo = $profile['replyTo'];
+        $replyTo = $profile['replyTo'] !== '' ? $profile['replyTo'] : $from;
     }
     return array('fromEmail' => $from, 'fromName' => $name, 'replyTo' => $replyTo, 'noReply' => $noReply);
 }

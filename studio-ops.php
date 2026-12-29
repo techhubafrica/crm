@@ -2697,15 +2697,21 @@ function studio_notifications_list($limit = 30) {
         studio_sync_workspace_notices();
     }
     $user = studio_actor_id();
+    $isPlatform = function_exists('studio_actor_role') && studio_actor_role() === 'platform';
     $limit = max(1, min(80, (int) $limit));
     // Personal notifications for this user, plus org-wide operational alerts (access, etc.).
-    // Platform “notify everyone” banners are delivered via platform_notices, not this feed.
-    $stmt = db()->prepare(
-        'SELECT id, kind, title, body, href, read_at, created_at
-         FROM studio_notifications
-         WHERE organization_id = ? AND (user_id = ? OR (user_id = 0 AND kind <> \'admin\'))
-         ORDER BY id DESC LIMIT ' . $limit
-    );
+    // Platform administrators never see the "A platform administrator opened your workspace" notice meant for the institution's own team.
+    $sql = $isPlatform
+        ? 'SELECT id, kind, title, body, href, read_at, created_at
+           FROM studio_notifications
+           WHERE organization_id = ? AND (user_id = ? OR (user_id = 0 AND kind <> \'admin\'))
+             AND NOT (kind = \'access\' AND title LIKE \'A platform administrator%\')
+           ORDER BY id DESC LIMIT ' . $limit
+        : 'SELECT id, kind, title, body, href, read_at, created_at
+           FROM studio_notifications
+           WHERE organization_id = ? AND (user_id = ? OR (user_id = 0 AND kind <> \'admin\'))
+           ORDER BY id DESC LIMIT ' . $limit;
+    $stmt = db()->prepare($sql);
     $stmt->bind_param('ii', $org, $user);
     $stmt->execute();
     $result = $stmt->get_result();

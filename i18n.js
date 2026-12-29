@@ -465,19 +465,15 @@ function setStudioLocale(code, options) {
     } catch {
         /* Ignore private mode. */
     }
-    // Rebuild chrome first so labels use t(), then walk the whole document for phrases.
+    // Rebuild chrome first so labels use t(), then synchronously translate the entire document with zero delay.
     if (typeof mountAppNav === 'function') mountAppNav();
     applyStudioLocale(document);
     if (!options.silent) {
         document.dispatchEvent(new CustomEvent('tha-locale', { detail: next }));
-        // Pages often repaint on tha-locale; re-translate after those updates settle.
-        window.setTimeout(() => applyStudioLocale(document), 40);
-        window.setTimeout(() => applyPhraseLocale(document.body), 120);
-        window.setTimeout(() => applyPhraseLocale(document.body), 320);
-        window.setTimeout(() => applyPhraseLocale(document.body), 800);
+        applyStudioLocale(document);
+        requestAnimationFrame(() => applyPhraseLocale(document.body));
     } else {
-        window.setTimeout(() => applyPhraseLocale(document.body), 40);
-        window.setTimeout(() => applyPhraseLocale(document.body), 220);
+        requestAnimationFrame(() => applyPhraseLocale(document.body));
     }
 }
 
@@ -490,6 +486,187 @@ window.addEventListener('storage', (event) => {
 const PHRASE_ORIGIN = new WeakMap();
 const PHRASE_ATTRS = ['placeholder', 'aria-label', 'title', 'data-ask'];
 const PHRASE_SKIP = 'script,style,noscript,textarea,code,pre,svg,canvas,[data-i18n],[data-i18n-skip],[contenteditable="true"]';
+
+/* Comprehensive real-time UI dictionary for all modern pages, Admin Console, Nkabom pillars, Settings, Payments & Mail Setup */
+const STUDIO_SYSTEM_PHRASES = [
+    // Nkabom 5 Pillars & Workspace Nav
+    ['Know', 'Connaître', 'Conocer', 'Conhecer', 'اعرف'],
+    ['Reach', 'Atteindre', 'Llegar', 'Alcançar', 'تواصل'],
+    ['Listen', 'Écouter', 'Escuchar', 'Ouvir', 'استمع'],
+    ['Get Paid', 'Encaisser', 'Cobrar', 'Receber', 'احصل على الدفع'],
+    ['Grow', 'Grandir', 'Crecer', 'Crescer', 'انمُ'],
+    ['Overview', 'Vue d’ensemble', 'Resumen', 'Visão geral', 'نظرة عامة'],
+    ['Activity', 'Activité', 'Actividad', 'Atividade', 'النشاط'],
+    ['Institutions', 'Institutions', 'Instituciones', 'Instituições', 'المؤسسات'],
+    ['Users', 'Utilisateurs', 'Usuarios', 'Utilizadores', 'المستخدمون'],
+    ['Plans & Billing', 'Forfaits et facturation', 'Planes y facturación', 'Planos e faturação', 'الخطط والفوترة'],
+    ['Plans & Subscriptions', 'Forfaits et abonnements', 'Planes y suscripciones', 'Planos e subscrições', 'الخطط والاشتراكات'],
+    ['Payment Methods', 'Moyens de paiement', 'Métodos de pago', 'Métodos de pagamento', 'طرق الدفع'],
+    ['Email & SMTP', 'E-mail et SMTP', 'Correo y SMTP', 'E-mail e SMTP', 'البريد وSMTP'],
+    ['Announcements', 'Annonces', 'Anuncios', 'Anúncios', 'الإعلانات'],
+    ['Security', 'Sécurité', 'Seguridad', 'Segurança', 'الأمان'],
+    ['Email Infrastructure', 'Infrastructure e-mail', 'Infraestructura de correo', 'Infraestrutura de e-mail', 'بنية البريد'],
+    ['Email Monitoring', 'Suivi des e-mails', 'Supervisión de correo', 'Monitorização de e-mail', 'مراقبة البريد'],
+    ['Platform Analytics', 'Analytique plateforme', 'Analítica de plataforma', 'Analítica da plataforma', 'تحليلات المنصة'],
+    ['Platform Settings', 'Réglages plateforme', 'Ajustes de plataforma', 'Definições da plataforma', 'إعدادات المنصة'],
+    ['Audit Log', 'Journal d’audit', 'Registro de auditoría', 'Registo de auditoria', 'سجل التدقيق'],
+    ['Support', 'Assistance', 'Soporte', 'Suporte', 'الدعم'],
+    ['Support Inbox', 'Boîte d’assistance', 'Bandeja de soporte', 'Caixa de suporte', 'صندوق الدعم'],
+    ['General', 'Général', 'General', 'Geral', 'عام'],
+    ['Organizations & Trials', 'Organisations et essais', 'Organizaciones y pruebas', 'Organizações e testes', 'المؤسسات والتجارب'],
+    ['System & API', 'Système et API', 'Sistema y API', 'Sistema e API', 'النظام وAPI'],
+    // Actions & Buttons
+    ['Open', 'Ouvrir', 'Abrir', 'Abrir', 'فتح'],
+    ['Manage', 'Gérer', 'Gestionar', 'Gerir', 'إدارة'],
+    ['Account', 'Compte', 'Cuenta', 'Conta', 'حساب'],
+    ['Activate', 'Activer', 'Activar', 'Ativar', 'تفعيل'],
+    ['Suspend', 'Suspendre', 'Suspender', 'Suspender', 'تعليق'],
+    ['Reactivate', 'Réactiver', 'Reactivar', 'Reativar', 'إعادة التفعيل'],
+    ['Deactivate', 'Désactiver', 'Desactivar', 'Desativar', 'إلغاء التفعيل'],
+    ['Delete', 'Supprimer', 'Eliminar', 'Eliminar', 'حذف'],
+    ['Remove', 'Retirer', 'Quitar', 'Remover', 'إزالة'],
+    ['Edit', 'Modifier', 'Editar', 'Editar', 'تعديل'],
+    ['Save', 'Enregistrer', 'Guardar', 'Guardar', 'حفظ'],
+    ['Saved', 'Enregistré', 'Guardado', 'Guardado', 'تم الحفظ'],
+    ['Cancel', 'Annuler', 'Cancelar', 'Cancelar', 'إلغاء'],
+    ['Close', 'Fermer', 'Cerrar', 'Fechar', 'إغلاق'],
+    ['Refresh', 'Actualiser', 'Actualizar', 'Atualizar', 'تحديث'],
+    ['Export CSV', 'Exporter CSV', 'Exportar CSV', 'Exportar CSV', 'تصدير CSV'],
+    ['Import', 'Importer', 'Importar', 'Importar', 'استيراد'],
+    ['Download', 'Télécharger', 'Descargar', 'Descarregar', 'تنزيل'],
+    ['Upload', 'Téléverser', 'Subir', 'Carregar', 'رفع'],
+    ['Copy', 'Copier', 'Copiar', 'Copiar', 'نسخ'],
+    ['Copied', 'Copié', 'Copiado', 'Copiado', 'تم النسخ'],
+    ['Create', 'Créer', 'Crear', 'Criar', 'إنشاء'],
+    ['Add', 'Ajouter', 'Añadir', 'Adicionar', 'إضافة'],
+    ['Send', 'Envoyer', 'Enviar', 'Enviar', 'إرسال'],
+    ['Send test', 'Envoyer un test', 'Enviar prueba', 'Enviar teste', 'إرسال اختبار'],
+    ['Connect', 'Connecter', 'Conectar', 'Ligar', 'اتصال'],
+    ['Disconnect', 'Déconnecter', 'Desconectar', 'Desligar', 'قطع الاتصال'],
+    ['Connected', 'Connecté', 'Conectado', 'Ligado', 'متصل'],
+    ['Not connected', 'Non connecté', 'No conectado', 'Não ligado', 'غير متصل'],
+    ['Enabled', 'Activé', 'Activado', 'Ativo', 'مفعّل'],
+    ['Disabled', 'Désactivé', 'Desactivado', 'Desativado', 'معطّل'],
+    ['Off', 'Désactivé', 'Desactivado', 'Desligado', 'إيقاف'],
+    ['Active', 'Actif', 'Activo', 'Ativo', 'نشط'],
+    ['Pending', 'En attente', 'Pendiente', 'Pendente', 'قيد الانتظار'],
+    ['Trial', 'Essai', 'Prueba', 'Teste', 'تجربة'],
+    ['Expired', 'Expiré', 'Vencido', 'Expirado', 'منتهي'],
+    ['All', 'Tout', 'Todo', 'Tudo', 'الكل'],
+    ['Unread', 'Non lus', 'Sin leer', 'Não lidos', 'غير مقروء'],
+    ['Select', 'Sélectionner', 'Seleccionar', 'Selecionar', 'تحديد'],
+    ['Mark all read', 'Tout marquer lu', 'Marcar todo leído', 'Marcar tudo como lido', 'تعيين الكل كمقروء'],
+    ['All caught up', 'Tout est à jour', 'Todo al día', 'Tudo em dia', 'اطلعت على الكل'],
+    ['No notifications yet.', 'Aucune notification pour le moment.', 'Aún no hay notificaciones.', 'Ainda sem notificações.', 'لا توجد إشعارات بعد.'],
+    ['See all', 'Tout voir', 'Ver todo', 'Ver tudo', 'عرض الكل'],
+    ['View All', 'Tout voir', 'Ver todo', 'Ver tudo', 'عرض الكل'],
+    ['View Full Profile', 'Voir le profil complet', 'Ver perfil completo', 'Ver perfil completo', 'عرض الملف الكامل'],
+    ['View Journey', 'Voir le parcours', 'Ver recorrido', 'Ver percurso', 'عرض الرحلة'],
+    ['See Details', 'Voir les détails', 'Ver detalles', 'Ver detalhes', 'عرض التفاصيل'],
+    ['Take Action', 'Agir', 'Actuar', 'Agir', 'اتخاذ إجراء'],
+    ['Explore More', 'Explorer plus', 'Explorar más', 'Explorar mais', 'استكشف المزيد'],
+    // Email & SMTP Setup Assistant
+    ['Choose how you want to set up email', 'Choisissez comment configurer votre e-mail', 'Elija cómo configurar su correo', 'Escolha como configurar o e-mail', 'اختر طريقة إعداد البريد الإلكتروني'],
+    ['Quick Gmail Setup', 'Configuration rapide Gmail', 'Configuración rápida de Gmail', 'Configuração rápida do Gmail', 'إعداد Gmail السريع'],
+    ['No cPanel needed', 'Sans cPanel', 'Sin cPanel', 'Sem cPanel', 'لا حاجة لـ cPanel'],
+    ['Own Domain / cPanel / Custom SMTP', 'Propre domaine / cPanel / SMTP personnalisé', 'Dominio propio / cPanel / SMTP personalizado', 'Domínio próprio / cPanel / SMTP personalizado', 'نطاق خاص / cPanel / SMTP مخصص'],
+    ['Custom server', 'Serveur personnalisé', 'Servidor personalizado', 'Servidor personalizado', 'خادم مخصص'],
+    ['Gmail App Password setup guide', 'Guide du mot de passe d’application Gmail', 'Guía de contraseña de aplicación de Gmail', 'Guia de palavra-passe de app do Gmail', 'دليل كلمة مرور تطبيق Gmail'],
+    ['Own domain & SMTP provider setup guides', 'Guides des fournisseurs SMTP et domaine propre', 'Guías de dominio propio y proveedores SMTP', 'Guias de domínio próprio e fornecedores SMTP', 'أدلة إعداد النطاق الخاص ومزودي SMTP'],
+    ['Show guide', 'Afficher le guide', 'Mostrar guía', 'Mostrar guia', 'عرض الدليل'],
+    ['Hide guide', 'Masquer le guide', 'Ocultar guía', 'Ocultar guia', 'إخفاء الدليل'],
+    ['Show guides', 'Afficher les guides', 'Mostrar guías', 'Mostrar guias', 'عرض الأدلة'],
+    ['Hide guides', 'Masquer les guides', 'Ocultar guías', 'Ocultar guias', 'إخفاء الأدلة'],
+    ['Choose your email provider', 'Choisissez votre fournisseur d’e-mail', 'Elija su proveedor de correo', 'Escolha o seu fornecedor de e-mail', 'اختر مزود البريد الإلكتروني'],
+    ['Mail / hosting provider', 'Fournisseur de messagerie / hébergement', 'Proveedor de correo / hosting', 'Fornecedor de e-mail / alojamento', 'مزود البريد / الاستضافة'],
+    ['Connect your mail server', 'Connectez votre serveur de messagerie', 'Conecte su servidor de correo', 'Ligue o seu servidor de e-mail', 'اربط خادم البريد الخاص بك'],
+    ['Your mail server', 'Votre serveur de messagerie', 'Su servidor de correo', 'O seu servidor de e-mail', 'خادم البريد الخاص بك'],
+    ['Sending email addresses', 'Adresses e-mail d’envoi', 'Direcciones de envío', 'Endereços de envio', 'عناوين البريد المرسلة'],
+    ['Add email', 'Ajouter un e-mail', 'Añadir correo', 'Adicionar e-mail', 'إضافة بريد'],
+    ['Primary', 'Principal', 'Principal', 'Principal', 'أساسي'],
+    ['Set primary', 'Définir comme principal', 'Definir como principal', 'Definir como principal', 'تعيين كأساسي'],
+    ['Check and connect', 'Vérifier et connecter', 'Verificar y conectar', 'Verificar e ligar', 'فحص واتصال'],
+    ['Verify & connect Gmail', 'Vérifier et connecter Gmail', 'Verificar y conectar Gmail', 'Verificar e ligar Gmail', 'تحقق واتصل بـ Gmail'],
+    ['Ready to send', 'Prêt à envoyer', 'Listo para enviar', 'Pronto para enviar', 'جاهز للإرسال'],
+    ['Needs SMTP setup', 'Configuration SMTP requise', 'Requiere configurar SMTP', 'Requer configuração SMTP', 'يحتاج إعداد SMTP'],
+    ['Save sender', 'Enregistrer l’expéditeur', 'Guardar remitente', 'Guardar remetente', 'حفظ المرسل'],
+    ['From email', 'E-mail d’expédition', 'Correo remitente', 'E-mail de envio', 'البريد المرسل'],
+    ['Sender name', 'Nom de l’expéditeur', 'Nombre del remitente', 'Nome do remetente', 'اسم المرسل'],
+    ['Reply-To email', 'E-mail de réponse', 'Correo de respuesta', 'E-mail de resposta', 'بريد الرد'],
+    ['Primary sent-from email', 'E-mail d’envoi principal', 'Correo de envío principal', 'E-mail de envio principal', 'البريد الرئيسي للإرسال'],
+    ['Mail Server & SMTP', 'Serveur mail et SMTP', 'Servidor de correo y SMTP', 'Servidor de e-mail e SMTP', 'خادم البريد وSMTP'],
+    ['Sending & Contact Routing', 'Envoi et routage des contacts', 'Envío y enrutamiento de contacto', 'Envio e encaminhamento de contacto', 'توجيه الإرسال والتواصل'],
+    // Payment Methods & Settings Sub-tabs
+    ['Paystack', 'Paystack', 'Paystack', 'Paystack', 'بايستاك'],
+    ['Stripe', 'Stripe', 'Stripe', 'Stripe', 'سترايب'],
+    ['Mobile Money', 'Mobile Money', 'Dinero móvil', 'Dinheiro móvel', 'المال عبر الجوال'],
+    ['Bank Transfer', 'Virement bancaire', 'Transferencia bancaria', 'Transferência bancária', 'تحويل بنكي'],
+    ['Currency', 'Devise', 'Moneda', 'Moeda', 'العملة'],
+    ['Save payment methods', 'Enregistrer les moyens de paiement', 'Guardar métodos de pago', 'Guardar métodos de pagamento', 'حفظ طرق الدفع'],
+    ['Identity', 'Identité', 'Identidad', 'Identidade', 'الهوية'],
+    ['Support & public contact', 'Support et contact public', 'Soporte y contacto público', 'Suporte e contacto público', 'الدعم والتواصل العام'],
+    ['Regional defaults', 'Paramètres régionaux', 'Valores regionales', 'Predefinições regionais', 'الإعدادات الإقليمية'],
+    ['Platform status', 'État de la plateforme', 'Estado de la plataforma', 'Estado da plataforma', 'حالة المنصة'],
+    ['Password policy', 'Politique de mot de passe', 'Política de contraseñas', 'Política de palavra-passe', 'سياسة كلمة المرور'],
+    ['Sign-in protection', 'Protection de connexion', 'Protección de acceso', 'Proteção de acesso', 'حماية تسجيل الدخول'],
+    ['Authentication methods', 'Méthodes d’authentification', 'Métodos de autenticación', 'Métodos de autenticação', 'طرق المصادقة'],
+    ['Sign-in & Password', 'Connexion et mot de passe', 'Acceso y contraseña', 'Acesso e palavra-passe', 'الدخول وكلمة المرور'],
+    ['Two-Factor Auth', 'Double facteur (2FA)', 'Autenticación 2FA', 'Autenticação 2FA', 'المصادقة الثنائية'],
+    ['Active Sessions', 'Sessions actives', 'Sesiones activas', 'Sessões ativas', 'الجلسات النشطة'],
+    ['Sign-in & security', 'Connexion et sécurité', 'Acceso y seguridad', 'Acesso e segurança', 'الدخول والأمان'],
+    // Directory Picker & Compose
+    ['Pick recipients from your Directory (Employees & Clients)', 'Choisir les destinataires dans votre annuaire (Employés et Clients)', 'Elegir destinatarios de su directorio (Empleados y Clientes)', 'Escolher destinatários do diretório (Colaboradores e Clientes)', 'اختر المستلمين من دليلك (الموظفون والعملاء)'],
+    ['All Employees', 'Tous les employés', 'Todos los empleados', 'Todos os colaboradores', 'جميع الموظفين'],
+    ['All Clients', 'Tous les clients', 'Todos los clientes', 'Todos os clientes', 'جميع العملاء'],
+    ['Everyone', 'Tout le monde', 'Todos', 'Todos', 'الجميع'],
+    ['Select 1 or multiple people', 'Sélectionner 1 ou plusieurs personnes', 'Seleccionar 1 o varias personas', 'Selecionar 1 ou várias pessoas', 'اختر شخصاً أو أكثر'],
+    ['Select shown', 'Tout sélectionner', 'Seleccionar mostrados', 'Selecionar visíveis', 'تحديد المعروض'],
+    ['Clear', 'Effacer', 'Limpiar', 'Limpar', 'مسح'],
+    ['Load selected into Recipients', 'Charger la sélection dans Destinataires', 'Cargar selección en Destinatarios', 'Carregar selecionados em Destinatários', 'تحميل المحددين إلى المستلمين'],
+    ['Import / Manage directory', 'Importer / Gérer l’annuaire', 'Importar / Gestionar directorio', 'Importar / Gerir diretório', 'استيراد / إدارة الدليل'],
+    ['Create account for institution', 'Créer un compte pour l’institution', 'Crear cuenta para la institución', 'Criar conta para a instituição', 'إنشاء حساب للمؤسسة'],
+    ['Create user or timed testing account', 'Créer un utilisateur ou un compte test limité', 'Crear usuario o cuenta de prueba temporal', 'Criar utilizador ou conta de teste temporária', 'إنشاء مستخدم أو حساب تجريبي مؤقت'],
+    ['Standard account', 'Compte standard', 'Cuenta estándar', 'Conta padrão', 'حساب عادي'],
+    ['Timed testing account', 'Compte de test temporaire', 'Cuenta de prueba temporal', 'Conta de teste temporária', 'حساب تجريبي مؤقت'],
+    ['Provision an institution', 'Créer une institution', 'Crear una institución', 'Criar uma instituição', 'إنشاء مؤسسة'],
+    ['Manage institution', 'Gérer l’institution', 'Gestionar institución', 'Gerir instituição', 'إدارة المؤسسة'],
+    // Nkabom Dashboard Cards
+    ['Total Contacts', 'Total contacts', 'Total contactos', 'Total contactos', 'إجمالي جهات الاتصال'],
+    ['Engagement Rate', 'Taux d’engagement', 'Tasa de interacción', 'Taxa de envolvimento', 'معدل التفاعل'],
+    ['Avg. Score', 'Score moyen', 'Puntuación media', 'Pontuação média', 'متوسط التقييم'],
+    ['In Pipeline', 'En cours', 'En pipeline', 'Em pipeline', 'في المسار'],
+    ['Active Customers', 'Clients actifs', 'Clientes activos', 'Clientes ativos', 'العملاء النشطون'],
+    ['Contact Profile', 'Profil du contact', 'Perfil del contacto', 'Perfil do contacto', 'ملف جهة الاتصال'],
+    ['Activity Timeline', 'Chronologie d’activité', 'Línea de actividad', 'Cronologia de atividade', 'الجدول الزمني للنشاط'],
+    ['Segments', 'Segments', 'Segmentos', 'Segmentos', 'الشرائح'],
+    ['Smart Insights', 'Analyses intelligentes', 'Información inteligente', 'Análises inteligentes', 'رؤى ذكية'],
+    ['Customer Journey', 'Parcours client', 'Recorrido del cliente', 'Jornada do cliente', 'رحلة العميل'],
+    ['Recent Contacts', 'Contacts récents', 'Contactos recientes', 'Contactos recentes', 'جهات الاتصال الحديثة'],
+    ['Quick Actions', 'Actions rapides', 'Acciones rápidas', 'Ações rápidas', 'إجراءات سريعة'],
+    ['Recommended Actions', 'Actions recommandées', 'Acciones recomendadas', 'Ações recomendadas', 'إجراءات موصى بها'],
+    ['Customer Segments', 'Segments clients', 'Segmentos de clientes', 'Segmentos de clientes', 'شرائح العملاء'],
+    ['Growth Insights', 'Perspectives de croissance', 'Perspectivas de crecimiento', 'Perspetivas de crescimento', 'رؤى النمو'],
+    ['Omnichannel Composer', 'Compositeur omnicanal', 'Redactor omnicanal', 'Compositor omnicanal', 'محرر متعدد القنوات'],
+    ['Channels', 'Canaux', 'Canales', 'Canais', 'القنوات'],
+    ['Best Send Times', 'Meilleurs horaires d’envoi', 'Mejores horas de envío', 'Melhores horários de envio', 'أفضل أوقات الإرسال'],
+    ['Survey Performance', 'Performance des enquêtes', 'Rendimiento de encuestas', 'Desempenho dos inquéritos', 'أداء الاستطلاعات'],
+    ['Recent Feedback & Insights', 'Retours récents et analyses', 'Comentarios recientes e ideas', 'Feedback recente e análises', 'التقييمات والرؤى الحديثة'],
+    ['Create Survey', 'Créer une enquête', 'Crear encuesta', 'Criar inquérito', 'إنشاء استطلاع'],
+    ['Create Invoice', 'Créer une facture', 'Crear factura', 'Criar fatura', 'إنشاء فاتورة'],
+    ['Add Contact', 'Ajouter un contact', 'Añadir contacto', 'Adicionar contacto', 'إضافة جهة اتصال'],
+    // Public Navbar & Landing
+    ['Home', 'Accueil', 'Inicio', 'Início', 'الرئيسية'],
+    ['Product', 'Produit', 'Producto', 'Produto', 'المنتج'],
+    ['Solutions', 'Solutions', 'Soluciones', 'Soluções', 'الحلول'],
+    ['Pricing', 'Tarifs', 'Precios', 'Preços', 'الأسعار'],
+    ['Resources', 'Ressources', 'Recursos', 'Recursos', 'الموارد'],
+    ['Contact', 'Contact', 'Contacto', 'Contacto', 'اتصل بنا'],
+    ['Help', 'Aide', 'Ayuda', 'Ajuda', 'مساعدة'],
+    ['Sign in', 'Connexion', 'Iniciar sesión', 'Entrar', 'تسجيل الدخول'],
+    ['Open studio', 'Ouvrir le studio', 'Abrir estudio', 'Abrir estúdio', 'افتح الاستوديو'],
+    ['Create an account', 'Créer un compte', 'Crear una cuenta', 'Criar uma conta', 'إنشاء حساب'],
+    ['Return to platform', 'Retour à la plateforme', 'Volver a la plataforma', 'Voltar à plataforma', 'العودة إلى المنصة']
+];
 
 function phraseNormalize(value) {
     return String(value || '')
@@ -504,18 +681,27 @@ function phraseNormalize(value) {
 function phraseCatalog() {
     if (window.__phraseCatalog) return window.__phraseCatalog;
     const exact = Object.create(null);
-    STUDIO_I18N_ROWS.forEach((row) => {
-        const en = phraseNormalize(row[1]);
+    const lower = Object.create(null);
+    const addEntry = (enRaw, fr, es, pt, ar) => {
+        const en = phraseNormalize(enRaw);
         if (!en) return;
-        exact[en] = { fr: row[2] || row[1], es: row[3] || row[1], pt: row[4] || row[1], ar: row[5] || row[1] };
-    });
-    (window.STUDIO_PHRASE_ROWS || []).forEach((row) => {
-        const en = phraseNormalize(row[0]);
-        if (!en) return;
-        exact[en] = { fr: row[1] || row[0], es: row[2] || row[0], pt: row[3] || row[0], ar: row[4] || row[0] };
-    });
-    window.__phraseCatalog = { exact, patterns: window.STUDIO_PHRASE_PATTERNS || [] };
+        const entry = { fr: fr || en, es: es || en, pt: pt || en, ar: ar || en };
+        exact[en] = entry;
+        lower[en.toLowerCase()] = entry;
+    };
+    STUDIO_I18N_ROWS.forEach((row) => addEntry(row[1], row[2], row[3], row[4], row[5]));
+    (window.STUDIO_PHRASE_ROWS || []).forEach((row) => addEntry(row[0], row[1], row[2], row[3], row[4]));
+    STUDIO_SYSTEM_PHRASES.forEach((row) => addEntry(row[0], row[1], row[2], row[3], row[4]));
+    window.__phraseCatalog = { exact, lower, patterns: window.STUDIO_PHRASE_PATTERNS || [] };
     return window.__phraseCatalog;
+}
+
+function phraseLookupDirect(locale, key, catalog) {
+    const extra = window.STUDIO_EXTRA_PHRASES && window.STUDIO_EXTRA_PHRASES[locale];
+    if (extra && extra[key]) return extra[key];
+    const hit = catalog.exact[key] || catalog.lower[key.toLowerCase()];
+    if (hit && hit[locale]) return hit[locale];
+    return null;
 }
 
 function extraPattern(locale, expression, match) {
@@ -559,10 +745,36 @@ function phraseRenderFor(locale, source) {
     const key = phraseNormalize(source);
     if (!key) return null;
     if (locale === 'en') return key;
-    const extra = window.STUDIO_EXTRA_PHRASES && window.STUDIO_EXTRA_PHRASES[locale];
-    if (extra && extra[key]) return extra[key];
-    const hit = catalog.exact[key];
-    if (hit && hit[locale]) return hit[locale];
+    const direct = phraseLookupDirect(locale, key, catalog);
+    if (direct) return direct;
+    // Strip decorative prefixes/suffixes (+ , ->, ↗, …, :, !) and re-attach after translating core phrase
+    const aff = key.match(/^(\+\s*)?(.+?)(\s*(?:→|↗|›|…|\.\.\.|:|!))?$/);
+    if (aff && (aff[1] || aff[3])) {
+        const core = phraseNormalize(aff[2]);
+        const hitCore = core ? phraseLookupDirect(locale, core, catalog) : null;
+        if (hitCore) return (aff[1] || '') + hitCore + (aff[3] || '');
+    }
+    // Dynamic count phrases like "5 settings", "3 emails", "2 unread"
+    const countMatch = key.match(/^(\d[\d,]*)\s+(settings?|emails?|unread|selected|users?|contacts?)$/i);
+    if (countMatch) {
+        const num = countMatch[1];
+        const unit = countMatch[2].toLowerCase();
+        const unitMap = {
+            setting: { fr: 'réglage', es: 'ajuste', pt: 'definição', ar: 'إعداد' },
+            settings: { fr: 'réglages', es: 'ajustes', pt: 'definições', ar: 'إعدادات' },
+            email: { fr: 'e-mail', es: 'correo', pt: 'e-mail', ar: 'بريد' },
+            emails: { fr: 'e-mails', es: 'correos', pt: 'e-mails', ar: 'رسائل بريد' },
+            unread: { fr: 'non lus', es: 'sin leer', pt: 'não lidos', ar: 'غير مقروء' },
+            selected: { fr: 'sélectionnés', es: 'seleccionados', pt: 'selecionados', ar: 'محدد' },
+            user: { fr: 'utilisateur', es: 'usuario', pt: 'utilizador', ar: 'مستخدم' },
+            users: { fr: 'utilisateurs', es: 'usuarios', pt: 'utilizadores', ar: 'مستخدمون' },
+            contact: { fr: 'contact', es: 'contacto', pt: 'contacto', ar: 'جهة اتصال' },
+            contacts: { fr: 'contacts', es: 'contactos', pt: 'contactos', ar: 'جهات اتصال' }
+        };
+        if (unitMap[unit] && unitMap[unit][locale]) {
+            return `${num} ${unitMap[unit][locale]}`;
+        }
+    }
     for (let i = 0; i < catalog.patterns.length; i += 1) {
         const pattern = catalog.patterns[i];
         const match = key.match(pattern.re);
@@ -585,7 +797,7 @@ function phraseVariants(source) {
         const rendered = phraseRenderFor(item.code, key);
         if (rendered) variants.add(phraseNormalize(rendered));
     });
-    const hit = catalog.exact[key];
+    const hit = catalog.exact[key] || catalog.lower[key.toLowerCase()];
     if (hit) {
         ['fr', 'es', 'pt', 'ar'].forEach((code) => {
             if (hit[code]) variants.add(phraseNormalize(hit[code]));
@@ -599,7 +811,7 @@ function phraseRender(source) {
     const rendered = phraseRenderFor(locale, source);
     if (rendered) return rendered;
     const key = phraseNormalize(source);
-    const hit = phraseCatalog().exact[key];
+    const hit = phraseCatalog().exact[key] || phraseCatalog().lower[key.toLowerCase()];
     if (hit) return locale === 'en' ? key : (hit[locale] || key);
     return null;
 }
@@ -725,9 +937,11 @@ function applyPhraseLocale(root) {
 }
 
 function schedulePhraseLocale() {
-    if (phraseApplying) return;
-    clearTimeout(phraseTimer);
-    phraseTimer = setTimeout(() => applyPhraseLocale(document.body), 30);
+    if (phraseApplying || phraseTimer) return;
+    phraseTimer = requestAnimationFrame(() => {
+        phraseTimer = 0;
+        applyPhraseLocale(document.body);
+    });
 }
 
 function mountStudioLocale() {
@@ -805,26 +1019,25 @@ document.addEventListener('tha-locale', () => {
     if (notifyTitle) notifyTitle.textContent = t('notify.title');
     const notifyHelp = document.querySelector('#studioNotifyPanel .studio-notify-foot');
     if (notifyHelp) notifyHelp.textContent = t('notify.help');
-    window.setTimeout(() => applyPhraseLocale(document.body), 0);
+    applyPhraseLocale(document.body);
 });
 
 document.addEventListener('tha-workspace', () => {
-    window.setTimeout(() => applyStudioLocale(document), 0);
-    window.setTimeout(() => applyPhraseLocale(document.body), 80);
+    applyStudioLocale(document);
 });
 
 window.addEventListener('pageshow', () => {
-    window.setTimeout(() => applyStudioLocale(document), 0);
+    applyStudioLocale(document);
 });
 
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-        window.setTimeout(() => applyPhraseLocale(document.body), 0);
+        applyPhraseLocale(document.body);
     }
 });
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(bootStudioLocale, 0));
+    document.addEventListener('DOMContentLoaded', bootStudioLocale);
 } else {
-    setTimeout(bootStudioLocale, 0);
+    bootStudioLocale();
 }

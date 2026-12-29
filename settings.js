@@ -166,6 +166,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const watchRail = () => {};
 
+    const secTabs = $('securitySubTabs');
+    if (secTabs) {
+        secTabs.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-sec-tab]');
+            if (!btn) return;
+            const target = btn.dataset.secTab;
+            secTabs.querySelectorAll('[data-sec-tab]').forEach((b) => {
+                const on = b.dataset.secTab === target;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('#security [data-sec-pane]').forEach((pane) => {
+                pane.hidden = pane.dataset.secPane !== target;
+            });
+        });
+    }
+
     $('setRail').addEventListener('click', (event) => {
         const link = event.target.closest('a[data-target]');
         if (!link) return;
@@ -493,6 +510,148 @@ document.addEventListener('DOMContentLoaded', () => {
         paintPreview();
     };
 
+    const paintSenderEmails = () => {
+        const listEl = $('senderEmailsList');
+        const countEl = $('senderEmailsCount');
+        if (!listEl) return;
+        const ws = workspace();
+        const sender = ws.sender || {};
+        const primary = String(sender.fromEmail || sender.effectiveFrom || '').trim().toLowerCase();
+        const emails = Array.isArray(sender.senderEmails) && sender.senderEmails.length
+            ? sender.senderEmails
+            : (primary ? [primary] : []);
+        if (countEl) countEl.textContent = `${emails.length} ${emails.length === 1 ? 'email' : 'emails'}`;
+        listEl.innerHTML = '';
+        if (!emails.length) {
+            const li = document.createElement('li');
+            li.className = 'sender-emails-empty';
+            li.textContent = 'No sending email addresses added yet. Connect your mail server above or add your first email here.';
+            listEl.appendChild(li);
+            return;
+        }
+        emails.forEach((addr, idx) => {
+            const isPrimary = addr.toLowerCase() === primary || (!primary && idx === 0);
+            const li = document.createElement('li');
+            li.className = 'sender-email-item' + (isPrimary ? ' is-primary' : '');
+            const left = document.createElement('div');
+            left.className = 'sender-email-copy';
+            const strong = document.createElement('strong');
+            strong.textContent = addr;
+            left.appendChild(strong);
+            if (isPrimary) {
+                const tag = document.createElement('span');
+                tag.className = 'badge ok';
+                tag.textContent = 'Primary';
+                left.appendChild(tag);
+            }
+            const actions = document.createElement('div');
+            actions.className = 'sender-email-actions';
+            if (!isPrimary) {
+                const primBtn = document.createElement('button');
+                primBtn.type = 'button';
+                primBtn.className = 'btn-ghost btn-small';
+                primBtn.textContent = 'Set primary';
+                primBtn.addEventListener('click', () => {
+                    withBusy(primBtn, async () => {
+                        try {
+                            const reordered = [addr, ...emails.filter((e) => e !== addr)];
+                            await studioAction({
+                                kind: 'institution',
+                                action: 'sender',
+                                item: { primaryEmail: addr, senderEmails: reordered }
+                            });
+                            await refreshStudioWorkspace();
+                            paintSender();
+                            showToast(`${addr} is now your primary sending email.`, 'success');
+                        } catch (err) {
+                            showToast(err.message, 'error');
+                        }
+                    });
+                });
+                actions.appendChild(primBtn);
+            }
+            if (emails.length > 1) {
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn-ghost btn-small is-danger';
+                delBtn.textContent = 'Remove';
+                delBtn.addEventListener('click', () => {
+                    withBusy(delBtn, async () => {
+                        try {
+                            const remaining = emails.filter((e) => e !== addr);
+                            await studioAction({
+                                kind: 'institution',
+                                action: 'sender',
+                                item: {
+                                    primaryEmail: isPrimary ? remaining[0] : (primary || remaining[0]),
+                                    senderEmails: remaining
+                                }
+                            });
+                            await refreshStudioWorkspace();
+                            paintSender();
+                            showToast(`Removed ${addr}.`, 'success');
+                        } catch (err) {
+                            showToast(err.message, 'error');
+                        }
+                    });
+                });
+                actions.appendChild(delBtn);
+            }
+            li.append(left, actions);
+            listEl.appendChild(li);
+        });
+    };
+
+    const addSenderEmailAction = () => {
+        const input = $('addSenderEmailInput');
+        if (!input) return;
+        const email = input.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast('Enter a valid email address to add.', 'error');
+            input.focus();
+            return;
+        }
+        const ws = workspace();
+        const sender = ws.sender || {};
+        const existing = Array.isArray(sender.senderEmails) ? [...sender.senderEmails] : [];
+        if (sender.fromEmail && !existing.includes(sender.fromEmail.toLowerCase())) {
+            existing.unshift(sender.fromEmail.toLowerCase());
+        }
+        if (existing.includes(email)) {
+            showToast('That email address is already in your sending list.', 'info');
+            input.value = '';
+            return;
+        }
+        existing.push(email);
+        withBusy($('addSenderEmailBtn'), async () => {
+            try {
+                await studioAction({
+                    kind: 'institution',
+                    action: 'sender',
+                    item: { senderEmails: existing }
+                });
+                input.value = '';
+                await refreshStudioWorkspace();
+                paintSender();
+                showToast(`Added ${email}. You can now select it when sending messages.`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    };
+
+    if ($('addSenderEmailBtn')) {
+        $('addSenderEmailBtn').addEventListener('click', addSenderEmailAction);
+    }
+    if ($('addSenderEmailInput')) {
+        $('addSenderEmailInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSenderEmailAction();
+            }
+        });
+    }
+
     const paintSender = () => {
         const ws = workspace();
         const sender = ws.sender || {};
@@ -513,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('ownTag').classList.toggle('is-on', Boolean(sender.ownReady));
         }
         applyModeVisibility();
+        paintSenderEmails();
         mountOrgMailAssistant();
     };
 
@@ -534,20 +694,27 @@ document.addEventListener('DOMContentLoaded', () => {
             onModeChange(mode) {
                 syncOrgMailModeVisibility(mode);
             },
-            onApplyGuide(guide) {
+            onApplyGuide(guide, meta) {
                 syncOrgMailModeVisibility('advanced');
+                const sel = $('smtpProviderSelect');
+                if (sel && guide.id) {
+                    sel.value = guide.id;
+                }
                 const provider = guide.provider || 'webmail';
                 selectSmtpProvider(provider);
                 if (guide.host) $('smtpHost').value = guide.host;
+                else if (guide.id === 'cpanel-generic') $('smtpHost').value = '';
                 if (guide.port) $('smtpPort').value = String(guide.port);
                 if (guide.encryption) $('smtpEnc').value = guide.encryption === 'ssl' ? 'ssl' : 'tls';
-                const box = $('smtpBox');
-                if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                window.setTimeout(() => {
-                    if (!guide.host && $('smtpHost')) $('smtpHost').focus();
-                    else if ($('smtpUser')) $('smtpUser').focus();
-                }, 260);
-                showToast(`Applied ${guide.name} settings. Enter your username and password below, then click Check and connect.`, 'info');
+                if (!meta || !meta.silent) {
+                    const box = $('smtpBox');
+                    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    window.setTimeout(() => {
+                        if (!guide.host && $('smtpHost')) $('smtpHost').focus();
+                        else if ($('smtpUser')) $('smtpUser').focus();
+                    }, 260);
+                    showToast(`Applied ${guide.name} settings. Enter your username and password below, then click Check and connect.`, 'info');
+                }
             },
             async onQuickGmail({ senderName, email, password }) {
                 const fromName = senderName || $('sdName').value.trim() || orgName;
@@ -683,32 +850,59 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'webmail';
     };
 
+    const domainProviderGuides = () => (Array.isArray(window.STUDIO_MAIL_GUIDES)
+        ? window.STUDIO_MAIL_GUIDES.filter((g) => g.category === 'domain')
+        : []);
+
+    const populateSmtpProviderDropdown = () => {
+        const sel = $('smtpProviderSelect');
+        if (!sel || sel.options.length) return;
+        const guides = domainProviderGuides();
+        guides.forEach((g) => {
+            const opt = document.createElement('option');
+            opt.value = g.id;
+            opt.textContent = g.host ? `${g.name} — ${g.host}` : g.name;
+            sel.appendChild(opt);
+        });
+    };
+
+    const detectSmtpGuideId = (host) => {
+        const value = String(host || '').toLowerCase();
+        const guides = domainProviderGuides();
+        if (value) {
+            const exact = guides.find((g) => g.host && value.includes(g.host.toLowerCase()));
+            if (exact) return exact.id;
+            if (value.includes('gmail.com') || value.includes('google.com')) return 'google-workspace';
+            if (value.includes('office365') || value.includes('outlook')) return 'microsoft-365';
+            if (value.includes('secureserver')) return 'godaddy-cpanel';
+            if (value.includes('privateemail')) return 'namecheap-private';
+            if (value.includes('hostinger')) return 'hostinger-hpanel';
+            if (value.includes('titan.email')) return 'hostinger-titan';
+            if (value.includes('zoho.eu')) return 'zoho-eu';
+            if (value.includes('zoho')) return 'zoho-mail';
+            if (value.includes('amazonaws')) return 'amazon-ses';
+            if (value.includes('mailgun')) return 'mailgun';
+            if (value.includes('postmark')) return 'postmark';
+            if (value.includes('sendgrid')) return 'sendgrid';
+            if (value.includes('dreamhost')) return 'dreamhost';
+            if (value.includes('mail.me.com')) return 'icloud-domain';
+            if (value.includes('yahoo')) return 'yahoo-business';
+        }
+        return 'cpanel-generic';
+    };
+
     const selectSmtpProvider = (provider, options = {}) => {
         const id = String(provider || 'webmail');
         $('smtpProvider').value = id;
-        document.querySelectorAll('#smtpPresets .smtp-provider').forEach((button) => {
-            const on = button.dataset.provider === id;
-            button.classList.toggle('is-on', on);
-            button.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
+        populateSmtpProviderDropdown();
         const hint = $('smtpProviderHint');
         if (hint) hint.textContent = SMTP_PROVIDER_HINTS[id] || SMTP_PROVIDER_HINTS.webmail;
-        if (options.applyHost) {
-            const card = document.querySelector(`#smtpPresets .smtp-provider[data-provider="${id}"]`)
-                || document.querySelector(`#smtpOtherPresets button[data-provider="${id}"]`);
-            if (card && card.dataset.host) {
-                $('smtpHost').value = card.dataset.host;
-                $('smtpPort').value = card.dataset.port || '587';
-                $('smtpEnc').value = card.dataset.enc || 'tls';
-            } else if (id === 'webmail' && !options.keepHost) {
-                if (!$('smtpHost').value || /gmail\.com|office365\.com|mailgun|zoho/i.test($('smtpHost').value)) {
-                    $('smtpHost').value = '';
-                    $('smtpPort').value = '587';
-                    $('smtpEnc').value = 'tls';
-                }
-            }
+        if (options.guideId && $('smtpProviderSelect')) {
+            $('smtpProviderSelect').value = options.guideId;
         }
     };
+
+    populateSmtpProviderDropdown();
 
     const fillSmtp = (status) => {
         const connected = Boolean(status && status.ownReady);
@@ -722,7 +916,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (status && status.encryption) $('smtpEnc').value = status.encryption === 'ssl' || status.encryption === 'smtps' ? 'ssl' : 'tls';
         if (status && status.username && !$('smtpUser').value) $('smtpUser').value = status.username;
         const provider = status && status.provider ? status.provider : detectSmtpProvider(status && status.host);
-        selectSmtpProvider(provider);
+        selectSmtpProvider(provider, { guideId: detectSmtpGuideId(status && status.host) });
         const qgStatus = $('orgQgStatus');
         if (qgStatus && connected && /gmail\.com/i.test(String(status.host || ''))) {
             qgStatus.textContent = `Connected as ${status.username} via smtp.gmail.com`;
@@ -735,39 +929,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const applyPresetButton = (button, { focusUser = true } = {}) => {
-        if (!button) return;
-        const provider = button.dataset.provider || detectSmtpProvider(button.dataset.host);
-        selectSmtpProvider(provider, { applyHost: true });
-        if (button.dataset.host) {
-            $('smtpHost').value = button.dataset.host;
-            $('smtpPort').value = button.dataset.port || '587';
-            $('smtpEnc').value = button.dataset.enc || 'tls';
-        }
-        if (focusUser) {
-            if (provider === 'webmail') $('smtpHost').focus();
+    if ($('smtpProviderSelect')) {
+        $('smtpProviderSelect').addEventListener('change', () => {
+            const chosenId = $('smtpProviderSelect').value;
+            const guide = domainProviderGuides().find((g) => g.id === chosenId);
+            if (!guide) return;
+            selectSmtpProvider(guide.provider || 'webmail', { guideId: guide.id });
+            $('smtpHost').value = guide.host || '';
+            $('smtpPort').value = String(guide.port || 587);
+            $('smtpEnc').value = guide.encryption === 'ssl' ? 'ssl' : 'tls';
+            const hint = $('smtpProviderHint');
+            if (hint) hint.textContent = guide.subtitle + (guide.dnsTip ? ` · ${guide.dnsTip}` : '');
+            if (!guide.host) $('smtpHost').focus();
             else $('smtpUser').focus();
-        }
-    };
-
-    $('smtpPresets').addEventListener('click', (event) => {
-        const button = event.target.closest('button.smtp-provider');
-        if (!button) return;
-        applyPresetButton(button);
-    });
-    const otherPresets = $('smtpOtherPresets');
-    if (otherPresets) {
-        otherPresets.addEventListener('click', (event) => {
-            const button = event.target.closest('button[data-host]');
-            if (!button) return;
-            applyPresetButton(button);
         });
     }
     $('smtpPort').addEventListener('change', () => {
         if ($('smtpPort').value.trim() === '465') $('smtpEnc').value = 'ssl';
     });
     $('smtpHost').addEventListener('change', () => {
-        selectSmtpProvider(detectSmtpProvider($('smtpHost').value));
+        selectSmtpProvider(detectSmtpProvider($('smtpHost').value), { guideId: detectSmtpGuideId($('smtpHost').value) });
     });
 
     $('smtpForm').addEventListener('submit', (event) => {

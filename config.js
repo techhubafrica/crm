@@ -12,9 +12,16 @@ function studioSender() {
     const org = workspace && workspace.organization ? workspace.organization : {};
     const fromName = String(sender.fromName || org.name || 'Campaign Studio');
     const fromEmail = String(sender.effectiveFrom || sender.fromEmail || '');
+    const rawList = Array.isArray(sender.senderEmails) ? sender.senderEmails : [];
+    const senderEmails = [];
+    [fromEmail, ...rawList].forEach((entry) => {
+        const clean = String(entry || '').trim().toLowerCase();
+        if (clean && clean.includes('@') && !senderEmails.includes(clean)) senderEmails.push(clean);
+    });
     return {
         fromName,
         fromEmail,
+        senderEmails,
         replyTo: String(sender.replyTo || fromEmail || (workspace && workspace.email) || ''),
         noreplyEmail: String(sender.effectiveNoreply || fromEmail),
         deliveryMode: String(sender.deliveryMode || 'shared'),
@@ -103,6 +110,7 @@ function readAuthBlob(key) {
 }
 
 function hasStudioScopeSession(scope) {
+    if (scope === 'platform' && studioTabViewToken()) return true;
     const keys = studioAuthKeys(scope);
     try {
         const session = readAuthBlob(keys.session);
@@ -113,7 +121,46 @@ function hasStudioScopeSession(scope) {
     }
 }
 
+const STUDIO_VIEWING_AS_KEY = 'tha_studio_viewing_as';
+const STUDIO_TAB_VIEW_TOKEN_KEY = 'tha_studio_tab_view_token';
+const STUDIO_TAB_VIEW_WORKSPACE_KEY = 'tha_studio_tab_view_workspace';
+
+(function hydrateTabViewToken() {
+    try {
+        if (typeof window === 'undefined' || !window.location || !window.location.search) return;
+        const params = new URLSearchParams(window.location.search);
+        const token = String(params.get('view_token') || '').trim();
+        if (!token || isStudioAdminPage()) return;
+        sessionStorage.setItem(STUDIO_TAB_VIEW_TOKEN_KEY, token);
+        sessionStorage.setItem(STUDIO_VIEWING_AS_KEY, '1');
+        params.delete('view_token');
+        params.delete('view_org');
+        const nextQuery = params.toString();
+        const nextUrl = window.location.pathname + (nextQuery ? `?${nextQuery}` : '') + (window.location.hash || '');
+        window.history.replaceState(null, '', nextUrl);
+    } catch {
+        /* ignore */
+    }
+})();
+
+function studioTabViewToken() {
+    if (isStudioAdminPage()) return '';
+    try {
+        return sessionStorage.getItem(STUDIO_TAB_VIEW_TOKEN_KEY) || '';
+    } catch {
+        return '';
+    }
+}
+
 function readStudioScopeWorkspace(scope) {
+    if (scope === 'platform' && studioTabViewToken()) {
+        try {
+            const tabWs = JSON.parse(sessionStorage.getItem(STUDIO_TAB_VIEW_WORKSPACE_KEY) || 'null');
+            if (tabWs && typeof tabWs === 'object') return tabWs;
+        } catch {
+            /* fall back */
+        }
+    }
     const keys = studioAuthKeys(scope);
     try {
         const parsed = JSON.parse(localStorage.getItem(keys.workspace) || 'null');
@@ -123,10 +170,10 @@ function readStudioScopeWorkspace(scope) {
     }
 }
 
-const STUDIO_VIEWING_AS_KEY = 'tha_studio_viewing_as';
-
 /** True when a platform admin has opened an institution workspace (Open from admin). */
 function studioPlatformViewingInstitution() {
+    if (isStudioAdminPage()) return false;
+    if (studioTabViewToken()) return true;
     try {
         if (sessionStorage.getItem(STUDIO_VIEWING_AS_KEY) === '1') return true;
     } catch {
@@ -142,8 +189,13 @@ function studioPlatformViewingInstitution() {
 
 function studioSetViewingAs(on) {
     try {
-        if (on) sessionStorage.setItem(STUDIO_VIEWING_AS_KEY, '1');
-        else sessionStorage.removeItem(STUDIO_VIEWING_AS_KEY);
+        if (on) {
+            sessionStorage.setItem(STUDIO_VIEWING_AS_KEY, '1');
+        } else {
+            sessionStorage.removeItem(STUDIO_VIEWING_AS_KEY);
+            sessionStorage.removeItem(STUDIO_TAB_VIEW_TOKEN_KEY);
+            sessionStorage.removeItem(STUDIO_TAB_VIEW_WORKSPACE_KEY);
+        }
     } catch {
         /* ignore */
     }
@@ -820,7 +872,13 @@ function logoutStudio(scope) {
 function studioAuthHeaders(extra = {}, scope) {
     const headers = { 'X-Studio-Key': LIBRARY_WRITE_KEY, ...(extra && typeof extra === 'object' ? extra : {}) };
     try {
-        const keys = studioAuthKeys(studioActiveScope(scope));
+        const active = studioActiveScope(scope);
+        const tabToken = active === 'platform' ? studioTabViewToken() : '';
+        if (tabToken) {
+            headers['X-Studio-Session'] = tabToken;
+            return headers;
+        }
+        const keys = studioAuthKeys(active);
         const token = localStorage.getItem(keys.token) || '';
         if (token) headers['X-Studio-Session'] = token;
     } catch {
@@ -935,13 +993,21 @@ function formatStudioMoney(cents, currencyOverride) {
 
 function rememberStudioWorkspace(partial, scope) {
     const active = studioActiveScope(scope);
-    const keys = studioAuthKeys(active);
     const current = readStudioScopeWorkspace(active) || {};
     const next = { ...current, ...(partial || {}) };
     if (partial && partial.organization) next.organization = partial.organization;
     const encoded = JSON.stringify(next);
     if (encoded === JSON.stringify(current)) return next;
-    localStorage.setItem(keys.workspace, encoded);
+    if (active === 'platform' && studioTabViewToken()) {
+        try {
+            sessionStorage.setItem(STUDIO_TAB_VIEW_WORKSPACE_KEY, encoded);
+        } catch {
+            /* ignore */
+        }
+    } else {
+        const keys = studioAuthKeys(active);
+        localStorage.setItem(keys.workspace, encoded);
+    }
     document.dispatchEvent(new CustomEvent('tha-workspace', { detail: next }));
     return next;
 }
@@ -1220,20 +1286,25 @@ const NOREPLY_SUBJECT_PREFIX = 'NoReply:';
 const NOREPLY_INBOX_NOTICE = 'This inbox is not monitored. You will not receive a reply.';
 
 /** The server enforces the real From address; this mirrors it so history and previews match what was sent. */
-function resolveCampaignSender({ repliesEnabled = true, fromName = '', replyTo = '' } = {}) {
+function resolveCampaignSender({ repliesEnabled = true, fromName = '', fromEmail = '', replyTo = '' } = {}) {
     const sender = studioSender();
     const name = String(fromName || sender.fromName).trim() || sender.fromName;
+    const requested = String(fromEmail || '').trim().toLowerCase();
+    const allowed = Array.isArray(sender.senderEmails) ? sender.senderEmails : [];
+    const chosenFrom = requested && (allowed.includes(requested) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requested))
+        ? requested
+        : sender.fromEmail;
     if (repliesEnabled) {
         return {
             from_name: name,
-            from_email: sender.fromEmail,
-            reply_to: String(replyTo || sender.replyTo).trim() || sender.replyTo,
+            from_email: chosenFrom,
+            reply_to: String(replyTo || sender.replyTo || chosenFrom).trim() || chosenFrom,
             no_reply: false
         };
     }
     return {
         from_name: name,
-        from_email: sender.noreplyEmail,
+        from_email: sender.noreplyEmail || chosenFrom,
         reply_to: '',
         no_reply: true
     };

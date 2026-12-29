@@ -372,8 +372,12 @@ function paintAudit(rows) {
     host.innerHTML = '';
     const list = rows || [];
     if (!list.length) {
-        section.hidden = true;
+        const showEmpty = location.hash === '#audit' || helpCanDeleteAudit();
+        section.hidden = !showEmpty;
         if (tools) tools.hidden = true;
+        if (showEmpty) {
+            host.appendChild(helpEl('p', 'field-hint', 'No audit events recorded yet for this workspace.'));
+        }
         return;
     }
     section.hidden = false;
