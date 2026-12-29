@@ -1381,6 +1381,7 @@ function campaignMailPayload(recipient, extra = {}) {
     const attachments = Array.isArray(extra.attachments) ? extra.attachments : [];
     return {
         action: extra.action || 'send',
+        audience: extra.audience || '',
         to_email: recipient,
         to_name: extra.to_name || recipient,
         from_name: extra.from_name || studioSender().fromName,

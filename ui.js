@@ -1254,7 +1254,8 @@ function mountAppNav() {
                 { id: 'billing', href: 'billing', icon: 'revenue', key: 'nav.billing', label: 'Billing & plans' },
                 { id: 'mail-setup', href: 'settings#sender', icon: 'server', key: 'nav.mailSetup', label: 'Email & SMTP' },
                 { id: 'domains-setup', href: 'settings#domains', icon: 'channels', key: 'nav.domains', label: 'Domains' },
-                { id: 'help', href: 'help', icon: 'responses', key: 'nav.help', label: 'Help & support' }
+                { id: 'recovery', href: 'recovery', icon: 'recovery', key: 'nav.recovery', label: 'Recovery' },
+                { id: 'help', href: 'help', icon: 'help', key: 'nav.help', label: 'Help & support' }
             ]
         }
     ];
@@ -1319,8 +1320,16 @@ function mountAppNav() {
     nav.innerHTML = '';
     const scroll = document.createElement('div');
     scroll.className = 'nav-scroll';
+    const seenHrefs = new Set();
 
     groups.forEach((group) => {
+        const uniqueItems = (group.items || []).filter((item) => {
+            const key = String(item.href || item.id || '').toLowerCase();
+            if (!key || seenHrefs.has(key)) return false;
+            seenHrefs.add(key);
+            return true;
+        });
+        if (!uniqueItems.length) return;
         const label = document.createElement('p');
         label.className = 'nav-label';
         const groupLabel = typeof t === 'function' && group.labelKey ? t(group.labelKey) : '';
@@ -1330,7 +1339,7 @@ function mountAppNav() {
         mainGroup.className = 'nav-group nav-group-main';
         mainGroup.setAttribute('role', 'group');
         mainGroup.setAttribute('aria-label', group.label);
-        group.items.forEach((item) => appendNavLink(mainGroup, item, active));
+        uniqueItems.forEach((item) => appendNavLink(mainGroup, item, active));
         scroll.appendChild(mainGroup);
     });
     nav.appendChild(scroll);
@@ -1344,18 +1353,15 @@ function mountAppNav() {
     accountGroup.setAttribute('role', 'group');
     accountGroup.setAttribute('aria-label', accountLabel.textContent);
 
-    // Institution account pages only when inside an institution — never from the admin console home.
-    if (!member && (!platform || viewingAs)) {
-        [
-            { id: 'team', href: 'team', key: 'nav.team', label: 'Team' },
-            { id: 'billing', href: 'billing', icon: 'insights', key: 'nav.billing', label: 'Billing' },
-            { id: 'recovery', href: 'recovery', key: 'nav.recovery', label: 'Recovery' }
-        ].forEach((item) => appendNavLink(accountGroup, item, active));
-    }
-
     if (!platform || viewingAs) {
-        appendNavLink(accountGroup, { id: 'help', href: 'help', key: 'nav.help', label: 'Help' }, active);
-        appendNavLink(accountGroup, { id: 'settings', href: 'settings', key: 'nav.settings', label: 'Settings' }, active);
+        if (member && !seenHrefs.has('help')) {
+            seenHrefs.add('help');
+            appendNavLink(accountGroup, { id: 'help', href: 'help', key: 'nav.help', label: 'Help' }, active);
+        }
+        if (!seenHrefs.has('settings')) {
+            seenHrefs.add('settings');
+            appendNavLink(accountGroup, { id: 'settings', href: 'settings', key: 'nav.settings', label: 'Settings' }, active);
+        }
     }
 
     const logout = document.createElement('button');

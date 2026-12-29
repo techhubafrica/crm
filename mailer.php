@@ -305,7 +305,40 @@ function brevo_mailer_secure($encryption, $port) {
     return PHPMailer::ENCRYPTION_STARTTLS;
 }
 
-function brevo_phpmailer($config) {
+function brevo_email_domain($email) {
+    $email = brevo_valid_email($email);
+    if ($email === '') {
+        return '';
+    }
+    $at = strrpos($email, '@');
+    if ($at === false) {
+        return '';
+    }
+    $domain = strtolower(trim(substr($email, $at + 1)));
+    return preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $domain) ? $domain : '';
+}
+
+function brevo_registrable_domain($host) {
+    $host = strtolower(trim((string) $host));
+    $host = preg_replace('/:\d+$/', '', $host);
+    $host = trim($host, '.');
+    if ($host === '' || filter_var($host, FILTER_VALIDATE_IP)) {
+        return $host;
+    }
+    $parts = explode('.', $host);
+    $count = count($parts);
+    if ($count <= 2) {
+        return $host;
+    }
+    $twoLevelTlds = array('co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.gh', 'edu.gh', 'org.gh', 'gov.gh', 'com.ng', 'org.ng', 'edu.ng', 'co.ke', 'or.ke', 'ac.ke', 'co.za', 'org.za', 'ac.za', 'com.au', 'org.au', 'co.nz', 'com.br', 'co.in');
+    $tail2 = $parts[$count - 2] . '.' . $parts[$count - 1];
+    if (in_array($tail2, $twoLevelTlds, true) && $count >= 3) {
+        return $parts[$count - 3] . '.' . $tail2;
+    }
+    return $tail2;
+}
+
+function brevo_phpmailer($config, $fromEmail = '') {
     $mail = new PHPMailer(true);
     $mail->isSMTP();
     $mail->Host = $config['host'];
@@ -316,10 +349,104 @@ function brevo_phpmailer($config) {
     $mail->Password = $config['password'];
     $mail->SMTPSecure = brevo_mailer_secure($config['encryption'], (int) $config['port']);
     $mail->CharSet = PHPMailer::CHARSET_UTF8;
-    $mail->Encoding = PHPMailer::ENCODING_BASE64;
+    $mail->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
+    /* Suppress PHPMailer fingerprint header that triggers spam filters. */
+    $mail->XMailer = ' ';
+    /* Align Message-ID and EHLO hostname with the sending domain for SPF/DMARC/SpamAssassin hygiene. */
+    $hostDomain = brevo_email_domain($fromEmail);
+    if ($hostDomain === '') {
+        $hostDomain = brevo_email_domain(isset($config['username']) ? $config['username'] : '');
+    }
+    if ($hostDomain === '' && !empty($_SERVER['HTTP_HOST'])) {
+        $hostDomain = strtolower(preg_replace('/:\d+$/', '', (string) $_SERVER['HTTP_HOST']));
+    }
+    if ($hostDomain !== '' && preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $hostDomain)) {
+        $mail->Hostname = $hostDomain;
+    }
     $mail->Timeout = 30;
     $mail->SMTPKeepAlive = false;
     return $mail;
+}
+
+/**
+ * Keep SMTP envelope Return-Path ($mail->Sender) aligned with the From domain
+ * so strict SPF (aspf=s) and DKIM (adkim=s) DMARC policies pass cleanly.
+ */
+function brevo_align_envelope($mail, $fromEmail, $config) {
+    $fromEmail = brevo_valid_email($fromEmail);
+    $smtpUser = brevo_valid_email(isset($config['username']) ? $config['username'] : '');
+    $host = strtolower(trim((string) (isset($config['host']) ? $config['host'] : '')));
+    $fromDomain = brevo_email_domain($fromEmail);
+    $smtpDomain = brevo_email_domain($smtpUser);
+    $isGmailSmtp = strpos($host, 'gmail.com') !== false || strpos($host, 'googlemail.com') !== false;
+    $isMsSmtp = strpos($host, 'office365.com') !== false || strpos($host, 'outlook.com') !== false;
+    if (($isGmailSmtp || $isMsSmtp) && $smtpUser !== '' && $smtpDomain !== '' && $fromDomain !== $smtpDomain) {
+        /* Consumer Gmail/Outlook SMTP rejects or breaks DMARC if From domain differs from authenticated mailbox. */
+        $mail->Sender = $smtpUser;
+        return $smtpUser;
+    }
+    if ($fromEmail !== '') {
+        $mail->Sender = $fromEmail;
+        return $fromEmail;
+    }
+    if ($smtpUser !== '') {
+        $mail->Sender = $smtpUser;
+        return $smtpUser;
+    }
+    return '';
+}
+
+function brevo_wrap_html_document($innerHtml, $subject = '', $lang = 'en') {
+    $inner = (string) $innerHtml;
+    if (stripos($inner, '<!doctype') !== false || stripos($inner, '<html') !== false) {
+        return $inner;
+    }
+    $safeLang = preg_replace('/[^a-zA-Z-]/', '', (string) $lang);
+    if ($safeLang === '') {
+        $safeLang = 'en';
+    }
+    $safeTitle = htmlspecialchars(trim((string) $subject), ENT_QUOTES, 'UTF-8');
+    return '<!DOCTYPE html>'
+        . '<html lang="' . $safeLang . '">'
+        . '<head>'
+        . '<meta charset="UTF-8">'
+        . '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
+        . '<meta name="color-scheme" content="light">'
+        . '<title>' . $safeTitle . '</title>'
+        . '</head>'
+        . '<body style="margin:0;padding:0;background-color:#ffffff;color:#111827;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#ffffff;">'
+        . '<tr><td align="left" style="padding:20px 24px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;max-width:600px;">'
+        . '<tr><td style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#111827;">'
+        . $inner
+        . '</td></tr></table>'
+        . '</td></tr></table>'
+        . '</body></html>';
+}
+
+function brevo_html_to_plain($html) {
+    $s = (string) $html;
+    $s = preg_replace('/<head\b[^>]*>.*?<\/head>/is', '', $s);
+    $s = preg_replace('/<style\b[^>]*>.*?<\/style>/is', '', $s);
+    $s = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $s);
+    $s = preg_replace_callback('/<a\b[^>]*href=(["\'])(https?:\/\/[^"\']+)\1[^>]*>(.*?)<\/a>/is', function ($m) {
+        $label = trim(html_entity_decode(strip_tags($m[3]), ENT_QUOTES, 'UTF-8'));
+        $url = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
+        if ($label === '' || strcasecmp($label, $url) === 0) {
+            return $url;
+        }
+        return $label . ' (' . $url . ')';
+    }, $s);
+    $s = preg_replace('/<br\s*\/?>/i', "\n", $s);
+    $s = preg_replace('/<\/(?:p|div|tr|h[1-6]|blockquote|table)>/i', "\n\n", $s);
+    $s = preg_replace('/<li\b[^>]*>/i', "- ", $s);
+    $s = preg_replace('/<\/li>/i', "\n", $s);
+    $s = strip_tags($s);
+    $s = html_entity_decode($s, ENT_QUOTES, 'UTF-8');
+    $s = preg_replace("/[ \t]+\n/", "\n", $s);
+    $s = preg_replace("/\n{3,}/", "\n\n", $s);
+    return trim($s);
 }
 
 function brevo_auth_error_message($detail, $username, $host = '') {
@@ -388,27 +515,40 @@ function brevo_autolink_html($html) {
     return is_string($linked) ? $linked : (string) $html;
 }
 
-function brevo_rewrite_tracked_links($html, $payload) {
+function brevo_rewrite_tracked_links($html, $payload, $fromEmail = '') {
     $token = brevo_open_token_from_payload($payload);
     if ($token === '' || !function_exists('studio_wrap_href')) {
         return $html;
     }
-    $rewritten = preg_replace_callback('/href=(["\'])(https?:\/\/[^"\']+)\1/i', function ($match) use ($token) {
-        $url = $match[2];
+    /* Avoid cross-domain link wrapping: redirecting client-domain links through a different host triggers Gmail/Outlook phishing & spam filters. */
+    $trackUrl = function_exists('studio_track_url') ? studio_track_url(true) : '';
+    $trackHost = $trackUrl !== '' ? (string) parse_url($trackUrl, PHP_URL_HOST) : '';
+    $fromDomain = brevo_email_domain($fromEmail);
+    if ($fromDomain !== '' && $trackHost !== '' && brevo_registrable_domain($fromDomain) !== brevo_registrable_domain($trackHost)) {
+        return $html;
+    }
+    $rewritten = preg_replace_callback('/(<a\b[^>]*\bhref=)(["\'])(https?:\/\/[^"\']+)\2([^>]*>)(.*?)(<\/a>)/is', function ($match) use ($token) {
+        $url = $match[3];
+        $anchorText = trim(strip_tags($match[5]));
+        /* Never rewrite a link whose visible text is itself a URL (deceptive-link phishing trigger). */
+        if (preg_match('/^(?:https?:\/\/|www\.)/i', $anchorText)) {
+            return $match[0];
+        }
         if (stripos($url, 'track.php') !== false || stripos($url, 'go=1') !== false) {
             return $match[0];
         }
         $wrapped = studio_wrap_href($url, $token);
-        return 'href=' . $match[1] . htmlspecialchars($wrapped, ENT_QUOTES, 'UTF-8') . $match[1];
+        return $match[1] . $match[2] . htmlspecialchars($wrapped, ENT_QUOTES, 'UTF-8') . $match[2] . $match[4] . $match[5] . $match[6];
     }, (string) $html);
     return is_string($rewritten) ? $rewritten : (string) $html;
 }
 
-function brevo_flyer_html($mail, $payload) {
+function brevo_flyer_html($mail, $payload, $fromDomain = '') {
     $flyers = isset($payload['flyers']) && is_array($payload['flyers']) ? $payload['flyers'] : array();
     if (!$flyers || !function_exists('studio_flyer_file')) {
         return '';
     }
+    $cidDomain = $fromDomain !== '' ? $fromDomain : 'techhubafrica.org';
     $html = '';
     $index = 0;
     foreach ($flyers as $flyer) {
@@ -419,7 +559,7 @@ function brevo_flyer_html($mail, $payload) {
         if ($path === '') {
             continue;
         }
-        $cid = 'flyer' . $index . '@campaign.studio';
+        $cid = 'flyer' . $index . '@' . $cidDomain;
         $mime = 'image/jpeg';
         if (substr($path, -4) === '.png') {
             $mime = 'image/png';
@@ -477,6 +617,11 @@ function brevo_compliance_footer($payload) {
 }
 
 function brevo_inject_tracking_pixel($html, $payload = array()) {
+    $action = isset($payload['action']) ? strtolower((string) $payload['action']) : 'send';
+    $audience = isset($payload['audience']) ? strtolower((string) $payload['audience']) : '';
+    if ($action === 'test' || $audience === 'internal') {
+        return $html;
+    }
     $token = brevo_open_token_from_payload($payload);
     if ($token === '' || !function_exists('studio_pixel_url')) {
         return $html;
@@ -488,7 +633,7 @@ function brevo_inject_tracking_pixel($html, $payload = array()) {
     $stripped = preg_replace('/<img\b[^>]{0,500}track\.php[^>]{0,200}>/i', '', (string) $html);
     $html = is_string($stripped) ? $stripped : (string) $html;
     $pixel = '<img src="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8')
-        . '" width="1" height="1" alt="" border="0" '
+        . '" width="1" height="1" alt="" role="presentation" border="0" '
         . 'style="display:block;width:1px;height:1px;border:0;line-height:1px;" />';
     return $html . $pixel;
 }
@@ -502,14 +647,15 @@ function brevo_strip_leading_images($html) {
 }
 
 /** The logo always comes from the sending institution's own profile, never from the request. */
-function brevo_embed_org_logo($mail, $html, $payload = array(), $brandName = '') {
+function brevo_embed_org_logo($mail, $html, $payload = array(), $brandName = '', $fromDomain = '') {
     $html = brevo_strip_leading_images($html);
     $html = brevo_inject_tracking_pixel($html, $payload);
     $path = function_exists('studio_logo_file') ? studio_logo_file() : '';
     if ($path === '') {
         return $html;
     }
-    $cid = 'brand-logo@campaign.studio';
+    $cidDomain = $fromDomain !== '' ? $fromDomain : 'techhubafrica.org';
+    $cid = 'brand-logo@' . $cidDomain;
     $mail->addEmbeddedImage($path, $cid, 'logo.jpg', PHPMailer::ENCODING_BASE64, 'image/jpeg');
     $alt = htmlspecialchars($brandName !== '' ? $brandName : 'Logo', ENT_QUOTES, 'UTF-8');
     $img = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 20px 0;">'
@@ -597,11 +743,13 @@ function brevo_send_mail($payload) {
         $replyTo = brevo_valid_email(isset($payload['reply_to']) ? $payload['reply_to'] : $fromEmail);
         $fromName = brevo_clean_text(isset($payload['from_name']) ? $payload['from_name'] : 'Campaign Studio', 200);
     }
-    $subject = brevo_clean_text(isset($payload['subject']) ? $payload['subject'] : '', 300);
+    $subject = preg_replace('/[\r\n\t]+/', ' ', brevo_clean_text(isset($payload['subject']) ? $payload['subject'] : '', 300));
     $text = (string) (isset($payload['message']) ? $payload['message'] : '');
     $html = (string) (isset($payload['message_html']) ? $payload['message_html'] : '');
     if ($html === '' && $text !== '') {
-        $html = '<pre style="font-family:inherit;white-space:pre-wrap;">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</pre>';
+        $html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;font-size:15px;line-height:1.6;color:#111827;">'
+            . nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'))
+            . '</div>';
     }
     if (!$toEmail) {
         throw new RuntimeException('A valid recipient email is required.');
@@ -613,45 +761,78 @@ function brevo_send_mail($payload) {
         throw new RuntimeException('Subject and message are required.');
     }
 
-    $mail = brevo_phpmailer($config);
-    $mail->setFrom($fromEmail, $fromName);
+    $fromDomain = brevo_email_domain($fromEmail);
+    $mail = brevo_phpmailer($config, $fromEmail);
+    $alignedFrom = brevo_align_envelope($mail, $fromEmail, $config);
+    /* For consumer Gmail/Outlook SMTP where From domain != authenticated mailbox domain, align From with authenticated account and keep Reply-To so DMARC never quarantines. */
+    $smtpHost = strtolower(trim((string) (isset($config['host']) ? $config['host'] : '')));
+    if ((strpos($smtpHost, 'gmail.com') !== false || strpos($smtpHost, 'office365.com') !== false || strpos($smtpHost, 'outlook.com') !== false)
+        && $alignedFrom !== ''
+        && brevo_email_domain($alignedFrom) !== $fromDomain) {
+        if ($replyTo === '') {
+            $replyTo = $fromEmail;
+        }
+        $fromEmail = $alignedFrom;
+        $fromDomain = brevo_email_domain($fromEmail);
+        if ($fromDomain !== '') {
+            $mail->Hostname = $fromDomain;
+        }
+    }
+    $mail->setFrom($fromEmail, $fromName, false);
     $mail->addAddress($toEmail, $toName !== '' ? $toName : $toEmail);
-    /* Always set Reply-To when replies are on. Brevo may rewrite an unverified
-       From domain to *.brevosend.com; Reply-To must still point at the real inbox. */
-    if ($replyTo) {
+    if ($replyTo && strcasecmp($replyTo, $fromEmail) !== 0) {
+        $mail->addReplyTo($replyTo, $fromName);
+    } elseif ($replyTo) {
         $mail->addReplyTo($replyTo, $fromName);
     }
-    if ($profile) {
-        $mail->addCustomHeader('X-Campaign-Studio-Org', (string) $profile['organizationId']);
-    }
-    $mail->CharSet = 'UTF-8';
+    $mail->CharSet = PHPMailer::CHARSET_UTF8;
     $mail->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
     $mail->Subject = $subject;
     $body = $html !== '' ? $html : nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
     $body = brevo_autolink_html($body);
-    $body = brevo_rewrite_tracked_links($body, $payload);
-    $flyers = brevo_flyer_html($mail, $payload);
+    $body = brevo_rewrite_tracked_links($body, $payload, $fromEmail);
+    $flyers = brevo_flyer_html($mail, $payload, $fromDomain);
     if ($flyers !== '') {
         $body = preg_replace('/(<div\b)/i', $flyers . '$1', $body, 1);
         if (strpos($body, $flyers) !== 0 && strpos($body, $flyers) === false) {
             $body = $flyers . $body;
         }
     }
-    $body .= brevo_compliance_footer($payload);
-    $built = brevo_embed_org_logo($mail, $body, $payload, $profile ? $profile['organizationName'] : '');
+    $actionType = isset($payload['action']) ? strtolower((string) $payload['action']) : 'send';
+    $audienceType = isset($payload['audience']) ? strtolower((string) $payload['audience']) : '';
+    $isBulkExternal = ($actionType !== 'test' && $audienceType !== 'internal');
+    if ($isBulkExternal) {
+        $body .= brevo_compliance_footer($payload);
+    }
+    $built = brevo_embed_org_logo($mail, $body, $payload, $profile ? $profile['organizationName'] : '', $fromDomain);
+    $locale = ($profile && !empty($profile['locale'])) ? (string) $profile['locale'] : 'en';
+    $wrappedHtml = brevo_wrap_html_document($built, $subject, $locale);
     $token = brevo_open_token_from_payload($payload);
     $trackBase = function_exists('studio_track_url') ? studio_track_url(true) : '';
-    if ($trackBase !== '' && $token !== '') {
-        $sep = strpos($trackBase, '?') !== false ? '&' : '?';
-        $unsubUrl = $trackBase . $sep . 'e=unsub&t=' . rawurlencode($token);
-        $mail->addCustomHeader('List-Unsubscribe', '<' . $unsubUrl . '>');
-        $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+    if ($isBulkExternal && $token !== '') {
+        $unsubParts = array();
+        $mailtoAddr = $replyTo !== '' ? $replyTo : $fromEmail;
+        if ($mailtoAddr !== '') {
+            $unsubParts[] = '<mailto:' . $mailtoAddr . '?subject=Unsubscribe>';
+        }
+        if ($trackBase !== '') {
+            $sep = strpos($trackBase, '?') !== false ? '&' : '?';
+            $unsubUrl = $trackBase . $sep . 'e=unsub&t=' . rawurlencode($token);
+            $unsubParts[] = '<' . $unsubUrl . '>';
+        }
+        if ($unsubParts) {
+            $mail->addCustomHeader('List-Unsubscribe', implode(', ', $unsubParts));
+            if ($trackBase !== '') {
+                $mail->addCustomHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            }
+        }
     }
     $mail->isHTML(true);
-    $mail->Body = $built;
-    $plain = trim($text);
+    $mail->Body = $wrappedHtml;
+    /* Keep text/plain closely aligned with text/html to avoid MPART_ALT_DIFF spam penalties. */
+    $plain = brevo_html_to_plain($built);
     if ($plain === '') {
-        $plain = trim(html_entity_decode(strip_tags($built), ENT_QUOTES, 'UTF-8'));
+        $plain = trim($text);
     }
     $mail->AltBody = $plain;
 
@@ -724,18 +905,30 @@ function brevo_send_platform_system_mail($toEmail, $toName, $subject, $htmlBody,
     $replyName = brevo_clean_text($replyToName !== '' ? $replyToName : $replyTo, 160);
 
     try {
-        $mail = brevo_phpmailer($config);
-        $mail->setFrom($fromEmail, $fromName);
+        $mail = brevo_phpmailer($config, $fromEmail);
+        $alignedFrom = brevo_align_envelope($mail, $fromEmail, $config);
+        $smtpHost = strtolower(trim((string) (isset($config['host']) ? $config['host'] : '')));
+        if ((strpos($smtpHost, 'gmail.com') !== false || strpos($smtpHost, 'office365.com') !== false || strpos($smtpHost, 'outlook.com') !== false)
+            && $alignedFrom !== ''
+            && brevo_email_domain($alignedFrom) !== brevo_email_domain($fromEmail)) {
+            if ($replyTo === '') {
+                $replyTo = $fromEmail;
+            }
+            $fromEmail = $alignedFrom;
+            $mail->Hostname = brevo_email_domain($fromEmail);
+        }
+        $mail->setFrom($fromEmail, $fromName, false);
         $mail->addAddress($toEmail, $toName);
         if ($replyTo) {
             $mail->addReplyTo($replyTo, $replyName);
         }
-        $mail->CharSet = 'UTF-8';
+        $mail->CharSet = PHPMailer::CHARSET_UTF8;
         $mail->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
-        $mail->Subject = $subject;
+        $mail->Subject = preg_replace('/[\r\n\t]+/', ' ', $subject);
+        $innerHtml = $htmlBody !== '' ? $htmlBody : nl2br(htmlspecialchars((string) $textBody, ENT_QUOTES, 'UTF-8'));
         $mail->isHTML(true);
-        $mail->Body = $htmlBody !== '' ? $htmlBody : nl2br(htmlspecialchars((string) $textBody, ENT_QUOTES, 'UTF-8'));
-        $mail->AltBody = $textBody !== '' ? $textBody : trim(html_entity_decode(strip_tags($mail->Body), ENT_QUOTES, 'UTF-8'));
+        $mail->Body = brevo_wrap_html_document($innerHtml, $mail->Subject, 'en');
+        $mail->AltBody = $textBody !== '' ? trim((string) $textBody) : brevo_html_to_plain($innerHtml);
         $mail->send();
         return array(
             'ok' => true,
