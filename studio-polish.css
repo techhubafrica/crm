@@ -3954,3 +3954,369 @@ body.has-studio-sidebar .studio-step {
 .nk-kpi-card.tone-lavender .nk-kpi-ico {
     color: #028043 !important;
 }
+
+/* ==========================================================================
+   18. TOPBAR PUBLIC-STYLE LANGUAGE SWITCHER, COLLAPSED SIDEBAR & MODALS
+   ========================================================================== */
+
+/* Never render any language switcher inside the sidebar */
+body.has-studio-sidebar .app-header .locale-switch,
+body.has-studio-sidebar .app-header .studio-locale,
+body.has-studio-sidebar .app-header .hx-lang {
+    display: none !important;
+}
+
+/* Dashboard Topbar Language Switcher — identical to public page .hx-lang */
+.studio-topbar .hx-lang {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+.studio-topbar .hx-lang > button {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.36rem !important;
+    height: 36px !important;
+    padding: 0 0.72rem !important;
+    border-radius: 10px !important;
+    border: 1px solid #dfe6e2 !important;
+    background: #f8faf9 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font-family: var(--font-display) !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+.studio-topbar .hx-lang > button:hover,
+.studio-topbar .hx-lang.is-open > button {
+    background: #ecfdf5 !important;
+    border-color: rgba(2, 128, 67, 0.35) !important;
+    color: #028043 !important;
+    -webkit-text-fill-color: #028043 !important;
+}
+.studio-topbar .hx-lang .studio-lang-chev {
+    opacity: 0.65;
+    transition: transform 0.18s ease;
+}
+.studio-topbar .hx-lang.is-open .studio-lang-chev {
+    transform: rotate(180deg);
+}
+.studio-topbar .hx-lang .hx-menu {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 900 !important;
+    display: none !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.22rem !important;
+    width: 204px !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0.45rem !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8e5 !important;
+    box-shadow: 0 20px 48px rgba(11, 11, 11, 0.16) !important;
+    animation: spFadeUp 0.16s ease both !important;
+}
+html[dir="rtl"] .studio-topbar .hx-lang .hx-menu {
+    left: 0 !important;
+    right: auto !important;
+}
+.studio-topbar .hx-lang.is-open .hx-menu {
+    display: flex !important;
+}
+.studio-topbar .hx-lang .hx-menu button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.6rem !important;
+    width: 100% !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    padding: 0.54rem 0.78rem !important;
+    border-radius: 10px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    font-family: var(--font-body) !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background 0.14s ease, color 0.14s ease !important;
+}
+.studio-topbar .hx-lang .hx-menu button:hover {
+    background: #ecfdf5 !important;
+    color: #028043 !important;
+    -webkit-text-fill-color: #028043 !important;
+}
+.studio-topbar .hx-lang .hx-menu button[aria-selected="true"] {
+    background: #028043 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Also unify public page active language color to Tech Hub Africa emerald */
+body.landing .hx-lang > button:hover {
+    background: #ecfdf5 !important;
+    border-color: rgba(2, 128, 67, 0.35) !important;
+    color: #028043 !important;
+    -webkit-text-fill-color: #028043 !important;
+}
+body.landing .hx-lang .hx-menu button:hover {
+    background: #ecfdf5 !important;
+    color: #028043 !important;
+    -webkit-text-fill-color: #028043 !important;
+}
+body.landing .hx-lang .hx-menu button[aria-selected="true"] {
+    background: #028043 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ==========================================================================
+   COLLAPSED SIDEBAR PERFECTION
+   ========================================================================== */
+
+body.has-studio-sidebar .sidebar-collapse {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    margin: 0.35rem auto 0.25rem !important;
+    border-radius: 9px !important;
+    border: 1px solid #e2e8e5 !important;
+    background: #f8faf9 !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.2s ease !important;
+}
+body.has-studio-sidebar .sidebar-collapse:hover {
+    background: #ecfdf5 !important;
+    border-color: rgba(2, 128, 67, 0.35) !important;
+    color: #028043 !important;
+}
+body.has-studio-sidebar .sidebar-collapse svg {
+    width: 15px !important;
+    height: 15px !important;
+    stroke: currentColor !important;
+    transition: transform 0.22s ease !important;
+}
+body.has-studio-sidebar:not(.sidebar-collapsed) .sidebar-collapse {
+    position: absolute !important;
+    top: 1.05rem !important;
+    right: 0.75rem !important;
+    margin: 0 !important;
+    z-index: 5 !important;
+}
+
+/* Collapsed rail layout (76px wide, crisp centered icon pills, zero clipped labels) */
+@media (min-width: 961px) {
+    body.has-studio-sidebar.sidebar-collapsed .app-container {
+        grid-template-columns: 76px minmax(0, 1fr) !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .app-header {
+        width: 76px !important;
+        min-width: 76px !important;
+        max-width: 76px !important;
+        padding: 0.85rem 0.5rem 1rem !important;
+        align-items: center !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .header-brand {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 0 0.65rem !important;
+        gap: 0 !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .header-brand .logo,
+    body.has-studio-sidebar.sidebar-collapsed .header-brand .brand-mark {
+        width: 38px !important;
+        height: 38px !important;
+        margin: 0 auto !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .header-brand h1,
+    body.has-studio-sidebar.sidebar-collapsed .header-brand strong,
+    body.has-studio-sidebar.sidebar-collapsed .sidebar-detail,
+    body.has-studio-sidebar.sidebar-collapsed .nav-label,
+    body.has-studio-sidebar.sidebar-collapsed .nav-group-label,
+    body.has-studio-sidebar.sidebar-collapsed .nav-link span:not(.nav-ico),
+    body.has-studio-sidebar.sidebar-collapsed .nav-logout span:not(.nav-ico) {
+        display: none !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .sidebar-collapse {
+        position: static !important;
+        margin: 0.45rem auto 0.65rem !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .sidebar-collapse svg {
+        transform: rotate(180deg) !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .app-nav {
+        width: 100% !important;
+        padding: 0 !important;
+        align-items: center !important;
+        scrollbar-width: none !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .app-nav::-webkit-scrollbar {
+        display: none !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .nav-group {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0.28rem !important;
+        padding: 0.45rem 0 !important;
+        margin: 0 !important;
+        border-top: 1px solid #eef3f0 !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .nav-group:first-child {
+        border-top: 0 !important;
+        padding-top: 0.15rem !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .nav-link,
+    body.has-studio-sidebar.sidebar-collapsed .nav-logout {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        display: inline-grid !important;
+        place-items: center !important;
+        border-radius: 12px !important;
+        gap: 0 !important;
+    }
+    body.has-studio-sidebar.sidebar-collapsed .nav-ico {
+        margin: 0 !important;
+        width: 20px !important;
+        height: 20px !important;
+        display: inline-grid !important;
+        place-items: center !important;
+    }
+}
+
+/* Crisp floating tooltip when hovering collapsed icons */
+.nav-tip {
+    position: fixed !important;
+    z-index: 9500 !important;
+    padding: 0.42rem 0.78rem !important;
+    border-radius: 9px !important;
+    background: #0b0b0b !important;
+    color: #ffffff !important;
+    font-family: var(--font-display) !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 10px 26px rgba(11, 11, 11, 0.25) !important;
+    pointer-events: none !important;
+    white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   CLEAN STUDIO MODAL DIALOGS (Provision, New Plan, Add User, Manage Org, Team)
+   ========================================================================== */
+
+body.has-sp-modal {
+    overflow: hidden !important;
+}
+.sp-modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 7000 !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 1.25rem !important;
+    background: rgba(11, 11, 11, 0.52) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    animation: spFadeUp 0.16s ease both !important;
+}
+.sp-modal-backdrop[hidden] {
+    display: none !important;
+}
+.sp-modal-dialog {
+    width: min(600px, 100%) !important;
+    max-height: min(88vh, 840px) !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8e5 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 32px 84px rgba(11, 11, 11, 0.3) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    color: #0b0b0b !important;
+}
+.sp-modal-dialog.sp-modal-wide {
+    width: min(860px, 100%) !important;
+}
+.sp-modal-head {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    padding: 1.25rem 1.45rem 1rem !important;
+    border-bottom: 1px solid #eaf0ec !important;
+    background: linear-gradient(135deg, #f4faf7 0%, #ffffff 100%) !important;
+}
+.sp-modal-head h2 {
+    margin: 0 !important;
+    font-family: var(--font-display) !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    color: #0b0b0b !important;
+}
+.sp-modal-head .field-hint {
+    margin: 0.25rem 0 0 !important;
+    font-size: 0.84rem !important;
+    color: #52606d !important;
+}
+.sp-modal-close {
+    flex: 0 0 auto !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    border: 1px solid #e2e8e5 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+.sp-modal-close:hover {
+    background: #fef2f2 !important;
+    border-color: rgba(220, 38, 38, 0.25) !important;
+    color: #b91c1c !important;
+}
+.sp-modal-body {
+    padding: 1.25rem 1.45rem 1.4rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.95rem !important;
+}
+.sp-modal-body .admin-add-user {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.sp-modal-body .form-actions {
+    margin-top: 1rem !important;
+    padding-top: 0.9rem !important;
+    border-top: 1px solid #eef3f0 !important;
+    justify-content: flex-end !important;
+}

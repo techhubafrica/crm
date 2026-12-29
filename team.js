@@ -380,6 +380,12 @@ async function confirmTeamImport() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const openInviteBtn = document.getElementById('teamOpenInviteBtn');
+    if (openInviteBtn) {
+        openInviteBtn.addEventListener('click', () => {
+            if (typeof openStudioModal === 'function') openStudioModal('teamInviteModal', '#inviteName');
+        });
+    }
     document.getElementById('teamInviteForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const department = (document.getElementById('inviteDepartment') || {}).value || '';
@@ -407,6 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showTemporaryPassword(payload.member.email, payload.temporaryPassword);
             event.target.reset();
             fillTeamUnits();
+            if (typeof closeStudioModal === 'function') closeStudioModal('teamInviteModal');
         }
     });
 

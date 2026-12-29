@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
 <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
     <link rel="stylesheet" href="dashboard-glow.css?v=20261130sheet3">
-    <link rel="stylesheet" href="studio-polish.css?v=20261229a">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=Epilogue:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -34,7 +34,7 @@
                     <div class="dash-meta" id="teamMeta"></div>
                 </div>
                 <div class="dash-hero-actions">
-                    <a class="btn-primary" href="#teamInvite">Add a person</a>
+                    <button class="btn-primary" type="button" id="teamOpenInviteBtn">+ Add a person</button>
                     <button class="btn-secondary" type="button" id="teamRefresh">Refresh</button>
                 </div>
             </section>
@@ -62,36 +62,48 @@
                 </div>
             </section>
 
-            <section class="dash-split">
-                <article class="glass-card dash-panel" id="teamInvite">
-                    <h2>Add a person</h2>
-                    <p class="field-hint">They get a temporary password to share with them privately. They can change it in Settings after signing in.</p>
-                    <form id="teamInviteForm">
-                        <div class="field-pair">
-                            <div class="form-section"><label class="form-label" for="inviteName">Name</label><input class="modern-input" id="inviteName" autocomplete="off"></div>
-                            <div class="form-section"><label class="form-label" for="inviteEmail">Work email</label><input class="modern-input" id="inviteEmail" type="email" required autocomplete="off"></div>
+            <div class="sp-modal-backdrop" id="teamInviteModal" hidden aria-hidden="true">
+                <article class="sp-modal-dialog" id="teamInvite" role="dialog" aria-modal="true" aria-labelledby="teamInviteTitle">
+                    <div class="sp-modal-head">
+                        <div>
+                            <h2 id="teamInviteTitle">Add a person</h2>
+                            <p class="field-hint">They get a temporary password to share with them privately. They can change it in Settings after signing in.</p>
                         </div>
-                        <div class="field-pair">
+                        <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close">×</button>
+                    </div>
+                    <div class="sp-modal-body">
+                        <form id="teamInviteForm">
+                            <div class="field-pair">
+                                <div class="form-section"><label class="form-label" for="inviteName">Name</label><input class="modern-input" id="inviteName" autocomplete="off"></div>
+                                <div class="form-section"><label class="form-label" for="inviteEmail">Work email</label><input class="modern-input" id="inviteEmail" type="email" required autocomplete="off"></div>
+                            </div>
+                            <div class="field-pair">
+                                <div class="form-section">
+                                    <label class="form-label" for="inviteDepartment">Department, branch, or team</label>
+                                    <select class="modern-input" id="inviteDepartment">
+                                        <option value="">Choose a unit</option>
+                                    </select>
+                                </div>
+                                <div class="form-section"><label class="form-label" for="inviteTitle">Job title</label><input class="modern-input" id="inviteTitle" maxlength="120" placeholder="Accountant"></div>
+                            </div>
                             <div class="form-section">
-                                <label class="form-label" for="inviteDepartment">Department, branch, or team</label>
-                                <select class="modern-input" id="inviteDepartment">
-                                    <option value="">Choose a unit</option>
+                                <label class="form-label" for="inviteRole">Role</label>
+                                <select class="modern-input" id="inviteRole">
+                                    <option value="member" selected>Member: Inbox, Compose, and the directory</option>
+                                    <option value="admin">Admin: runs the workspace and manages members</option>
                                 </select>
                             </div>
-                            <div class="form-section"><label class="form-label" for="inviteTitle">Job title</label><input class="modern-input" id="inviteTitle" maxlength="120" placeholder="Accountant"></div>
-                        </div>
-                        <div class="form-section">
-                            <label class="form-label" for="inviteRole">Role</label>
-                            <select class="modern-input" id="inviteRole">
-                                <option value="member" selected>Member: Inbox, Compose, and the directory</option>
-                                <option value="admin">Admin: runs the workspace and manages members</option>
-                            </select>
-                        </div>
-                        <div class="form-actions"><button class="btn-primary" type="submit">Add person</button></div>
-                    </form>
+                            <div class="form-actions">
+                                <button class="btn-primary" type="submit">Add person</button>
+                                <button class="btn-secondary" type="button" data-sp-modal-close>Cancel</button>
+                            </div>
+                        </form>
+                    </div>
                 </article>
-                <article class="glass-card dash-panel">
-                    <h2>Import team from a file</h2>
+            </div>
+
+            <article class="glass-card dash-panel">
+                <h2>Import team from a file</h2>
                     <p class="field-hint">Upload Name and Email columns. Department or branch in the file is used when present, or assign everyone to one unit below.</p>
                     <div class="dropzone dir-drop" id="teamDrop">
                         <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/></svg>
@@ -117,13 +129,12 @@
                             </div>
                         </div>
                         <ul class="grp-sample" id="teamImportSample"></ul>
-                        <div class="form-actions">
-                            <button type="button" class="btn-ghost" id="teamImportReset">Choose another file</button>
-                            <button type="button" class="btn-primary" id="teamImportConfirm">Add people</button>
-                        </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-ghost" id="teamImportReset">Choose another file</button>
+                        <button type="button" class="btn-primary" id="teamImportConfirm">Add people</button>
                     </div>
-                </article>
-            </section>
+                </div>
+            </article>
 
             <section class="dash-split">
                 <article class="glass-card dash-panel">
@@ -162,9 +173,9 @@
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
-    <script src="i18n.js?v=20261229a"></script>
-    <script src="ui.js?v=20261229a"></script>
+    <script src="i18n.js?v=20261229b"></script>
+    <script src="ui.js?v=20261229b"></script>
     <script src="bloom.js?v=20261029s"></script>
-    <script src="team.js?v=20261223q"></script>
+    <script src="team.js?v=20261229b"></script>
 </body>
 </html>

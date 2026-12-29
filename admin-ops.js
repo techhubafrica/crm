@@ -176,11 +176,9 @@ function paintPlanCatalog(plans) {
             document.getElementById('planAmount').value = plan.amountCents || 0;
             document.getElementById('planContacts').value = plan.contactsLimit || 0;
             document.getElementById('planBlurb').value = plan.blurb || '';
-            const f = document.getElementById('adminPlanForm');
-            if (f) {
-                f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                document.getElementById('planName').focus();
-            }
+            const modalTitle = document.getElementById('adminPlanModalTitle');
+            if (modalTitle) modalTitle.textContent = `Edit ${plan.name || plan.id} plan`;
+            if (typeof openStudioModal === 'function') openStudioModal('adminPlanModal', '#planName');
         });
         foot.appendChild(editBtn);
 
@@ -719,7 +717,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('planId').value = '';
                 document.getElementById('planName').value = '';
                 document.getElementById('planBlurb').value = '';
-                document.getElementById('planId').focus();
+                const modalTitle = document.getElementById('adminPlanModalTitle');
+                if (modalTitle) modalTitle.textContent = 'Create new plan';
+                if (typeof openStudioModal === 'function') openStudioModal('adminPlanModal', '#planId');
             });
         }
         planForm.addEventListener('submit', async (event) => {
@@ -740,6 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (payload && payload.ok) {
                 planForm.reset();
                 document.getElementById('planId').value = '';
+                if (typeof closeStudioModal === 'function') closeStudioModal('adminPlanModal');
             }
         });
     }

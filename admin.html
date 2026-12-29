@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261201drop">
     <link rel="stylesheet" href="admin-stage.css?v=20261201google2">
-    <link rel="stylesheet" href="studio-polish.css?v=20261229a">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=Epilogue:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -188,8 +188,10 @@
                         <label class="notice-select-all"><input type="checkbox" id="adminOrgSelect"> Select</label>
                         <button type="button" class="btn-ghost btn-small" id="adminDeleteOrgs" disabled>Delete</button>
                         <button type="button" class="btn-secondary btn-small" id="adminExportOrgs">Export CSV</button>
+                        <button type="button" class="btn-primary btn-small" id="adminOpenProvisionBtn">+ Provision institution</button>
                     </div>
                 </div>
+                <div class="dash-banner is-info hidden" id="orgCreatedBanner" role="status"></div>
                 <div class="admin-tools">
                     <input class="modern-input" id="adminSearch" type="search" placeholder="Search by institution, owner email, or country" aria-label="Search institutions">
                     <div class="admin-filters" id="adminFilters" role="tablist" aria-label="Filter by status">
@@ -212,75 +214,95 @@
                 </div>
             </section>
 
-            <section class="glass-card dash-panel" id="adminOrgEdit" hidden>
-                <div class="dash-panel-head">
-                    <h2 id="adminOrgEditTitle">Manage institution</h2>
-                    <div class="dash-panel-tools">
-                        <button type="button" class="btn-primary btn-small" id="editOrgAddAccount">+ Create account for institution</button>
-                        <button type="button" class="btn-secondary btn-small" id="adminOrgEditClose">Close</button>
-                    </div>
-                </div>
-                <div class="dash-banner is-info hidden" id="adminOrgRequest" role="status"></div>
-                <div class="manage-grid">
-                    <form id="adminOrgEditForm" class="manage-block">
-                        <h3>Profile</h3>
-                        <input type="hidden" id="editOrgId">
-                        <div class="field-pair">
-                            <div class="form-section"><label class="form-label" for="editOrgName">Institution name</label><input class="modern-input" id="editOrgName" required maxlength="200"></div>
-                            <div class="form-section"><label class="form-label" for="editOrgCountry">Country</label><input class="modern-input" id="editOrgCountry" maxlength="80"></div>
+            <div class="sp-modal-backdrop" id="adminOrgEditModal" hidden aria-hidden="true">
+                <section class="sp-modal-dialog sp-modal-wide" id="adminOrgEdit" role="dialog" aria-modal="true" aria-labelledby="adminOrgEditTitle">
+                    <div class="sp-modal-head">
+                        <div>
+                            <h2 id="adminOrgEditTitle">Manage institution</h2>
+                            <p class="field-hint">Update institution profile, plan limits, term, or create user accounts.</p>
                         </div>
-                        <div class="field-pair">
-                            <div class="form-section"><label class="form-label" for="editOrgSeats">Seats</label><input class="modern-input" id="editOrgSeats" type="number" min="1" max="100000"></div>
-                            <div class="form-section"><label class="form-label" for="editOrgTimezone">Time zone</label><input class="modern-input" id="editOrgTimezone" placeholder="Africa/Accra" maxlength="64"></div>
-                        </div>
-                        <div class="form-actions"><button class="btn-primary" type="submit">Save profile</button></div>
-                    </form>
-                    <div class="manage-block">
-                        <h3>Subscription</h3>
-                        <p class="field-hint" id="editOrgTerm"></p>
-                        <div class="form-section">
-                            <label class="form-label" for="editOrgPlan">Plan</label>
-                            <select class="modern-input" id="editOrgPlan">
-                                <option value="starter">Starter · 2,000 sends / month</option>
-                                <option value="institution">Institution · 8,000 sends / month</option>
-                                <option value="campus">Campus · 20,000 sends / month</option>
-                                <option value="global">Global · 100,000 sends / month</option>
-                            </select>
-                        </div>
-                        <div class="manage-actions">
-                            <button type="button" class="btn-primary btn-small" data-term="year">Start a 12-month term</button>
-                            <button type="button" class="btn-secondary btn-small" data-term="extend">Extend 12 months</button>
-                            <button type="button" class="btn-secondary btn-small" data-term="trial" id="editOrgTrial">Start a free trial</button>
-                            <button type="button" class="btn-secondary btn-small is-danger" id="editOrgSuspend">Suspend</button>
-                            <button type="button" class="btn-secondary btn-small is-danger" id="editOrgDelete">Delete</button>
-                        </div>
-                        <div id="adminOrgDetail" class="org-detail"></div>
-                        <p class="field-hint">A new term starts today. Extending adds 12 months to the current end date. Every change is written to the audit log.</p>
-                    </div>
-                </div>
-            </section>
-            <article class="glass-card dash-panel" id="adminProvision">
-                <h2>Provision an institution</h2>
-                <p class="field-hint">Creates the institution and its owner sign-in. It cannot send until you activate a plan or start a trial.</p>
-                <form id="adminOrgForm">
-                    <div class="form-section"><label class="form-label" for="orgName">Institution</label><input class="modern-input" id="orgName" required></div>
-                    <div class="form-section"><label class="form-label" for="orgEmail">Owner email</label><input class="modern-input" id="orgEmail" type="email" required></div>
-                    <div class="field-pair">
-                        <div class="form-section"><label class="form-label" for="orgCountry">Country</label><input class="modern-input" id="orgCountry"></div>
-                        <div class="form-section">
-                            <label class="form-label" for="orgPlan">Plan</label>
-                            <select class="modern-input" id="orgPlan">
-                                <option value="starter">Starter</option>
-                                <option value="institution" selected>Institution</option>
-                                <option value="campus">Campus</option>
-                                <option value="global">Global</option>
-                            </select>
+                        <div class="dash-panel-tools">
+                            <button type="button" class="btn-primary btn-small" id="editOrgAddAccount">+ Create account</button>
+                            <button type="button" class="sp-modal-close" id="adminOrgEditClose" data-sp-modal-close aria-label="Close">×</button>
                         </div>
                     </div>
-                    <div class="form-actions"><button class="btn-primary" type="submit">Create pending institution</button></div>
-                </form>
-                <p id="orgCreated" class="field-hint"></p>
-            </article>
+                    <div class="sp-modal-body">
+                        <div class="dash-banner is-info hidden" id="adminOrgRequest" role="status"></div>
+                        <div class="manage-grid">
+                            <form id="adminOrgEditForm" class="manage-block">
+                                <h3>Profile</h3>
+                                <input type="hidden" id="editOrgId">
+                                <div class="field-pair">
+                                    <div class="form-section"><label class="form-label" for="editOrgName">Institution name</label><input class="modern-input" id="editOrgName" required maxlength="200"></div>
+                                    <div class="form-section"><label class="form-label" for="editOrgCountry">Country</label><input class="modern-input" id="editOrgCountry" maxlength="80"></div>
+                                </div>
+                                <div class="field-pair">
+                                    <div class="form-section"><label class="form-label" for="editOrgSeats">Seats</label><input class="modern-input" id="editOrgSeats" type="number" min="1" max="100000"></div>
+                                    <div class="form-section"><label class="form-label" for="editOrgTimezone">Time zone</label><input class="modern-input" id="editOrgTimezone" placeholder="Africa/Accra" maxlength="64"></div>
+                                </div>
+                                <div class="form-actions"><button class="btn-primary" type="submit">Save profile</button></div>
+                            </form>
+                            <div class="manage-block">
+                                <h3>Subscription</h3>
+                                <p class="field-hint" id="editOrgTerm"></p>
+                                <div class="form-section">
+                                    <label class="form-label" for="editOrgPlan">Plan</label>
+                                    <select class="modern-input" id="editOrgPlan">
+                                        <option value="starter">Starter · 2,000 sends / month</option>
+                                        <option value="institution">Institution · 8,000 sends / month</option>
+                                        <option value="campus">Campus · 20,000 sends / month</option>
+                                        <option value="global">Global · 100,000 sends / month</option>
+                                    </select>
+                                </div>
+                                <div class="manage-actions">
+                                    <button type="button" class="btn-primary btn-small" data-term="year">Start a 12-month term</button>
+                                    <button type="button" class="btn-secondary btn-small" data-term="extend">Extend 12 months</button>
+                                    <button type="button" class="btn-secondary btn-small" data-term="trial" id="editOrgTrial">Start a free trial</button>
+                                    <button type="button" class="btn-secondary btn-small is-danger" id="editOrgSuspend">Suspend</button>
+                                    <button type="button" class="btn-secondary btn-small is-danger" id="editOrgDelete">Delete</button>
+                                </div>
+                                <div id="adminOrgDetail" class="org-detail"></div>
+                                <p class="field-hint">A new term starts today. Extending adds 12 months to the current end date. Every change is written to the audit log.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="sp-modal-backdrop" id="adminProvisionModal" hidden aria-hidden="true">
+                <article class="sp-modal-dialog" id="adminProvision" role="dialog" aria-modal="true" aria-labelledby="adminProvisionTitle">
+                    <div class="sp-modal-head">
+                        <div>
+                            <h2 id="adminProvisionTitle">Provision an institution</h2>
+                            <p class="field-hint">Creates the institution and its owner sign-in. It cannot send until you activate a plan or start a trial.</p>
+                        </div>
+                        <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close">×</button>
+                    </div>
+                    <div class="sp-modal-body">
+                        <form id="adminOrgForm">
+                            <div class="form-section"><label class="form-label" for="orgName">Institution</label><input class="modern-input" id="orgName" placeholder="e.g. Harbor University" required></div>
+                            <div class="form-section"><label class="form-label" for="orgEmail">Owner email</label><input class="modern-input" id="orgEmail" type="email" placeholder="owner@institution.org" required></div>
+                            <div class="field-pair">
+                                <div class="form-section"><label class="form-label" for="orgCountry">Country</label><input class="modern-input" id="orgCountry" placeholder="Ghana"></div>
+                                <div class="form-section">
+                                    <label class="form-label" for="orgPlan">Plan</label>
+                                    <select class="modern-input" id="orgPlan">
+                                        <option value="starter">Starter</option>
+                                        <option value="institution" selected>Institution</option>
+                                        <option value="campus">Campus</option>
+                                        <option value="global">Global</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn-primary" type="submit">Create pending institution</button>
+                                <button class="btn-secondary" type="button" data-sp-modal-close>Cancel</button>
+                            </div>
+                        </form>
+                        <p id="orgCreated" class="field-hint"></p>
+                    </div>
+                </article>
+            </div>
             </div>
 
             <div class="admin-view" data-admin-view="users" hidden>
@@ -292,72 +314,84 @@
                         <label class="notice-select-all"><input type="checkbox" id="adminUserSelect"> Select</label>
                         <button type="button" class="btn-ghost btn-small" id="adminDeleteUsers" disabled>Delete</button>
                         <button type="button" class="btn-secondary btn-small" id="adminExportUsers">Export CSV</button>
+                        <button type="button" class="btn-primary btn-small" id="adminUsersAddBtn">+ Add user</button>
                     </div>
                 </div>
-                <form id="adminAddUserForm" class="admin-add-user" hidden>
-                    <h3>Create user or timed testing account</h3>
-                    <p class="field-hint">Create a standard user account or a timed testing account that automatically disables at the exact time you choose. Every account receives its own unique portal sign-in link.</p>
-                    <div class="sp-acct-mode-bar" id="newUserModeBar" role="tablist" aria-label="Account type">
-                        <button type="button" class="sp-mode-pill is-on" data-user-mode="standard">Standard account</button>
-                        <button type="button" class="sp-mode-pill" data-user-mode="test">Timed testing account</button>
+                <div class="sp-modal-backdrop" id="adminAddUserModal" hidden aria-hidden="true">
+                    <div class="sp-modal-dialog sp-modal-wide" role="dialog" aria-modal="true" aria-labelledby="adminAddUserTitle">
+                        <div class="sp-modal-head">
+                            <div>
+                                <h2 id="adminAddUserTitle">Create user or timed testing account</h2>
+                                <p class="field-hint">Create a standard account or a timed testing account that auto-disables on schedule. Every account gets a unique portal link.</p>
+                            </div>
+                            <button type="button" class="sp-modal-close" id="adminAddUserCloseX" data-sp-modal-close aria-label="Close">×</button>
+                        </div>
+                        <div class="sp-modal-body">
+                            <form id="adminAddUserForm" class="admin-add-user">
+                                <div class="sp-acct-mode-bar" id="newUserModeBar" role="tablist" aria-label="Account type">
+                                    <button type="button" class="sp-mode-pill is-on" data-user-mode="standard">Standard account</button>
+                                    <button type="button" class="sp-mode-pill" data-user-mode="test">Timed testing account</button>
+                                </div>
+                                <input type="hidden" id="newUserIsTest" value="0">
+                                <div class="add-user-grid">
+                                    <div class="form-section"><label class="form-label" for="newUserEmail">Email</label><input class="modern-input" id="newUserEmail" type="email" required placeholder="name@institution.org"></div>
+                                    <div class="form-section"><label class="form-label" for="newUserName">Full name</label><input class="modern-input" id="newUserName" maxlength="160" placeholder="Ama Mensah"></div>
+                                    <div class="form-section">
+                                        <label class="form-label" for="newUserRole">Role</label>
+                                        <select class="modern-input" id="newUserRole">
+                                            <option value="member">Member</option>
+                                            <option value="admin">Institution admin</option>
+                                            <option value="owner">Institution owner</option>
+                                            <option value="platform">Platform admin</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-section"><label class="form-label" for="newUserOrg">Institution</label><select class="modern-input" id="newUserOrg"></select></div>
+                                    <div class="form-section" id="newUserTestOrgWrap" hidden>
+                                        <label class="form-label" for="newUserTestOrg">New testing institution name <em>optional</em></label>
+                                        <input class="modern-input" id="newUserTestOrg" maxlength="120" placeholder="e.g. Demo University (creates a trial workspace)">
+                                    </div>
+                                    <div class="form-section" id="newUserExpiryWrap">
+                                        <label class="form-label" for="newUserExpiryPreset">Auto-disable timer</label>
+                                        <select class="modern-input" id="newUserExpiryPreset">
+                                            <option value="0">Never expires</option>
+                                            <option value="1">1 hour</option>
+                                            <option value="6">6 hours</option>
+                                            <option value="24">24 hours (1 day)</option>
+                                            <option value="72">3 days</option>
+                                            <option value="168">7 days</option>
+                                            <option value="336">14 days</option>
+                                            <option value="720">30 days</option>
+                                            <option value="custom">Custom date &amp; time…</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-section" id="newUserCustomExpiryWrap" hidden>
+                                        <label class="form-label" for="newUserCustomExpiry">Exact disable date &amp; time</label>
+                                        <input class="modern-input" id="newUserCustomExpiry" type="datetime-local">
+                                    </div>
+                                    <div class="form-section">
+                                        <label class="form-label" for="newUserPassword">Password <em>optional</em></label>
+                                        <input class="modern-input" id="newUserPassword" type="text" autocomplete="new-password" minlength="8" placeholder="Leave blank to auto-generate">
+                                    </div>
+                                    <div class="form-section">
+                                        <label class="form-label" for="newUserNotes">Testing / account notes <em>optional</em></label>
+                                        <input class="modern-input" id="newUserNotes" maxlength="300" placeholder="e.g. Evaluation for Admissions team">
+                                    </div>
+                                </div>
+                                <label class="switch-row" style="margin: 0.65rem 0 0.85rem;">
+                                    <input type="checkbox" id="newUserSendEmail" checked>
+                                    <span class="switch-copy">
+                                        <strong>Email login credentials &amp; unique portal link to this user</strong>
+                                        <span>Uses your Platform SMTP if connected. Credentials are also shown here to copy immediately.</span>
+                                    </span>
+                                </label>
+                                <div class="form-actions">
+                                    <button class="btn-primary" type="submit" id="newUserSubmitBtn">Create account</button>
+                                    <button class="btn-secondary" type="button" id="adminAddUserCancel">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                    <input type="hidden" id="newUserIsTest" value="0">
-                    <div class="add-user-grid">
-                        <div class="form-section"><label class="form-label" for="newUserEmail">Email</label><input class="modern-input" id="newUserEmail" type="email" required placeholder="name@institution.org"></div>
-                        <div class="form-section"><label class="form-label" for="newUserName">Full name</label><input class="modern-input" id="newUserName" maxlength="160" placeholder="Ama Mensah"></div>
-                        <div class="form-section">
-                            <label class="form-label" for="newUserRole">Role</label>
-                            <select class="modern-input" id="newUserRole">
-                                <option value="member">Member</option>
-                                <option value="admin">Institution admin</option>
-                                <option value="owner">Institution owner</option>
-                                <option value="platform">Platform admin</option>
-                            </select>
-                        </div>
-                        <div class="form-section"><label class="form-label" for="newUserOrg">Institution</label><select class="modern-input" id="newUserOrg"></select></div>
-                        <div class="form-section" id="newUserTestOrgWrap" hidden>
-                            <label class="form-label" for="newUserTestOrg">New testing institution name <em>optional</em></label>
-                            <input class="modern-input" id="newUserTestOrg" maxlength="120" placeholder="e.g. Demo University (creates a trial workspace)">
-                        </div>
-                        <div class="form-section" id="newUserExpiryWrap">
-                            <label class="form-label" for="newUserExpiryPreset">Auto-disable timer</label>
-                            <select class="modern-input" id="newUserExpiryPreset">
-                                <option value="0">Never expires</option>
-                                <option value="1">1 hour</option>
-                                <option value="6">6 hours</option>
-                                <option value="24">24 hours (1 day)</option>
-                                <option value="72">3 days</option>
-                                <option value="168">7 days</option>
-                                <option value="336">14 days</option>
-                                <option value="720">30 days</option>
-                                <option value="custom">Custom date &amp; time…</option>
-                            </select>
-                        </div>
-                        <div class="form-section" id="newUserCustomExpiryWrap" hidden>
-                            <label class="form-label" for="newUserCustomExpiry">Exact disable date &amp; time</label>
-                            <input class="modern-input" id="newUserCustomExpiry" type="datetime-local">
-                        </div>
-                        <div class="form-section">
-                            <label class="form-label" for="newUserPassword">Password <em>optional</em></label>
-                            <input class="modern-input" id="newUserPassword" type="text" autocomplete="new-password" minlength="8" placeholder="Leave blank to auto-generate">
-                        </div>
-                        <div class="form-section">
-                            <label class="form-label" for="newUserNotes">Testing / account notes <em>optional</em></label>
-                            <input class="modern-input" id="newUserNotes" maxlength="300" placeholder="e.g. Evaluation for Admissions team">
-                        </div>
-                    </div>
-                    <label class="switch-row" style="margin: 0.65rem 0 0.85rem;">
-                        <input type="checkbox" id="newUserSendEmail" checked>
-                        <span class="switch-copy">
-                            <strong>Email login credentials &amp; unique portal link to this user</strong>
-                            <span>Uses your Platform SMTP if connected. Credentials are also shown here to copy immediately.</span>
-                        </span>
-                    </label>
-                    <div class="form-actions">
-                        <button class="btn-primary" type="submit" id="newUserSubmitBtn">Create account</button>
-                        <button class="btn-secondary" type="button" id="adminAddUserCancel">Cancel</button>
-                    </div>
-                </form>
+                </div>
                 <div class="admin-tools">
                     <input class="modern-input" id="adminUserSearch" type="search" placeholder="Search by email, name, or institution" aria-label="Search users">
                     <div class="admin-filters" id="adminUserFilters" role="tablist" aria-label="Filter users">
@@ -506,22 +540,35 @@
                         </div>
                     </div>
                     <div class="sp-plan-catalog-wrap" id="adminPlanList"></div>
-                    <form id="adminPlanForm" class="admin-add-user" style="margin-top:1.25rem;padding-top:1.15rem;border-top:1px solid #eceef6;">
-                        <h3 style="margin:0 0 0.7rem;font-size:0.98rem;">Create or edit a plan</h3>
-                        <div class="add-user-grid">
-                            <div class="form-section"><label class="form-label" for="planId">Plan ID</label><input class="modern-input" id="planId" placeholder="starter" required></div>
-                            <div class="form-section"><label class="form-label" for="planName">Display Name</label><input class="modern-input" id="planName" placeholder="Starter" required></div>
-                            <div class="form-section"><label class="form-label" for="planSends">Monthly sends</label><input class="modern-input" id="planSends" type="number" min="100" value="2000"></div>
-                            <div class="form-section"><label class="form-label" for="planSeats">Team seats</label><input class="modern-input" id="planSeats" type="number" min="1" value="5"></div>
-                            <div class="form-section"><label class="form-label" for="planAmount">Yearly price (cents)</label><input class="modern-input" id="planAmount" type="number" min="0" value="4900"></div>
-                            <div class="form-section"><label class="form-label" for="planContacts">Contact limit</label><input class="modern-input" id="planContacts" type="number" min="0" value="2000"></div>
-                        </div>
-                        <div class="form-section"><label class="form-label" for="planBlurb">Short description</label><input class="modern-input" id="planBlurb" maxlength="300" placeholder="Ideal for growing organizations sending regular campaigns."></div>
-                        <div class="form-actions">
-                            <button class="btn-primary" type="submit">Save plan</button>
-                        </div>
-                    </form>
                 </article>
+                <div class="sp-modal-backdrop" id="adminPlanModal" hidden aria-hidden="true">
+                    <div class="sp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="adminPlanModalTitle">
+                        <div class="sp-modal-head">
+                            <div>
+                                <h2 id="adminPlanModalTitle">Create new plan</h2>
+                                <p class="field-hint">Configure plan limits, seats, and yearly pricing.</p>
+                            </div>
+                            <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close">×</button>
+                        </div>
+                        <div class="sp-modal-body">
+                            <form id="adminPlanForm" class="admin-add-user">
+                                <div class="add-user-grid">
+                                    <div class="form-section"><label class="form-label" for="planId">Plan ID</label><input class="modern-input" id="planId" placeholder="starter" required></div>
+                                    <div class="form-section"><label class="form-label" for="planName">Display Name</label><input class="modern-input" id="planName" placeholder="Starter" required></div>
+                                    <div class="form-section"><label class="form-label" for="planSends">Monthly sends</label><input class="modern-input" id="planSends" type="number" min="100" value="2000"></div>
+                                    <div class="form-section"><label class="form-label" for="planSeats">Team seats</label><input class="modern-input" id="planSeats" type="number" min="1" value="5"></div>
+                                    <div class="form-section"><label class="form-label" for="planAmount">Yearly price (cents)</label><input class="modern-input" id="planAmount" type="number" min="0" value="4900"></div>
+                                    <div class="form-section"><label class="form-label" for="planContacts">Contact limit</label><input class="modern-input" id="planContacts" type="number" min="0" value="2000"></div>
+                                </div>
+                                <div class="form-section"><label class="form-label" for="planBlurb">Short description</label><input class="modern-input" id="planBlurb" maxlength="300" placeholder="Ideal for growing organizations sending regular campaigns."></div>
+                                <div class="form-actions">
+                                    <button class="btn-primary" type="submit">Save plan</button>
+                                    <button class="btn-secondary" type="button" data-sp-modal-close>Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
                 <div class="sp-billing-split">
                     <article class="glass-card dash-panel">
                         <div class="dash-panel-head">
@@ -838,14 +885,14 @@
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
-    <script src="i18n.js?v=20261229a"></script>
-    <script src="ui.js?v=20261229a"></script>
+    <script src="i18n.js?v=20261229b"></script>
+    <script src="ui.js?v=20261229b"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="mail-guides.js?v=20261229a"></script>
-    <script src="admin.js?v=20261229a"></script>
+    <script src="admin.js?v=20261229b"></script>
     <script src="notifications.js?v=20261229a"></script>
     <script src="admin-settings.js?v=20261229a"></script>
-    <script src="admin-ops.js?v=20261223q"></script>
+    <script src="admin-ops.js?v=20261229b"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const card = document.getElementById('adminPortalCard');

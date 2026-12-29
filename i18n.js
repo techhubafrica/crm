@@ -946,7 +946,7 @@ function schedulePhraseLocale() {
 
 function mountStudioLocale() {
     if (document.querySelector('.hx-lang, .locale-switch, .studio-locale')) return;
-    if (!document.body) return;
+    if (!document.body || document.body.classList.contains('has-studio-sidebar') || document.querySelector('.app-header .app-nav')) return;
     if (!document.getElementById('studioLocaleStyle')) {
         const style = document.createElement('style');
         style.id = 'studioLocaleStyle';

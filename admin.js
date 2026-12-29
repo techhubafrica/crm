@@ -337,9 +337,8 @@ async function openOrg(org) {
 
 function openAddUserForOrg(org) {
     if (!org) return;
-    paintAdminView('users', { scroll: true });
-    const form = document.getElementById('adminAddUserForm');
-    if (form) form.hidden = false;
+    if (typeof closeStudioModal === 'function') closeStudioModal('adminOrgEditModal');
+    paintAdminView('users', { scroll: false });
     const roleSel = document.getElementById('newUserRole');
     if (roleSel) {
         roleSel.value = Number(org.id) === 1 ? 'platform' : 'admin';
@@ -352,11 +351,9 @@ function openAddUserForOrg(org) {
         if (typeof enhanceSelect === 'function') enhanceSelect(orgSel);
     }
     if (typeof enhanceSelect === 'function' && roleSel) enhanceSelect(roleSel);
-    const title = form && form.querySelector('h3');
+    const title = document.getElementById('adminAddUserTitle');
     if (title) title.textContent = `Create account for ${org.name}`;
-    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const emailInput = document.getElementById('newUserEmail');
-    if (emailInput) window.setTimeout(() => emailInput.focus(), 220);
+    if (typeof openStudioModal === 'function') openStudioModal('adminAddUserModal', '#newUserEmail');
 }
 
 function paintMetrics(board) {
@@ -1453,14 +1450,12 @@ function openOrgEditor(org) {
     document.getElementById('editOrgSeats').value = org.seats || 1;
     document.getElementById('editOrgTimezone').value = org.timezone || '';
     paintOrgEditor(org);
-    const panel = document.getElementById('adminOrgEdit');
-    panel.hidden = false;
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof openStudioModal === 'function') openStudioModal('adminOrgEditModal', '#editOrgName');
 }
 
 function closeOrgEditor() {
     adminState.editingId = 0;
-    document.getElementById('adminOrgEdit').hidden = true;
+    if (typeof closeStudioModal === 'function') closeStudioModal('adminOrgEditModal');
 }
 
 function userNeedsReview(user) {
@@ -1786,15 +1781,16 @@ function exportUsers() {
 }
 
 function toggleAddUser(open) {
-    if (open && adminState.view !== 'users') paintAdminView('users', { scroll: false });
-    const form = document.getElementById('adminAddUserForm');
-    form.hidden = !open;
     if (open) {
+        if (adminState.view !== 'users') paintAdminView('users', { scroll: false });
+        const title = document.getElementById('adminAddUserTitle');
+        if (title) title.textContent = 'Create user or timed testing account';
         const editing = adminState.editingId;
         if (editing) document.getElementById('newUserOrg').value = String(editing);
         syncUserRole();
-        document.getElementById('adminUsersPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.setTimeout(() => document.getElementById('newUserEmail').focus(), 300);
+        if (typeof openStudioModal === 'function') openStudioModal('adminAddUserModal', '#newUserEmail');
+    } else {
+        if (typeof closeStudioModal === 'function') closeStudioModal('adminAddUserModal');
     }
 }
 
@@ -1919,8 +1915,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 'Institution created.');
         if (payload && payload.temporaryPassword) {
-            document.getElementById('orgCreated').textContent = `${payload.adminEmail} is pending. Temporary password: ${payload.temporaryPassword}. Activate a plan or start a trial before they can use the workspace.`;
+            const msg = `${payload.adminEmail} is pending. Temporary password: ${payload.temporaryPassword}. Activate a plan or start a trial before they can use the workspace.`;
+            const createdP = document.getElementById('orgCreated');
+            if (createdP) createdP.textContent = '';
+            const banner = document.getElementById('orgCreatedBanner');
+            if (banner) {
+                banner.textContent = msg;
+                banner.classList.remove('hidden');
+            }
             event.target.reset();
+            if (typeof closeStudioModal === 'function') closeStudioModal('adminProvisionModal');
         }
     });
 
@@ -2086,10 +2090,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.getElementById('adminGoProvision').addEventListener('click', () => {
-        document.getElementById('adminProvision').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    const openProvisionModal = () => {
+        if (adminState.view !== 'institutions') paintAdminView('institutions', { scroll: false });
+        const form = document.getElementById('adminOrgForm');
+        if (form) form.reset();
+        const created = document.getElementById('orgCreated');
+        if (created) created.textContent = '';
+        if (typeof openStudioModal === 'function') openStudioModal('adminProvisionModal', '#orgName');
+    };
+    document.getElementById('adminGoProvision').addEventListener('click', openProvisionModal);
+    const openProvBtn = document.getElementById('adminOpenProvisionBtn');
+    if (openProvBtn) openProvBtn.addEventListener('click', openProvisionModal);
     document.getElementById('adminAddUserOpen').addEventListener('click', () => toggleAddUser(true));
+    const usersAddBtn = document.getElementById('adminUsersAddBtn');
+    if (usersAddBtn) usersAddBtn.addEventListener('click', () => toggleAddUser(true));
     document.getElementById('adminAddUserCancel').addEventListener('click', () => toggleAddUser(false));
     document.getElementById('newUserRole').addEventListener('change', syncUserRole);
     const modeBar = document.getElementById('newUserModeBar');

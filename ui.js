@@ -531,6 +531,166 @@ function ensureStudioStage() {
     main.appendChild(stage);
     bindStudioGlobalSearch();
     bindStudioUserDropdown();
+    mountStudioTopbarLang();
+}
+
+function mountStudioTopbarLang() {
+    const topUser = document.querySelector('.studio-topbar-user');
+    if (!topUser) return;
+    let drop = document.getElementById('studioLangDrop');
+    if (drop) {
+        paintStudioTopbarLang();
+        return;
+    }
+    const locales = typeof studioLocaleList === 'function' ? studioLocaleList() : [
+        { code: 'en', name: 'English', flag: '🇬🇧' },
+        { code: 'fr', name: 'Français', flag: '🇫🇷' },
+        { code: 'es', name: 'Español', flag: '🇪🇸' },
+        { code: 'pt', name: 'Português', flag: '🇵🇹' },
+        { code: 'ar', name: 'العربية', flag: '🇸🇦' }
+    ];
+    drop = document.createElement('div');
+    drop.id = 'studioLangDrop';
+    drop.className = 'hx-drop hx-lang studio-lang-drop';
+    drop.setAttribute('data-i18n-skip', '');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'studioLangBtn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', typeof t === 'function' ? t('common.language') : 'Language');
+    btn.innerHTML = '<span id="studioLangFlag" aria-hidden="true">🇬🇧</span><span id="studioLangCode">EN</span><svg class="studio-lang-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    const menu = document.createElement('div');
+    menu.className = 'hx-menu';
+    menu.id = 'studioLangMenu';
+    menu.setAttribute('role', 'listbox');
+    locales.forEach((loc) => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.setAttribute('data-locale', loc.code);
+        opt.setAttribute('role', 'option');
+        opt.innerHTML = `<span aria-hidden="true">${loc.flag || '🌐'}</span> ${loc.name}`;
+        menu.appendChild(opt);
+    });
+
+    btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const open = drop.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    menu.addEventListener('click', (event) => {
+        const opt = event.target.closest('[data-locale]');
+        if (!opt) return;
+        const next = opt.getAttribute('data-locale') || 'en';
+        drop.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        if (typeof setStudioLocale === 'function') setStudioLocale(next);
+        paintStudioTopbarLang();
+        if (typeof postLibrary === 'function' && typeof isStudioLoggedIn === 'function' && isStudioLoggedIn()) {
+            postLibrary({ kind: 'account', action: 'update', item: { locale: next } }, { announce: false });
+        }
+    });
+
+    drop.append(btn, menu);
+    topUser.prepend(drop);
+    if (!window.__studioLangDocBound) {
+        window.__studioLangDocBound = true;
+        document.addEventListener('click', (e) => {
+            const d = document.getElementById('studioLangDrop');
+            if (!d || d.contains(e.target)) return;
+            d.classList.remove('is-open');
+            const b = document.getElementById('studioLangBtn');
+            if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const d = document.getElementById('studioLangDrop');
+            if (d && d.classList.contains('is-open')) {
+                d.classList.remove('is-open');
+                const b = document.getElementById('studioLangBtn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('tha-locale', paintStudioTopbarLang);
+    }
+    paintStudioTopbarLang();
+}
+
+function paintStudioTopbarLang() {
+    const code = (typeof currentStudioLocale === 'function' && currentStudioLocale()) || 'en';
+    const locales = typeof studioLocaleList === 'function' ? studioLocaleList() : [];
+    const item = locales.find((l) => l.code === code) || { code: 'en', flag: '🇬🇧' };
+    const flagEl = document.getElementById('studioLangFlag');
+    const codeEl = document.getElementById('studioLangCode');
+    const btn = document.getElementById('studioLangBtn');
+    if (flagEl) flagEl.textContent = item.flag || '🌐';
+    if (codeEl) codeEl.textContent = String(item.code || 'en').toUpperCase();
+    if (btn && typeof t === 'function') btn.setAttribute('aria-label', t('common.language'));
+    const menu = document.getElementById('studioLangMenu');
+    if (menu) {
+        menu.querySelectorAll('[data-locale]').forEach((b) => {
+            b.setAttribute('aria-selected', b.getAttribute('data-locale') === code ? 'true' : 'false');
+        });
+    }
+}
+
+function openStudioModal(modalOrId, focusSelector) {
+    const modal = typeof modalOrId === 'string' ? document.getElementById(modalOrId) : modalOrId;
+    if (!modal) return null;
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('has-sp-modal');
+    if (typeof enhanceAllSelects === 'function') enhanceAllSelects(modal);
+    window.setTimeout(() => {
+        const target = (focusSelector && modal.querySelector(focusSelector))
+            || modal.querySelector('input:not([type="hidden"]):not([readonly]), select, textarea');
+        if (target && typeof target.focus === 'function') target.focus();
+    }, 60);
+    return modal;
+}
+
+function closeStudioModal(modalOrId) {
+    const modal = typeof modalOrId === 'string' ? document.getElementById(modalOrId) : modalOrId;
+    if (modal) {
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+    } else {
+        document.querySelectorAll('.sp-modal-backdrop:not([hidden])').forEach((m) => {
+            m.hidden = true;
+            m.setAttribute('aria-hidden', 'true');
+        });
+    }
+    if (!document.querySelector('.sp-modal-backdrop:not([hidden])')) {
+        document.body.classList.remove('has-sp-modal');
+    }
+}
+
+window.openStudioModal = openStudioModal;
+window.closeStudioModal = closeStudioModal;
+
+if (!window.__spModalDocBound) {
+    window.__spModalDocBound = true;
+    document.addEventListener('click', (event) => {
+        const closeBtn = event.target.closest('[data-sp-modal-close]');
+        if (closeBtn) {
+            const m = closeBtn.closest('.sp-modal-backdrop');
+            if (m) closeStudioModal(m);
+            return;
+        }
+        if (event.target.classList && event.target.classList.contains('sp-modal-backdrop')) {
+            closeStudioModal(event.target);
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            const openModals = Array.from(document.querySelectorAll('.sp-modal-backdrop:not([hidden])'));
+            if (openModals.length) closeStudioModal(openModals[openModals.length - 1]);
+        }
+    });
 }
 
 function bindStudioUserDropdown() {
@@ -1095,38 +1255,8 @@ function mountAppNav() {
     });
     accountGroup.appendChild(logout);
 
-    document.querySelectorAll('.locale-switch').forEach((node) => node.remove());
-    const localeWrap = document.createElement('label');
-    localeWrap.className = 'locale-switch';
-    localeWrap.innerHTML = `<span class="sr-only">${typeof t === 'function' ? t('common.language') : 'Language'}</span>`;
-    const localeSelect = document.createElement('select');
-    localeSelect.className = 'locale-select';
-    localeSelect.setAttribute('aria-label', typeof t === 'function' ? t('common.language') : 'Language');
-    const localeChoices = typeof studioLocaleList === 'function' ? studioLocaleList() : [
-        { code: 'en', name: 'English' },
-        { code: 'fr', name: 'Français' },
-        { code: 'es', name: 'Español' },
-        { code: 'pt', name: 'Português' },
-        { code: 'ar', name: 'العربية' }
-    ];
-    localeChoices.forEach((item) => {
-        const option = document.createElement('option');
-        option.value = item.code;
-        option.textContent = item.name;
-        localeSelect.appendChild(option);
-    });
-    localeSelect.value = (typeof currentStudioLocale === 'function' && currentStudioLocale()) || 'en';
-    localeSelect.addEventListener('change', () => {
-        const next = localeSelect.value;
-        if (typeof setStudioLocale === 'function') setStudioLocale(next);
-        if (typeof postLibrary === 'function' && typeof isStudioLoggedIn === 'function' && isStudioLoggedIn()) {
-            postLibrary({ kind: 'account', action: 'update', item: { locale: next } }, { announce: false });
-        }
-    });
-    localeWrap.appendChild(localeSelect);
-    const topUser = document.querySelector('.studio-topbar-user');
-    if (topUser) topUser.prepend(localeWrap);
-    else accountGroup.prepend(localeWrap);
+    document.querySelectorAll('.locale-switch, .studio-locale, #studioLangDrop').forEach((node) => node.remove());
+    mountStudioTopbarLang();
 
     nav.appendChild(accountGroup);
     if (!nav.dataset.scrollMemory) {
