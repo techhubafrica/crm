@@ -4320,3 +4320,108 @@ body.has-sp-modal {
     border-top: 1px solid #eef3f0 !important;
     justify-content: flex-end !important;
 }
+
+/* ==========================================================================
+   19. HELP SEND ICON, TOPBAR LANG HOVER, MODAL CLOSE POLISH & REPLY SNIPPETS
+   ========================================================================== */
+
+/* Dashboard topbar language switcher opens smoothly on hover, focus-within, AND click just like home.html */
+.studio-topbar .hx-lang.is-open .hx-menu,
+.studio-topbar .hx-lang:hover .hx-menu,
+.studio-topbar .hx-lang:focus-within .hx-menu {
+    display: flex !important;
+}
+.studio-topbar .hx-lang::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+}
+
+/* Crisp circular SVG close buttons on all modals & Ask modal */
+.sp-modal-close,
+.sp-ask-close {
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: 1px solid #dfe6e2 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+.sp-modal-close:hover,
+.sp-ask-close:hover {
+    background: #fef2f2 !important;
+    border-color: rgba(220, 38, 38, 0.3) !important;
+    color: #dc2626 !important;
+    -webkit-text-fill-color: #dc2626 !important;
+    transform: rotate(90deg) !important;
+}
+.sp-modal-close svg,
+.sp-ask-close svg {
+    width: 16px !important;
+    height: 16px !important;
+    display: block !important;
+    stroke: currentColor !important;
+}
+
+/* Public Help Modal Send Button — 100% sharp visible white icon on emerald gradient */
+.sp-ask-send {
+    flex: 0 0 auto !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    background: linear-gradient(135deg, #028043, #016835) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 16px rgba(2, 128, 67, 0.28) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+.sp-ask-send:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 22px rgba(2, 128, 67, 0.36) !important;
+}
+.sp-ask-send svg {
+    width: 18px !important;
+    height: 18px !important;
+    display: block !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Password generator row inside Provision Institution modal */
+.sp-pw-gen-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+}
+.sp-pw-gen-row .password-wrap {
+    flex: 1 1 auto !important;
+}
+
+/* Dashboard Latest Replies snippet styling */
+.dash-reply-snippet {
+    display: block !important;
+    margin-top: 0.2rem !important;
+    font-size: 0.8rem !important;
+    color: #52606d !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}

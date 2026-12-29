@@ -141,6 +141,9 @@ function paintAdminView(view, options = {}) {
     if (name === 'notifications' && typeof window.refreshNoticePage === 'function') {
         window.refreshNoticePage();
     }
+    if ((name === 'overview' || name === 'support') && typeof loadContactMessages === 'function') {
+        loadContactMessages();
+    }
     const now = document.getElementById('adminNow');
     if (now) now.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     document.title = `${copy.title} | Campaign Studio`;
@@ -1407,6 +1410,7 @@ async function loadAdmin() {
         if (typeof applyStudioPlatformMeta === 'function') applyStudioPlatformMeta(ops.settings);
     }
     paintAdmin(payload.admin || {});
+    if (typeof loadContactMessages === 'function') loadContactMessages();
     paintUsers();
     paintSupportInbox();
     if (typeof paintAdminOps === 'function') paintAdminOps(adminState.ops, payload.admin || {});
@@ -1902,20 +1906,48 @@ document.addEventListener('DOMContentLoaded', () => {
         paintPulseOrgs();
     });
 
+    const orgPwToggle = document.getElementById('orgPasswordToggle');
+    const orgPwInput = document.getElementById('orgPassword');
+    if (orgPwToggle && orgPwInput) {
+        orgPwToggle.addEventListener('click', () => {
+            orgPwInput.type = orgPwInput.type === 'password' ? 'text' : 'password';
+        });
+    }
+    const orgPwGen = document.getElementById('orgPasswordGen');
+    if (orgPwGen && orgPwInput) {
+        orgPwGen.addEventListener('click', () => {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+            let out = '';
+            const arr = new Uint32Array(12);
+            if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+            for (let i = 0; i < 12; i += 1) out += chars[(arr[i] || Math.floor(Math.random() * 999)) % chars.length];
+            orgPwInput.value = out;
+            orgPwInput.type = 'text';
+            orgPwInput.focus();
+        });
+    }
     document.getElementById('adminOrgForm').addEventListener('submit', async (event) => {
         event.preventDefault();
+        const password = (document.getElementById('orgPassword')?.value || '').trim();
+        if (password.length < 8) {
+            showToast('Enter an initial login password of at least 8 characters.', 'error');
+            document.getElementById('orgPassword')?.focus();
+            return;
+        }
         const payload = await adminPost({
             kind: 'orgs',
             action: 'create',
             item: {
                 name: document.getElementById('orgName').value.trim(),
                 adminEmail: document.getElementById('orgEmail').value.trim(),
+                password,
                 country: document.getElementById('orgCountry').value.trim(),
                 plan: document.getElementById('orgPlan').value
             }
-        }, 'Institution created.');
+        }, 'Institution and login credentials created.');
         if (payload && payload.temporaryPassword) {
-            const msg = `${payload.adminEmail} is pending. Temporary password: ${payload.temporaryPassword}. Activate a plan or start a trial before they can use the workspace.`;
+            const portalFull = payload.portalUrl ? `${window.location.origin}${payload.portalUrl}` : '';
+            const msg = `${payload.adminEmail} created. Initial password: ${payload.temporaryPassword}${portalFull ? ` · Unique link: ${portalFull}` : ''} (They will be prompted to set a new password upon first sign-in.)`;
             const createdP = document.getElementById('orgCreated');
             if (createdP) createdP.textContent = '';
             const banner = document.getElementById('orgCreatedBanner');
@@ -1924,6 +1956,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 banner.classList.remove('hidden');
             }
             event.target.reset();
+            if (orgPwInput) orgPwInput.type = 'password';
             if (typeof closeStudioModal === 'function') closeStudioModal('adminProvisionModal');
         }
     });

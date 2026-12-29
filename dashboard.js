@@ -372,14 +372,14 @@ function paintActivity(replies, insights) {
     activity.innerHTML = '';
     const head = el('div', 'dash-panel-head');
     head.appendChild(el('h2', '', typeof t === 'function' ? t('dash.latest') : 'Latest replies'));
-    const list = (replies || []).slice(0, 5).filter((reply) => Number(reply.id) > 0);
+    const list = (replies || []).slice(0, 6).filter((reply) => Number(reply.id) > 0);
     const member = typeof isStudioMember === 'function' && isStudioMember();
     const visible = list.map((reply) => Number(reply.id));
     Array.from(dashReplySelected).forEach((id) => {
         if (!visible.includes(id)) dashReplySelected.delete(id);
     });
+    const tools = el('div', 'notice-tools');
     if (!member && list.length) {
-        const tools = el('div', 'notice-tools');
         const selectAll = document.createElement('input');
         selectAll.type = 'checkbox';
         selectAll.setAttribute('aria-label', 'Select replies');
@@ -400,8 +400,11 @@ function paintActivity(replies, insights) {
         remove.disabled = picked.length === 0;
         remove.addEventListener('click', () => deleteDashReplies(picked));
         tools.append(label, remove);
-        head.appendChild(tools);
     }
+    const inboxLink = el('a', 'dash-panel-link', 'Open Inbox →');
+    inboxLink.href = 'responses';
+    tools.appendChild(inboxLink);
+    head.appendChild(tools);
     activity.appendChild(head);
     const feed = el('div', 'activity-feed');
     list.forEach((reply) => {
@@ -425,7 +428,12 @@ function paintActivity(replies, insights) {
         const who = reply.fromName || reply.fromEmail || 'Someone';
         row.append(el('span', 'activity-avatar', who.charAt(0).toUpperCase()));
         const text = el('span', 'activity-text');
-        text.append(el('strong', '', who), el('em', '', reply.subject || 'a message'));
+        const snippet = String(reply.body || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+        text.append(
+            el('strong', '', `${who}${reply.fromEmail && reply.fromName ? ` (${reply.fromEmail})` : ''}`),
+            el('em', '', reply.subject || 'Response'),
+            snippet ? el('small', 'dash-reply-snippet', snippet + (String(reply.body || '').length > 120 ? '…' : '')) : document.createTextNode('')
+        );
         row.appendChild(text);
         line.appendChild(row);
         if (!member) {
@@ -438,8 +446,8 @@ function paintActivity(replies, insights) {
     });
     if (!feed.children.length) {
         feed.appendChild(el('p', 'field-hint', insights.delivered
-            ? 'No replies have come back yet.'
-            : 'Replies land here after the first send.'));
+            ? 'No replies have come back yet. Whenever recipients click "Send a response" in your emails, their messages appear right here and in your Inbox.'
+            : 'Replies land here and in your Inbox after you send your first reply-enabled email.'));
     }
     activity.appendChild(feed);
 }
@@ -623,4 +631,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 document.addEventListener('tha-locale', () => {
     if (lastDash) paintDashboard(lastDash, lastReplies);
+});
+document.addEventListener('tha-live', (event) => {
+    const rows = Array.isArray(event.detail) ? event.detail : [];
+    if (rows.some((r) => r && (r.topic === 'mail' || r.topic === 'notify' || r.topic === 'workspace'))) {
+        reloadStudioDashboard().catch(() => {});
+    }
 });

@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="motion.css?v=20261124tha5">
     <link rel="stylesheet" href="land.css?v=20261124tha16">
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
-    <link rel="stylesheet" href="studio-polish.css?v=20261229b">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229c">
     <script>try{var s=sessionStorage;if(s.getItem('tha_warm')==='1')document.documentElement.classList.add('is-warm');else if(s.getItem('tha_loader_nav'))document.documentElement.classList.add('is-nav-loading')}catch(e){}</script>
 </head>
 <body class="public-page landing is-app-loading">
@@ -713,7 +713,7 @@
                 </div>
                 <div class="sp-ask-head-r">
                     <button type="button" class="sp-ask-handoff-btn" id="spAskToggleTeam">Talk to our team</button>
-                    <button type="button" class="sp-ask-close" id="spAskClose" aria-label="Close help">×</button>
+                    <button type="button" class="sp-ask-close" id="spAskClose" aria-label="Close help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                 </div>
             </header>
             <div class="sp-ask-thread" id="spAskThread" aria-live="polite"></div>
@@ -734,20 +734,20 @@
                 </div>
             </form>
             <form class="sp-ask-compose" id="spAskForm" autocomplete="off">
-                <input type="text" id="spAskInput" maxlength="260" placeholder="Ask about pricing, Gmail/SMTP, domains, trials, or unique links…">
-                <button type="submit" class="sp-ask-send" aria-label="Send question">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                <input type="text" id="spAskInput" maxlength="260" placeholder="Say hi or ask about pricing, email setup, trials, or anything else…">
+                <button type="submit" class="sp-ask-send" aria-label="Send message">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
                 </button>
             </form>
         </div>
     </div>
 
     <script src="config.js?v=20261229a"></script>
-    <script src="ui.js?v=20261229b"></script>
+    <script src="ui.js?v=20261229c"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
-    <script src="i18n.js?v=20261229b"></script>
+    <script src="i18n.js?v=20261229c"></script>
     <script src="mail-guides.js?v=20261229a"></script>
     <script>
         if (typeof hydratePublicPlatformConfig === 'function') {
@@ -772,6 +772,61 @@
                 'How do unique dashboard links work?',
                 'What plans & payment methods are supported?'
             ];
+            const CASUAL_REPLIES = [
+                {
+                    match: /^(hi|hello|hey|hiya|yo|greetings|good\s*(morning|afternoon|evening)|salut|bonjour|hola)[\s!.,?]*$/i,
+                    replies: [
+                        'Hey there! 👋 Welcome to Campaign Studio. How is your day going? Take your time — feel free to chat or let me know whenever you have a question.',
+                        'Hello! Great to have you here 😊 How are you doing today? Whenever you are ready, I am happy to chat or help you explore Campaign Studio.'
+                    ]
+                },
+                {
+                    match: /\b(how are you|how('s| is) it going|how do you do|what'?s up|how you doing|hru)\b/i,
+                    replies: [
+                        'I am doing great, thanks for asking! 😊 How about you? What brings you to Campaign Studio today?',
+                        'Doing wonderfully here at Tech Hub Africa! Hope your day is going smoothly too. Is there anything you are curious about or just looking around?'
+                    ]
+                },
+                {
+                    match: /^(i'?m\s*(good|fine|great|okay|ok|well|doing\s*(good|great|well))|good|great|fine|awesome|cool|nice|alright|not bad|doing well)[\s!.,]*$/i,
+                    replies: [
+                        'Glad to hear that! 😊 Feel free to ask me anything whenever you are ready — whether you are exploring email campaigns, CRM tools, pricing, or just browsing.',
+                        'Awesome! Take your time looking around. If you want to know how trials, Gmail/domain SMTP, or institution workspaces work, just ask.'
+                    ]
+                },
+                {
+                    match: /\b(just looking|just browsing|exploring|checking it out|nothing much|not yet)\b/i,
+                    replies: [
+                        'No rush at all! Feel free to look around the page. If anything catches your eye — like the 14-day free trial or how Nkabom CRM works — I am right here.'
+                    ]
+                },
+                {
+                    match: /\b(who are you|what are you|your name|are you a bot|are you human|are you real)\b/i,
+                    replies: [
+                        'I am the Campaign Studio Guide from Tech Hub Africa! I am an automated assistant here to chat, answer questions about our platform, or connect you directly to a real person on our team via "Talk to our team" above.'
+                    ]
+                },
+                {
+                    match: /\b(thank you|thanks|thx|appreciate it|cheers|helpful)\b/i,
+                    replies: [
+                        'You are very welcome! 😊 Let me know if there is anything else I can help you with.',
+                        'Happy to help anytime! If you would ever like to speak directly with our team, just click "Talk to our team" above.'
+                    ]
+                },
+                {
+                    match: /^(bye|goodbye|see you|take care|later|have a (good|nice|great) day)[\s!.,]*$/i,
+                    replies: [
+                        'Take care and have a wonderful day! 👋 Come back anytime if you need a hand.'
+                    ]
+                },
+                {
+                    match: /^(ok|okay|got it|sure|alright|yes|yeah|yep|nope|no)[\s!.,]*$/i,
+                    replies: [
+                        'Sounds good! What would you like to explore next — or would you prefer to send a quick message directly to our team?'
+                    ]
+                }
+            ];
+
             const ANSWERS = [
                 {
                     match: /trial|free|start|sign ?up|cost|price|pricing|plan|starter|growth|enterprise|government/i,
@@ -780,7 +835,7 @@
                 },
                 {
                     match: /smtp|gmail|email|domain|spf|dkim|dmarc|godaddy|namecheap|cpanel|hostinger|zoho/i,
-                    text: 'Inside Settings → Email & Sending, you can connect any personal Gmail or Google Workspace account in 60 seconds with a Google App Password (no cPanel needed), or choose Own Domain SMTP with built-in step-by-step setup guides for GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365, and Zoho. SPF, DKIM, and DMARC checks are built right in.',
+                    text: 'Inside Settings → Email & Sending, you can connect any personal Gmail or Google Workspace account in 60 seconds with a Google App Password (no cPanel needed), or choose Own Domain SMTP with a full provider dropdown for GoDaddy, Namecheap, Hostinger, cPanel, Microsoft 365, Zoho, Amazon SES, Mailgun, Postmark, and SendGrid. You can also add multiple sending email addresses and pick which one to send from.',
                     links: [{ label: 'Sign in to Settings', href: 'login' }]
                 },
                 {
@@ -792,6 +847,16 @@
                     match: /pay|payment|momo|mobile money|paystack|stripe|bank|invoice|billing/i,
                     text: 'Campaign Studio supports Paystack (MTN MoMo, Telecel Cash, AirtelTigo Money, cards & bank), Stripe (Visa/Mastercard), direct Mobile Money, and Bank Transfer — all configurable by the platform admin and available on Checkout & Get Paid.',
                     links: [{ label: 'View plans', href: '#plans' }]
+                },
+                {
+                    match: /reply|replies|respond|response|inbox|message|campaign|nkabom|crm|contact|employee|client/i,
+                    text: 'With Campaign Studio & Nkabom CRM, institutions import their employees and clients, send tracked email campaigns or omnichannel outreach, and receive recipient responses straight into their Dashboard and Shared Inbox.',
+                    links: [{ label: 'See how it works', href: '#nkabom' }, { label: 'Start free trial', href: 'login#create' }]
+                },
+                {
+                    match: /human|agent|person|talk to|speak to|support|team|contact/i,
+                    text: 'Of course! Click "Talk to our team" at the top right of this window to send a direct message straight to our platform team dashboard — we will reply right back to your email.',
+                    links: [{ label: 'Go to Contact form', href: '#contact' }]
                 }
             ];
 
@@ -831,9 +896,10 @@
 
             function seedWelcome() {
                 if (thread.childElementCount > 0) return;
-                addBubble('ai', 'Hi! Ask me anything about Campaign Studio — trials, Gmail or custom domain SMTP, unique portal links, plans, or payment methods.', { chips: CHIPS });
+                addBubble('ai', 'Hey there! 👋 Welcome to Campaign Studio. How is your day going? Feel free to say hi, chat, or pick a quick topic below whenever you are ready.', { chips: CHIPS });
             }
 
+            let casualTurn = 0;
             function handleQuestion(raw) {
                 const q = String(raw || '').trim();
                 if (!q) return;
@@ -842,16 +908,22 @@
                 form.hidden = false;
                 addBubble('you', q);
                 input.value = '';
+                const casual = CASUAL_REPLIES.find((c) => c.match.test(q));
                 const hit = ANSWERS.find((a) => a.match.test(q));
                 window.setTimeout(() => {
-                    if (hit) {
+                    if (casual && !hit) {
+                        const text = casual.replies[casualTurn % casual.replies.length];
+                        casualTurn += 1;
+                        addBubble('ai', text, casualTurn === 1 ? { chips: CHIPS.slice(0, 2) } : {});
+                    } else if (hit) {
                         addBubble('ai', hit.text, { links: hit.links });
                     } else {
-                        addBubble('ai', 'Great question! Our platform team can help you directly with this — click "Talk to our team" above or start your free trial workspace.', {
-                            links: [{ label: 'Contact form', href: '#contact' }, { label: 'Start free trial', href: 'login#create' }]
+                        addBubble('ai', 'Thanks for sharing that! If you would like our platform team to look into this directly and reply to you, click "Talk to our team" above — or ask me about trials, pricing, Gmail/domain SMTP, or Nkabom CRM.', {
+                            links: [{ label: 'Contact form', href: '#contact' }, { label: 'Start free trial', href: 'login#create' }],
+                            chips: CHIPS.slice(0, 2)
                         });
                     }
-                }, 220);
+                }, 200);
             }
 
             function openModal() {

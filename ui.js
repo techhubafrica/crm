@@ -339,10 +339,11 @@ function requireStudioAuth() {
         return;
     }
     try {
-        if (sessionStorage.getItem('tha_must_reset') === '1' && file !== 'settings.html') {
-            studioAccessBlocked = true;
-            window.location.replace('settings#security');
-            return;
+        const wsCheck = typeof readStudioWorkspace === 'function' ? readStudioWorkspace(authScope) : null;
+        const needsReset = sessionStorage.getItem('tha_must_reset') === '1'
+            || Boolean(wsCheck && wsCheck.user && wsCheck.user.mustReset && wsCheck.role !== 'platform');
+        if (needsReset && !(typeof studioPlatformViewingInstitution === 'function' && studioPlatformViewingInstitution())) {
+            window.setTimeout(() => mountForcePasswordResetModal(), 60);
         }
     } catch {
         /* ignore */
@@ -672,22 +673,128 @@ function closeStudioModal(modalOrId) {
 window.openStudioModal = openStudioModal;
 window.closeStudioModal = closeStudioModal;
 
+function mountForcePasswordResetModal() {
+    if (document.getElementById('forceResetModal')) return;
+    if (document.body.classList.contains('login-page') || document.body.classList.contains('public-page')) return;
+    const backdrop = document.createElement('div');
+    backdrop.id = 'forceResetModal';
+    backdrop.className = 'sp-modal-backdrop is-forced';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'forceResetTitle');
+    backdrop.innerHTML = `
+        <div class="sp-modal-dialog" style="width:min(480px,100%);">
+            <div class="sp-modal-head">
+                <div>
+                    <h2 id="forceResetTitle">Update your password</h2>
+                    <p class="field-hint">You signed in with credentials created by your administrator. Please enter and confirm a new password before continuing.</p>
+                </div>
+            </div>
+            <div class="sp-modal-body">
+                <form id="forceResetForm" autocomplete="off" novalidate>
+                    <div class="form-section">
+                        <label class="form-label" for="forceNewPw">New password</label>
+                        <div class="password-wrap">
+                            <input class="modern-input" id="forceNewPw" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                            <button type="button" class="login-eye" data-eye-target="forceNewPw" aria-label="Show password">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label" for="forceConfirmPw">Confirm new password</label>
+                        <div class="password-wrap">
+                            <input class="modern-input" id="forceConfirmPw" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your new password" required>
+                            <button type="button" class="login-eye" data-eye-target="forceConfirmPw" aria-label="Show password">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="field-hint" id="forceResetErr" style="color:#dc2626;font-weight:600;margin:0;" hidden></p>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="forceResetBtn" style="width:100%;">Update password &amp; continue</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(backdrop);
+    document.body.classList.add('has-sp-modal');
+    backdrop.querySelectorAll('[data-eye-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const inp = document.getElementById(btn.getAttribute('data-eye-target'));
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+    });
+    const form = backdrop.querySelector('#forceResetForm');
+    const errEl = backdrop.querySelector('#forceResetErr');
+    const btn = backdrop.querySelector('#forceResetBtn');
+    const showErr = (msg) => {
+        errEl.textContent = msg;
+        errEl.hidden = !msg;
+    };
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        showErr('');
+        const newPassword = (backdrop.querySelector('#forceNewPw').value || '');
+        const confirmPassword = (backdrop.querySelector('#forceConfirmPw').value || '');
+        if (newPassword.length < 8) {
+            showErr('New password must be at least 8 characters long.');
+            backdrop.querySelector('#forceNewPw').focus();
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showErr('Passwords do not match. Please confirm the same password.');
+            backdrop.querySelector('#forceConfirmPw').focus();
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Updating password…';
+        try {
+            const res = typeof studioAction === 'function'
+                ? await studioAction({ kind: 'account', action: 'complete_reset', item: { newPassword, confirmPassword } })
+                : await postLibrary({ kind: 'account', action: 'complete_reset', item: { newPassword, confirmPassword } }, { announce: false });
+            if (!res || res.ok === false) {
+                throw new Error((res && res.error) || 'Could not update password.');
+            }
+            try { sessionStorage.removeItem('tha_must_reset'); } catch { /* ignore */ }
+            if (res.workspace && typeof rememberStudioWorkspace === 'function') {
+                rememberStudioWorkspace(res.workspace);
+            } else if (typeof refreshStudioWorkspace === 'function') {
+                await refreshStudioWorkspace();
+            }
+            backdrop.remove();
+            if (!document.querySelector('.sp-modal-backdrop:not([hidden])')) {
+                document.body.classList.remove('has-sp-modal');
+            }
+            if (typeof showToast === 'function') showToast('Password updated! Welcome to your workspace.', 'success');
+        } catch (err) {
+            showErr((err && err.message) || 'Could not update password.');
+            btn.disabled = false;
+            btn.textContent = 'Update password & continue';
+        }
+    });
+    window.setTimeout(() => backdrop.querySelector('#forceNewPw')?.focus(), 80);
+}
+
+window.mountForcePasswordResetModal = mountForcePasswordResetModal;
+
 if (!window.__spModalDocBound) {
     window.__spModalDocBound = true;
     document.addEventListener('click', (event) => {
         const closeBtn = event.target.closest('[data-sp-modal-close]');
         if (closeBtn) {
             const m = closeBtn.closest('.sp-modal-backdrop');
-            if (m) closeStudioModal(m);
+            if (m && !m.classList.contains('is-forced')) closeStudioModal(m);
             return;
         }
-        if (event.target.classList && event.target.classList.contains('sp-modal-backdrop')) {
+        if (event.target.classList && event.target.classList.contains('sp-modal-backdrop') && !event.target.classList.contains('is-forced')) {
             closeStudioModal(event.target);
         }
     });
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            const openModals = Array.from(document.querySelectorAll('.sp-modal-backdrop:not([hidden])'));
+            const openModals = Array.from(document.querySelectorAll('.sp-modal-backdrop:not([hidden]):not(.is-forced)'));
             if (openModals.length) closeStudioModal(openModals[openModals.length - 1]);
         }
     });
@@ -1255,7 +1362,7 @@ function mountAppNav() {
     });
     accountGroup.appendChild(logout);
 
-    document.querySelectorAll('.locale-switch, .studio-locale, #studioLangDrop').forEach((node) => node.remove());
+    document.querySelectorAll('.locale-switch, .studio-locale').forEach((node) => node.remove());
     mountStudioTopbarLang();
 
     nav.appendChild(accountGroup);

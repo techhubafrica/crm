@@ -879,10 +879,40 @@ function renderContactMessages(messages) {
     }
     const host = document.getElementById('adminContactList');
     const countEl = document.getElementById('adminContactCount');
-    if (!host) return;
+    const overviewHost = document.getElementById('adminOverviewContacts');
+    const overviewCount = document.getElementById('adminOverviewContactCount');
     const list = Array.isArray(messages) ? messages : [];
     const unread = list.filter((m) => m.status === 'new').length;
-    if (countEl) countEl.textContent = list.length ? `${list.length} total · ${unread} new` : 'No messages yet';
+    const summaryText = list.length ? `${list.length} total · ${unread} new` : 'No messages yet';
+    if (countEl) countEl.textContent = summaryText;
+    if (overviewCount) overviewCount.textContent = summaryText;
+
+    if (overviewHost) {
+        overviewHost.innerHTML = '';
+        if (!list.length) {
+            overviewHost.appendChild(platSetEl('p', 'field-hint', 'No public website messages yet. Inquiries from the Contact Us form and public Help Desk appear here automatically.'));
+        } else {
+            list.slice(0, 5).forEach((msg) => {
+                const row = platSetEl('article', 'contact-msg-card' + (msg.status === 'new' ? ' is-new' : ''));
+                const head = platSetEl('div', 'contact-msg-head');
+                const left = platSetEl('div', 'contact-msg-meta');
+                left.append(
+                    platSetEl('strong', '', `${msg.name} · ${msg.subject || 'Public inquiry'}`),
+                    platSetEl('span', '', `${msg.email}${msg.organization ? ' · ' + msg.organization : ''} · ${msg.sourcePage === 'help_modal' ? 'Help Desk' : 'Contact Us'}`)
+                );
+                const right = platSetEl('div', 'contact-msg-badges');
+                right.appendChild(platSetEl('span', 'badge ' + (msg.status === 'new' ? 'is-warn' : 'is-ok'), msg.status));
+                const openLink = platSetEl('a', 'btn-secondary btn-small', 'Reply →');
+                openLink.href = 'admin#support';
+                right.appendChild(openLink);
+                head.append(left, right);
+                const snippet = platSetEl('p', 'contact-msg-body', (msg.message || '').slice(0, 220) + ((msg.message || '').length > 220 ? '…' : ''));
+                row.append(head, snippet);
+                overviewHost.appendChild(row);
+            });
+        }
+    }
+    if (!host) return;
     host.innerHTML = '';
     if (!list.length) {
         host.appendChild(platSetEl('p', 'field-hint', 'No public Contact Us messages yet. Submissions from your homepage contact form will appear here automatically.'));

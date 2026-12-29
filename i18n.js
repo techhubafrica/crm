@@ -484,8 +484,26 @@ window.addEventListener('storage', (event) => {
 });
 
 const PHRASE_ORIGIN = new WeakMap();
+const PHRASE_WRITTEN = new WeakMap();
 const PHRASE_ATTRS = ['placeholder', 'aria-label', 'title', 'data-ask'];
 const PHRASE_SKIP = 'script,style,noscript,textarea,code,pre,svg,canvas,[data-i18n],[data-i18n-skip],[contenteditable="true"]';
+const EXTRA_LOWER_CACHE = Object.create(null);
+
+function extraLowerMap(locale) {
+    if (EXTRA_LOWER_CACHE[locale]) return EXTRA_LOWER_CACHE[locale];
+    const map = Object.create(null);
+    const extra = window.STUDIO_EXTRA_PHRASES && window.STUDIO_EXTRA_PHRASES[locale];
+    if (extra) {
+        const keys = Object.keys(extra);
+        for (let i = 0; i < keys.length; i += 1) {
+            const k = keys[i];
+            const norm = phraseNormalize(k).toLowerCase();
+            if (norm && !map[norm]) map[norm] = extra[k];
+        }
+    }
+    EXTRA_LOWER_CACHE[locale] = map;
+    return map;
+}
 
 /* Comprehensive real-time UI dictionary for all modern pages, Admin Console, Nkabom pillars, Settings, Payments & Mail Setup */
 const STUDIO_SYSTEM_PHRASES = [
@@ -699,6 +717,8 @@ function phraseCatalog() {
 function phraseLookupDirect(locale, key, catalog) {
     const extra = window.STUDIO_EXTRA_PHRASES && window.STUDIO_EXTRA_PHRASES[locale];
     if (extra && extra[key]) return extra[key];
+    const extraLo = extraLowerMap(locale)[key.toLowerCase()];
+    if (extraLo) return extraLo;
     const hit = catalog.exact[key] || catalog.lower[key.toLowerCase()];
     if (hit && hit[locale]) return hit[locale];
     return null;
@@ -784,35 +804,39 @@ function phraseRenderFor(locale, source) {
         const generic = extraPattern(locale, pattern.re, match);
         if (generic) return generic;
     }
-    return null;
-}
-
-function phraseVariants(source) {
-    const catalog = phraseCatalog();
-    const key = phraseNormalize(source);
-    const variants = new Set();
-    if (!key) return variants;
-    variants.add(key);
-    STUDIO_LOCALES.forEach((item) => {
-        const rendered = phraseRenderFor(item.code, key);
-        if (rendered) variants.add(phraseNormalize(rendered));
-    });
-    const hit = catalog.exact[key] || catalog.lower[key.toLowerCase()];
-    if (hit) {
-        ['fr', 'es', 'pt', 'ar'].forEach((code) => {
-            if (hit[code]) variants.add(phraseNormalize(hit[code]));
-        });
+    // Translate composite labels like "Overview | Campaign Studio", "Starter · 2,000 sends / month", or "Journeys (3)"
+    const paren = key.match(/^(.+?)\s*\((\d[\d,]*)\)$/);
+    if (paren) {
+        const inner = phraseRenderFor(locale, paren[1]);
+        if (inner && inner !== paren[1]) return `${inner} (${paren[2]})`;
     }
-    return variants;
+    for (const sep of [' · ', ' | ', ' — ', ' - ']) {
+        if (key.indexOf(sep) !== -1) {
+            const parts = key.split(sep);
+            if (parts.length >= 2 && parts.length <= 4) {
+                let changed = false;
+                const mapped = parts.map((part) => {
+                    const tr = phraseRenderFor(locale, part);
+                    if (tr && tr !== part) {
+                        changed = true;
+                        return tr;
+                    }
+                    return part;
+                });
+                if (changed) return mapped.join(sep);
+            }
+        }
+    }
+    return null;
 }
 
 function phraseRender(source) {
     const locale = currentStudioLocale();
-    const rendered = phraseRenderFor(locale, source);
-    if (rendered) return rendered;
     const key = phraseNormalize(source);
-    const hit = phraseCatalog().exact[key] || phraseCatalog().lower[key.toLowerCase()];
-    if (hit) return locale === 'en' ? key : (hit[locale] || key);
+    if (!key) return null;
+    if (locale === 'en') return key;
+    const rendered = phraseRenderFor(locale, key);
+    if (rendered) return rendered;
     return null;
 }
 
@@ -826,25 +850,28 @@ function translatePhraseText(node) {
     const parent = node.parentElement;
     if (!parent || parent.closest(PHRASE_SKIP)) return;
     const raw = node.nodeValue;
-    if (!raw || !phraseNormalize(raw)) return;
+    if (!raw) return;
     const trimmed = phraseNormalize(raw);
+    if (!trimmed) return;
     let source = PHRASE_ORIGIN.get(node);
     if (source) {
-        const expected = phraseRender(source);
-        const variants = phraseVariants(source);
-        if (expected && variants.has(trimmed)) {
-            const next = phrasePad(raw, expected);
-            if (node.nodeValue !== next) node.nodeValue = next;
-            return;
+        const lastWritten = PHRASE_WRITTEN.get(node);
+        // Only treat the text node as freshly overwritten by app JS if it differs from both source and what we wrote.
+        if (trimmed !== source && trimmed !== lastWritten) {
+            source = trimmed;
+            PHRASE_ORIGIN.set(node, source);
         }
-        PHRASE_ORIGIN.delete(node);
-        source = null;
+    } else {
+        source = trimmed;
     }
-    const translated = phraseRender(trimmed);
-    if (translated == null) return;
-    PHRASE_ORIGIN.set(node, trimmed);
-    const next = phrasePad(raw, translated);
-    if (node.nodeValue !== next) node.nodeValue = next;
+    const locale = currentStudioLocale();
+    const translated = locale === 'en' ? source : (phraseRenderFor(locale, source) || source);
+    if (translated !== source || PHRASE_ORIGIN.has(node)) {
+        PHRASE_ORIGIN.set(node, source);
+        PHRASE_WRITTEN.set(node, phraseNormalize(translated));
+        const next = phrasePad(raw, translated);
+        if (node.nodeValue !== next) node.nodeValue = next;
+    }
 }
 
 function walkPhrase(node) {
@@ -861,6 +888,7 @@ function walkPhrase(node) {
 
 function translatePhraseAttrs(root) {
     if (!root || !root.querySelectorAll) return;
+    const locale = currentStudioLocale();
     root.querySelectorAll(PHRASE_ATTRS.map((name) => '[' + name + ']').join(',')).forEach((el) => {
         if (el.closest('[data-i18n-skip]')) return;
         PHRASE_ATTRS.forEach((name) => {
@@ -870,22 +898,24 @@ function translatePhraseAttrs(root) {
             const value = el.getAttribute(name);
             if (!value) return;
             const store = 'data-src-' + name;
+            const lastAttr = 'data-tr-' + name;
             const trimmed = phraseNormalize(value);
             let source = el.getAttribute(store);
             if (source) {
-                const expected = phraseRender(source);
-                const variants = phraseVariants(source);
-                if (expected && variants.has(trimmed)) {
-                    if (value !== expected) el.setAttribute(name, expected);
-                    return;
+                const lastWritten = el.getAttribute(lastAttr) || '';
+                if (trimmed !== source && trimmed !== lastWritten) {
+                    source = trimmed;
+                    el.setAttribute(store, source);
                 }
-                el.removeAttribute(store);
-                source = null;
+            } else {
+                source = trimmed;
             }
-            const translated = phraseRender(trimmed);
-            if (translated == null) return;
-            el.setAttribute(store, trimmed);
-            if (translated !== value) el.setAttribute(name, translated);
+            const translated = locale === 'en' ? source : (phraseRenderFor(locale, source) || source);
+            if (translated !== source || el.hasAttribute(store)) {
+                el.setAttribute(store, source);
+                el.setAttribute(lastAttr, phraseNormalize(translated));
+                if (translated !== value) el.setAttribute(name, translated);
+            }
         });
     });
 }
@@ -894,20 +924,23 @@ function translatePhraseTitle() {
     const html = document.documentElement;
     const current = phraseNormalize(document.title);
     if (!current) return;
+    const locale = currentStudioLocale();
     let source = html.getAttribute('data-src-title');
     if (source) {
-        const expected = phraseRender(source);
-        const variants = phraseVariants(source);
-        if (expected && variants.has(current)) {
-            if (document.title !== expected) document.title = expected;
-            return;
+        const lastWritten = html.getAttribute('data-tr-title') || '';
+        if (current !== source && current !== lastWritten) {
+            source = current;
+            html.setAttribute('data-src-title', source);
         }
-        html.removeAttribute('data-src-title');
+    } else {
+        source = current;
     }
-    const translated = phraseRender(current);
-    if (translated == null) return;
-    html.setAttribute('data-src-title', current);
-    if (document.title !== translated) document.title = translated;
+    const translated = locale === 'en' ? source : (phraseRenderFor(locale, source) || source);
+    if (translated !== source || html.hasAttribute('data-src-title')) {
+        html.setAttribute('data-src-title', source);
+        html.setAttribute('data-tr-title', phraseNormalize(translated));
+        if (document.title !== translated) document.title = translated;
+    }
 }
 
 let phraseTimer = 0;

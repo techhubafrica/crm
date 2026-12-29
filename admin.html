@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="screens.css?v=20261124tha5">
     <link rel="stylesheet" href="dashboard-glow.css?v=20261201drop">
     <link rel="stylesheet" href="admin-stage.css?v=20261201google2">
-    <link rel="stylesheet" href="studio-polish.css?v=20261229b">
+    <link rel="stylesheet" href="studio-polish.css?v=20261229c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=Epilogue:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -76,6 +76,19 @@
                     <span class="dash-panel-link" id="adminAttentionCount"></span>
                 </div>
                 <div class="attention-list" id="adminAttention"></div>
+            </section>
+
+            <section class="glass-card dash-panel" id="adminOverviewContactsPanel">
+                <div class="dash-panel-head">
+                    <h2>Public website messages</h2>
+                    <div class="dash-panel-tools">
+                        <span class="dash-panel-link" id="adminOverviewContactCount"></span>
+                        <a class="btn-secondary btn-small" href="admin#support">Open inbox &amp; reply →</a>
+                    </div>
+                </div>
+                <div id="adminOverviewContacts" class="contact-inbox-list">
+                    <p class="field-hint">Messages from the public Contact Us form and Help Desk appear here in real time.</p>
+                </div>
             </section>
 
             <section class="glass-card dash-panel" data-notice-board="preview">
@@ -223,7 +236,7 @@
                         </div>
                         <div class="dash-panel-tools">
                             <button type="button" class="btn-primary btn-small" id="editOrgAddAccount">+ Create account</button>
-                            <button type="button" class="sp-modal-close" id="adminOrgEditClose" data-sp-modal-close aria-label="Close">×</button>
+                            <button type="button" class="sp-modal-close" id="adminOrgEditClose" data-sp-modal-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
                     </div>
                     <div class="sp-modal-body">
@@ -274,14 +287,27 @@
                     <div class="sp-modal-head">
                         <div>
                             <h2 id="adminProvisionTitle">Provision an institution</h2>
-                            <p class="field-hint">Creates the institution and its owner sign-in. It cannot send until you activate a plan or start a trial.</p>
+                            <p class="field-hint">Creates the institution and its owner sign-in. They will be prompted to set a new password immediately after their first login.</p>
                         </div>
-                        <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close">×</button>
+                        <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                     </div>
                     <div class="sp-modal-body">
-                        <form id="adminOrgForm">
-                            <div class="form-section"><label class="form-label" for="orgName">Institution</label><input class="modern-input" id="orgName" placeholder="e.g. Harbor University" required></div>
-                            <div class="form-section"><label class="form-label" for="orgEmail">Owner email</label><input class="modern-input" id="orgEmail" type="email" placeholder="owner@institution.org" required></div>
+                        <form id="adminOrgForm" autocomplete="off">
+                            <div class="form-section"><label class="form-label" for="orgName">Institution name</label><input class="modern-input" id="orgName" placeholder="e.g. Harbor University" required></div>
+                            <div class="form-section"><label class="form-label" for="orgEmail">Owner login email</label><input class="modern-input" id="orgEmail" type="email" placeholder="owner@institution.org" required></div>
+                            <div class="form-section">
+                                <label class="form-label" for="orgPassword">Initial login password</label>
+                                <div class="sp-pw-gen-row">
+                                    <div class="password-wrap" style="flex:1;">
+                                        <input class="modern-input" id="orgPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                                        <button type="button" class="login-eye" id="orgPasswordToggle" aria-label="Show password">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </button>
+                                    </div>
+                                    <button type="button" class="btn-secondary btn-small" id="orgPasswordGen">Generate</button>
+                                </div>
+                                <p class="field-hint">Share this email and password with the institution owner. Upon signing in, they must enter and confirm a new password.</p>
+                            </div>
                             <div class="field-pair">
                                 <div class="form-section"><label class="form-label" for="orgCountry">Country</label><input class="modern-input" id="orgCountry" placeholder="Ghana"></div>
                                 <div class="form-section">
@@ -295,8 +321,8 @@
                                 </div>
                             </div>
                             <div class="form-actions">
-                                <button class="btn-primary" type="submit">Create pending institution</button>
                                 <button class="btn-secondary" type="button" data-sp-modal-close>Cancel</button>
+                                <button class="btn-primary" type="submit">Create institution &amp; login</button>
                             </div>
                         </form>
                         <p id="orgCreated" class="field-hint"></p>
@@ -324,7 +350,7 @@
                                 <h2 id="adminAddUserTitle">Create user or timed testing account</h2>
                                 <p class="field-hint">Create a standard account or a timed testing account that auto-disables on schedule. Every account gets a unique portal link.</p>
                             </div>
-                            <button type="button" class="sp-modal-close" id="adminAddUserCloseX" data-sp-modal-close aria-label="Close">×</button>
+                            <button type="button" class="sp-modal-close" id="adminAddUserCloseX" data-sp-modal-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
                         <div class="sp-modal-body">
                             <form id="adminAddUserForm" class="admin-add-user">
@@ -548,7 +574,7 @@
                                 <h2 id="adminPlanModalTitle">Create new plan</h2>
                                 <p class="field-hint">Configure plan limits, seats, and yearly pricing.</p>
                             </div>
-                            <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close">×</button>
+                            <button type="button" class="sp-modal-close" data-sp-modal-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
                         <div class="sp-modal-body">
                             <form id="adminPlanForm" class="admin-add-user">
@@ -885,13 +911,13 @@
     <script src="store.js?v=20261106historysave"></script>
     <script src="i18n-phrases.js?v=20261029g"></script>
     <script src="i18n-extra.js?v=20261029i"></script>
-    <script src="i18n.js?v=20261229b"></script>
-    <script src="ui.js?v=20261229b"></script>
+    <script src="i18n.js?v=20261229c"></script>
+    <script src="ui.js?v=20261229c"></script>
     <script src="bloom.js?v=20261029s"></script>
     <script src="mail-guides.js?v=20261229a"></script>
-    <script src="admin.js?v=20261229b"></script>
+    <script src="admin.js?v=20261229c"></script>
     <script src="notifications.js?v=20261229a"></script>
-    <script src="admin-settings.js?v=20261229a"></script>
+    <script src="admin-settings.js?v=20261229c"></script>
     <script src="admin-ops.js?v=20261229b"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

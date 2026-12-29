@@ -438,17 +438,26 @@ function brevo_flyer_html($mail, $payload) {
 
 function brevo_compliance_footer($payload) {
     $token = brevo_open_token_from_payload($payload);
+    $noReply = !empty($payload['no_reply']);
     $base = function_exists('studio_track_url') ? studio_track_url(true) : '';
     $unsub = '';
     $reply = '';
-    if ($base !== '' && $token !== '') {
-        $sep = strpos($base, '?') !== false ? '&' : '?';
-        $unsubUrl = $base . $sep . 'e=unsub&t=' . rawurlencode($token);
-        /* Reply form rides the same public track host so Gmail can reach it. */
-        $replyUrl = $base . $sep . 'e=reply&t=' . rawurlencode($token);
-        $unsub = '<a href="' . htmlspecialchars($unsubUrl, ENT_QUOTES, 'UTF-8') . '" style="color:#64748b;">Unsubscribe</a>';
-        $reply = '<a href="' . htmlspecialchars($replyUrl, ENT_QUOTES, 'UTF-8') . '" style="color:#c2410c;">Send a response</a>';
+    if ($token !== '') {
+        if ($base !== '') {
+            $sep = strpos($base, '?') !== false ? '&' : '?';
+            $unsubUrl = $base . $sep . 'e=unsub&t=' . rawurlencode($token);
+            $replyUrl = $base . $sep . 'e=reply&t=' . rawurlencode($token);
+            $unsub = '<a href="' . htmlspecialchars($unsubUrl, ENT_QUOTES, 'UTF-8') . '" style="color:#64748b;">Unsubscribe</a>';
+        } else {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = !empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'crm.techhubafrica.org';
+            $replyUrl = $scheme . '://' . $host . '/respond?t=' . rawurlencode($token);
+        }
+        if (!$noReply && !empty($replyUrl)) {
+            $reply = '<a href="' . htmlspecialchars($replyUrl, ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;padding:8px 16px;border-radius:8px;background:#028043;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;">Send a response</a>';
+        }
     }
+    $org = null;
     $address = '';
     if (function_exists('studio_public_org') && function_exists('studio_org_id')) {
         $org = studio_public_org(studio_org_id());
@@ -458,11 +467,12 @@ function brevo_compliance_footer($payload) {
             $address = htmlspecialchars($org['name'], ENT_QUOTES, 'UTF-8') . '<br>';
         }
     }
-    $links = trim($reply . ($reply && $unsub ? ' · ' : '') . $unsub);
-    return '<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#64748b;margin:28px 0 0 0;">'
+    $replyBlock = $reply !== '' ? '<p style="margin:22px 0 8px 0;">' . $reply . '</p>' : '';
+    return $replyBlock
+        . '<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#64748b;margin:18px 0 0 0;">'
         . $address
-        . 'You received this from ' . ($org && $org['name'] !== '' ? htmlspecialchars($org['name'], ENT_QUOTES, 'UTF-8') : 'this sender') . '. '
-        . $links
+        . 'You received this from ' . ($org && $org['name'] !== '' ? htmlspecialchars($org['name'], ENT_QUOTES, 'UTF-8') : 'this sender') . '.'
+        . ($unsub !== '' ? ' ' . $unsub : '')
         . '</p>';
 }
 

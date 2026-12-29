@@ -1253,7 +1253,7 @@ function studio_authorize($kind, $action, $body) {
     $memberAllowed = array(
         'history:upsert', 'history:delete', 'history:clear', 'templates:upsert', 'events:upsert',
         'replies:create', 'replies:update', 'contacts:upsert', 'reminders:run', 'auth:logout',
-        'account:update', 'segments:preview', 'account:2fa_begin', 'account:2fa_confirm',
+        'account:update', 'account:complete_reset', 'segments:preview', 'account:2fa_begin', 'account:2fa_confirm',
         'account:2fa_disable', 'account:2fa_device', 'account:sessions', 'account:revoke'
     );
     if (in_array($kind . ':' . $action, $memberAllowed, true)) {
@@ -1716,6 +1716,11 @@ function studio_create_org($item) {
     if (studio_find_user_by_email($email)) {
         return array('ok' => false, 'error' => 'That admin email already belongs to a workspace.');
     }
+    $customPassword = trim((string) (isset($item['password']) ? $item['password'] : ''));
+    if ($customPassword !== '' && strlen($customPassword) < 8) {
+        return array('ok' => false, 'error' => 'The login password must be at least 8 characters long.');
+    }
+    $password = $customPassword !== '' ? $customPassword : substr(bin2hex(random_bytes(6)), 0, 12);
     $now = db_now();
     $slug = studio_unique_slug($name);
     $status = 'pending';
@@ -1731,6 +1736,7 @@ function studio_create_org($item) {
     $ends = 0;
     $conn = db();
     $conn->begin_transaction();
+    $newUserId = 0;
     try {
         $stmt = $conn->prepare(
             'INSERT INTO organizations
@@ -1755,20 +1761,28 @@ function studio_create_org($item) {
         );
         $stmt->execute();
         $orgId = (int) $conn->insert_id;
-        $password = substr(bin2hex(random_bytes(6)), 0, 10);
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $role = 'owner';
         $display = $name . ' Admin';
+        $mustReset = 1;
         $user = $conn->prepare(
-            'INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO users (email, password_hash, created_at, updated_at, organization_id, display_name, role, locale, must_reset)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $user->bind_param('ssiiisss', $email, $hash, $now, $now, $orgId, $display, $role, $locale);
+        $user->bind_param('ssiiisssi', $email, $hash, $now, $now, $orgId, $display, $role, $locale, $mustReset);
         $user->execute();
+        $newUserId = (int) $conn->insert_id;
         $conn->commit();
     } catch (Throwable $err) {
         $conn->rollback();
         return array('ok' => false, 'error' => 'Could not create that institution.');
+    }
+    $portalUrl = '';
+    if ($newUserId > 0) {
+        $createdUser = studio_find_user_by_email_id($newUserId);
+        if ($createdUser) {
+            $portalUrl = '/portal/' . studio_ensure_user_portal_code($createdUser);
+        }
     }
     studio_record_subscription($orgId, $plan, 'pending', 0, 'Provisioned by the platform admin');
     studio_audit('institution.create', $name);
@@ -1780,8 +1794,42 @@ function studio_create_org($item) {
         'organization' => studio_public_org($orgId),
         'adminEmail' => $email,
         'temporaryPassword' => $password,
+        'portalUrl' => $portalUrl,
+        'mustReset' => true,
         'pending' => true
     );
+}
+
+function studio_complete_password_reset($item) {
+    studio_require_session();
+    $me = studio_find_user_by_email_id(studio_actor_id());
+    if (!$me) {
+        return array('ok' => false, 'error' => 'Account not found.');
+    }
+    $new = (string) (isset($item['newPassword']) ? $item['newPassword'] : '');
+    $confirm = (string) (isset($item['confirmPassword']) ? $item['confirmPassword'] : '');
+    if (strlen($new) < 8) {
+        return array('ok' => false, 'error' => 'Your new password must be at least 8 characters long.');
+    }
+    if ($confirm !== '' && $new !== $confirm) {
+        return array('ok' => false, 'error' => 'The passwords do not match. Please enter the same new password twice.');
+    }
+    if (empty($me['must_reset'])) {
+        $current = (string) (isset($item['currentPassword']) ? $item['currentPassword'] : '');
+        if ($current === '' || !password_verify($current, (string) $me['password_hash'])) {
+            return array('ok' => false, 'error' => 'Confirm your current password to change it.');
+        }
+    } elseif (password_verify($new, (string) $me['password_hash'])) {
+        return array('ok' => false, 'error' => 'Choose a new password different from the temporary password assigned by your administrator.');
+    }
+    $hash = password_hash($new, PASSWORD_DEFAULT);
+    $now = db_now();
+    $uid = (int) $me['id'];
+    $stmt = db()->prepare('UPDATE users SET password_hash = ?, must_reset = 0, updated_at = ? WHERE id = ?');
+    $stmt->bind_param('sii', $hash, $now, $uid);
+    $stmt->execute();
+    studio_audit('account.password_updated', 'Completed first-login password update');
+    return array('ok' => true, 'mustReset' => false, 'workspace' => studio_workspace_summary());
 }
 
 function studio_subscribe($item) {
@@ -3242,6 +3290,11 @@ function studio_save_reply($item) {
         $mark = db()->prepare('UPDATE campaign_recipients SET replied_at = ? WHERE open_token = ? AND (replied_at IS NULL OR replied_at = 0)');
         $mark->bind_param('is', $now, $token);
         $mark->execute();
+    }
+    if (function_exists('studio_notify') && $org > 0) {
+        $who = $name !== '' ? $name : ($email !== '' ? $email : 'A recipient');
+        $snippet = substr(preg_replace('/\s+/', ' ', $body), 0, 150);
+        studio_notify($org, 0, 'mail', 'New response from ' . $who, ($subject !== '' ? $subject . ' — ' : '') . $snippet, 'responses');
     }
     studio_live_touch('mail', $org);
     return array('ok' => true, 'id' => $replyId);
@@ -4946,6 +4999,7 @@ function studio_dispatch($kind, $action, $body) {
         'institution:sender' => function () use ($item) { return studio_save_org_sender($item); },
         'institution:prefs' => function () use ($item) { return studio_save_org_prefs($item); },
         'account:update' => function () use ($item) { return studio_update_account($item); },
+        'account:complete_reset' => function () use ($item) { return studio_complete_password_reset($item); },
         'platform:org_brand' => function () use ($item, $targetId) { return studio_save_org_brand($item, max(1, $targetId)); },
         'platform:org_sender' => function () use ($item, $targetId) { return studio_save_org_sender($item, max(1, $targetId)); },
         'platform:relay' => function () use ($item) { return studio_save_relay_sender($item); }

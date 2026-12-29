@@ -150,7 +150,7 @@ try {
                 $html = '<p><strong>' . htmlspecialchars($fromName ?: $fromEmail, ENT_QUOTES, 'UTF-8')
                     . '</strong> (&lt;' . htmlspecialchars($fromEmail, ENT_QUOTES, 'UTF-8') . '&gt;) replied to <em>'
                     . htmlspecialchars((string) $row['subject'], ENT_QUOTES, 'UTF-8') . '</em>:</p>'
-                    . '<blockquote style="border-left:3px solid #6d28d9;padding:8px 14px;background:#f8fafc;white-space:pre-wrap;">'
+                    . '<blockquote style="border-left:3px solid #028043;padding:8px 14px;background:#f4faf7;white-space:pre-wrap;">'
                     . htmlspecialchars($replyBody, ENT_QUOTES, 'UTF-8') . '</blockquote>';
                 brevo_send_mail(array(
                     'to_email' => $profile['replyTo'],
